@@ -12,6 +12,12 @@ class ConstraintExpansionMixin:
     constraints for future evaluations.
     """
 
+    def solution(self, e, v, extra_constraints=(), exact=None):
+        b = super().solution(e, v, extra_constraints=extra_constraints, exact=exact)
+        if b is False and len(extra_constraints) == 0:
+            self.add([e != v], invalidate_cache=False)
+        return b
+
     def eval(self, e, n, extra_constraints=(), exact=None):
         results = super().eval(e, n, extra_constraints=extra_constraints, exact=exact)
 
@@ -34,9 +40,3 @@ class ConstraintExpansionMixin:
         if len(extra_constraints) == 0:
             self.add([claripy.SGE(e, m) if signed else claripy.UGE(e, m)], invalidate_cache=False)
         return m
-
-    def solution(self, e, v, extra_constraints=(), exact=None):
-        b = super().solution(e, v, extra_constraints=extra_constraints, exact=exact)
-        if b is False and len(extra_constraints) == 0:
-            self.add([e != v], invalidate_cache=False)
-        return b
