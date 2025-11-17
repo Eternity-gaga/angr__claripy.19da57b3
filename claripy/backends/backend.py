@@ -821,6 +821,12 @@ class Backend:
         return self.cardinality(a) == 1
 
     def multivalued(self, a):
+        """
+        Returns True if the expression can take on multiple values (cardinality > 1), False otherwise.
+
+        :param a: The AST to evaluate
+        :return: bool indicating if the expression is multivalued
+        """
         return self.cardinality(a) > 1
 
     def apply_annotation(self, o, a):  # pylint:disable=no-self-use,unused-argument
