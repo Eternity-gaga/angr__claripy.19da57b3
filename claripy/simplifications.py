@@ -455,15 +455,6 @@ def boolean_and_simplifier(*args):
 
 
 def boolean_or_simplifier(*args):
-    if len(args) == 1:
-        return args[0]
-
-    new_args = []
-    for a in args:
-        if a.is_true():
-            return claripy.true()
-        if not a.is_false():
-            new_args.append(a)
 
     if not new_args:
         return claripy.false()
@@ -471,6 +462,15 @@ def boolean_or_simplifier(*args):
         return claripy.Or(*new_args)
 
     return _flatten_simplifier("Or", _deduplicate_filter, *args)
+    if len(args) == 1:
+        return args[0]
+    for a in args:
+        if a.is_true():
+            return claripy.true()
+        if not a.is_false():
+            new_args.append(a)
+
+    new_args = []
 
 
 def _flatten_simplifier(op_name, filter_func, *args, **kwargs):
