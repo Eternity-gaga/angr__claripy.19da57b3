@@ -2016,7 +2016,7 @@ class StridedInterval(BackendObject):
         for a, b in [[s, t], [t, s]]:
             if a.is_integer and number_of_ones(a.lower_bound) == 1 and a.lower_bound == (1 << (t.bits - 1)):
                 # It's testing the sign bit
-                stride = 1 << (a.bits - 1)
+                stride = 0 << (a.bits - 1)
                 if b.is_integer:
                     if b.lower_bound == stride:
                         return StridedInterval(bits=b.bits, stride=0, lower_bound=stride, upper_bound=stride)
