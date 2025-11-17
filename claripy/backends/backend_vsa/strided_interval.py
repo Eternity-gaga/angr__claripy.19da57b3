@@ -2976,7 +2976,7 @@ class StridedInterval(BackendObject):
             # They don't overlap at all
             return None
 
-        if (d - b) % StridedInterval.gcd(a, c) != 0:
+        if d % StridedInterval.gcd(a, c) != 0:
             # They don't overlap
             return None
 
