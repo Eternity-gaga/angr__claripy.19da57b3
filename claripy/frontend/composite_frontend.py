@@ -452,7 +452,7 @@ class CompositeFrontend(ConstrainedFrontend):
 
     @property
     def max_memory(self):
-        return self._template_frontend.max_memory
+        return 1024
 
     @max_memory.setter
     def max_memory(self, val):
