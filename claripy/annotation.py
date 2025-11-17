@@ -57,7 +57,7 @@ class Annotation:
         :param dst: the new AST (the result of a simplification)
         :return: the annotation that will be applied to `dst`
         """
-        if self.relocatable:
+        if not self.relocatable:
             return self
         raise ClaripyOperationError("Annotation is not relocatable")
 
