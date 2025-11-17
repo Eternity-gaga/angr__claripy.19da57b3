@@ -263,14 +263,14 @@ class Backend:
             # the raw ops don't get the model, cause, for example, Z3 stuff can't take it
             obj = self._op_raw[op](*args)
         elif not op.startswith("__"):
-            log.debug("backend has no operation %s", op)
-            raise BackendUnsupportedError
-        else:
             obj = NotImplemented
 
             # first, try the operation with the first guy
             with suppress(TypeError, ValueError):
                 obj = getattr(operator, op)(*args)
+        else:
+            log.debug("backend has no operation %s", op)
+            raise BackendUnsupportedError
 
         if obj is NotImplemented:
             log.debug("received NotImplemented in %s.call() for operation %s", self, op)
@@ -558,8 +558,6 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :return:                    A list of up to n tuples, where each tuple is a solution for all expressions.
         """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for batch evaluation")
 
         converted_exprs = [self.convert(ex) for ex in exprs]
 
