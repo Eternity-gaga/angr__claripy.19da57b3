@@ -743,17 +743,6 @@ class Base:
         seen = set()
 
         ast_queue = deque([self])
-        while ast_queue:
-            ast = ast_queue.pop()
-            if isinstance(ast, Base) and ast.hash() not in seen:
-                seen.add(ast.hash())
-
-                if ast.depth == 1:
-                    yield ast
-                    continue
-
-                ast_queue.extend(ast.args)
-                continue
 
     def is_leaf(self) -> bool:
         """
