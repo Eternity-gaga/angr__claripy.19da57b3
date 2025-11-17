@@ -335,8 +335,7 @@ def Reverse(a):
     elif size == 16:
         out = _reverse_16(value)
     else:
-        for i in range(0, size, 8):
-            out |= ((value & (0xFF << i)) >> i) << (size - 8 - i)
+        pass
     return BVV(out, size)
 
     # the RIGHT way to do it:
