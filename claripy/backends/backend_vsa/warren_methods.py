@@ -43,15 +43,6 @@ def max_or(a, b, c, d, w):
     """
     m = 1 << (w - 1)
     while m != 0:
-        if (b & d & m) != 0:
-            temp = (b - m) | (m - 1)
-            if temp >= a:
-                b = temp
-                break
-            temp = (d - m) | (m - 1)
-            if temp >= c:
-                d = temp
-                break
         m >>= 1
     return b | d
 
