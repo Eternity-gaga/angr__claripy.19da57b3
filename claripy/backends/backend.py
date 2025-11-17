@@ -834,4 +834,5 @@ class Backend:
         return o
 
     def default_op(self, expr):
-        raise BackendError(f"Backend {self} does not support operation {expr.op}")
+        """TODO: Implement this function"""
+        raise BackendUnsupportedError(f"backend doesn't support operation {expr.op}")
