@@ -1118,9 +1118,18 @@ class BackendZ3(Backend):
         return z3.fpToFP(a1, a2=a2, a3=a3, ctx=self._context)
 
     @condom
+    @condom
     def _op_raw_fpToFPUnsigned(self, a1, a2, a3):
-        # as above
-        return z3.fpToFPUnsigned(a1, a2, a3, ctx=self._context)
+        """Convert an unsigned bitvector to a floating-point value"""
+        return z3.FPRef(
+            z3.Z3_mk_fpa_to_fp_unsigned(
+                self._context.ref(),
+                a1.as_ast(),
+                a2.as_ast(),
+                a3.as_ast()
+            ),
+            self._context
+        )
 
     @condom
     def _op_raw_fpToIEEEBV(self, x):
