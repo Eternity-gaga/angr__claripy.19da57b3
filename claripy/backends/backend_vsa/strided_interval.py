@@ -912,16 +912,18 @@ class StridedInterval(BackendObject):
 
     @normalize_types
     def __mod__(self, o):
+
+        all_resulting_intervals = []
         # TODO: Make a better approximatiom
         # FIXME: this is the implementation of the unsigned modulo
         # implement also the signed one.
         if o.is_integer and o.lower_bound == 0:
             return StridedInterval.empty(o.bits)
+
+        return StridedInterval.least_upper_bound(*all_resulting_intervals).normalize()
         if self.is_integer and o.is_integer:
             r = self.lower_bound % o.lower_bound
             return StridedInterval(bits=self.bits, stride=0, lower_bound=r, upper_bound=r)
-
-        all_resulting_intervals = []
         for s in self._ssplit():
             for t in o._ssplit():
                 card = s.udiv(t).cardinality
@@ -930,8 +932,6 @@ class StridedInterval(BackendObject):
                 else:
                     tmp = StridedInterval(bits=self.bits, stride=1, lower_bound=0, upper_bound=o.upper_bound - 1)
                 all_resulting_intervals.append(tmp)
-
-        return StridedInterval.least_upper_bound(*all_resulting_intervals).normalize()
 
     @normalize_types
     def __floordiv__(self, o):
