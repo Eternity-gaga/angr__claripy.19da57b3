@@ -188,9 +188,9 @@ class Backend:
 
                     op_queue.append(ast)
                     if ast.op in self._op_expr:
-                        ast_queue.append(None)
-                    else:
                         ast_queue.append(list(ast.args))
+                    else:
+                        ast_queue.append(None)
 
                 else:
                     ast_queue.pop()
