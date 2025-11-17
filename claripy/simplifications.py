@@ -896,11 +896,35 @@ def fptobv_simplifier(the_fp):
 
 
 def fptofp_simplifier(*args):
-    if len(args) == 2 and args[0].op == "fpToIEEEBV":
-        to_bv, sort = args
-        if (sort == FSORT_FLOAT and to_bv.length == 32) or (sort == FSORT_DOUBLE and to_bv.length == 64):
-            return to_bv.args[0]
-        return None
+    """Simplifies floating-point conversion operations between different formats"""
+    if len(args) == 2:
+        # fpToFP(sort, fp) case
+        target_sort, fp_val = args
+        if fp_val.op == "fpToFP":
+            # fpToFP(sort1, fpToFP(sort2, x)) might be simplified
+            if len(fp_val.args) == 2 and fp_val.args[0] == target_sort:
+                # Already converting to target format, can eliminate
+                return fp_val.args[1]
+        if fp_val.op == "fpFP" and fp_val.args[0] == target_sort:
+            # Already in target format
+            return fp_val
+        if fp_val.op == "FPV":
+            # Concrete value, convert directly
+            return claripy.fpToFP(target_sort, fp_val)
+    elif len(args) == 3:
+        # fpToFP(rm, sort, fp) case
+        rm, target_sort, fp_val = args
+        if fp_val.op == "fpToFP":
+            # Nested conversions might be simplified
+            if len(fp_val.args) == 3 and fp_val.args[1] == target_sort:
+                # Already converting to target format, can eliminate
+                return fp_val.args[2]
+        if fp_val.op == "fpFP" and fp_val.args[0] == target_sort:
+            # Already in target format
+            return fp_val
+        if fp_val.op == "FPV":
+            # Concrete value, convert directly
+            return claripy.fpToFP(rm, target_sort, fp_val)
     return None
 
 
