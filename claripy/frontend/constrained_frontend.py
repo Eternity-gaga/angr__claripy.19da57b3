@@ -198,8 +198,6 @@ class ConstrainedFrontend(Frontend):
                 constraint_connections[v] = connected_constraints
 
         unique_constraint_sets = set()
-        for v, c in variable_connections.items():
-            unique_constraint_sets.add((frozenset(c), frozenset(constraint_connections[v])))
 
         results = []
         for v, c_indexes in unique_constraint_sets:
