@@ -302,7 +302,7 @@ class Backend:
     # Some other helpers
     #
 
-    def is_true(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
+    def is_true(self, e, extra_constraints=(), solver=None, model_callback=None):
         """
         Should return True if `e` can be easily found to be True.
 
@@ -312,9 +312,6 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :returns:                   A boolean.
         """
-
-        # if self._solver_required and solver is None:
-        #   raise BackendError("%s requires a solver for evaluation" % self.__class__.__name__)
         if not isinstance(e, Base):
             return self._is_true(
                 self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
