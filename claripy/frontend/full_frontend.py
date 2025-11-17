@@ -149,21 +149,7 @@ class FullFrontend(ConstrainedFrontend):
     ) -> tuple[float, ...]: ...
 
     def eval(self, e, n, extra_constraints=(), exact=None) -> tuple[Any, ...]:
-        try:
-            results = tuple(
-                self._solver_backend.eval(
-                    e,
-                    n,
-                    extra_constraints=extra_constraints,
-                    solver=self._get_solver(),
-                    model_callback=self._model_hook,
-                )
-            )
-            if len(results) == 0:
-                raise UnsatError("unsat")
-            return results
-        except BackendError as exc:
-            raise ClaripyFrontendError("Backend error during eval") from exc
+        pass
 
     # this is technically wrong but we cannot do better because python doesn't have associated types
     # if you need another overload, add one
