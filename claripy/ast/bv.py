@@ -23,7 +23,7 @@ _bvv_cache = weakref.WeakValueDictionary()
 # pylint: disable=too-many-positional-arguments
 
 
-class BV(Bits):
+class BV():
     """
     A class representing an AST of operations culminating in a bitvector.
     Do not instantiate this class directly, instead use BVS or BVV to construct a symbol or value, and then use
