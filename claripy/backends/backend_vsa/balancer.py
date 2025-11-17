@@ -202,13 +202,7 @@ class Balancer:
     #
 
     def _doit(self, c):
-        """
-        This function processes the list of truisms and finds bounds for ASTs.
-        """
         self._truisms.append(claripy.excavate_ite(c))
-
-        processed_truisms = set()
-        identified_assumptions = set()
 
         while len(self._truisms):
             truism = self._truisms.pop()
@@ -240,6 +234,12 @@ class Balancer:
             balanced_truism = self._balance(truism)
             log.debug("... handling")
             self._handle(balanced_truism)
+        """
+        This function processes the list of truisms and finds bounds for ASTs.
+        """
+        identified_assumptions = set()
+
+        processed_truisms = set()
 
     @staticmethod
     def _handleable_truism(t):

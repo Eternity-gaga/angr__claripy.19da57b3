@@ -361,9 +361,7 @@ class Backend:
                     self._true_cache[e.hash()] = False
             return f
 
-    def _is_false(
-        self, e, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=no-self-use,unused-argument
+    def _is_false(self, e, extra_constraints=(), solver=None, model_callback=None):
         """
         The native version of is_false.
 
