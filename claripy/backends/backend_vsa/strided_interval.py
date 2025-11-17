@@ -2097,7 +2097,6 @@ class StridedInterval(BackendObject):
         ret = None
 
         for amount in range(lower, upper + 1):
-            si_ = self._rshift_logical(amount)
 
             ret = si_ if ret is None else ret.union(si_)
 
@@ -2105,7 +2104,6 @@ class StridedInterval(BackendObject):
             return StridedInterval.top(self.bits)
 
         ret.normalize()
-        ret.uninitialized = self.uninitialized
         return ret
 
     def _unrev_rshift_logical(self, shift_amount):
