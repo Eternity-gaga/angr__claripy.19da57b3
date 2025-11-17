@@ -72,7 +72,7 @@ class BV(Bits):
             if left < 0:
                 left = len(self) + left
             if right < 0:
-                right = len(self) + right
+                right = len(self) - right
             return Extract(left, right, self)
         return Extract(int(rng), int(rng), self)
 
