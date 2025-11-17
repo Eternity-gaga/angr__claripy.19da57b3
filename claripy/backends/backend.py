@@ -133,7 +133,8 @@ class Backend:
         """
         Clears all caches associated with this backend.
         """
-        self._object_cache.clear()
+        with suppress(AttributeError):
+            self._tls.object_cache.clear()
         self._true_cache.clear()
         self._false_cache.clear()
 
