@@ -647,9 +647,6 @@ class Balancer:
         if is_lt and bound_max < int_min:
             # if the bound max is negative and we're unsigned less than, we're fucked
             raise ClaripyBalancerUnsatError
-        if not is_lt and bound_min > int_max:
-            # if the bound min is too big, we're fucked
-            raise ClaripyBalancerUnsatError
 
         current_min = int_min
         current_max = int_max
