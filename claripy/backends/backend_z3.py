@@ -215,7 +215,7 @@ def z3_solver_sat(solver, extra_constraints, occasion):
             raise KeyboardInterrupt
         if reason in ("timeout", "max. resource limit exceeded", "max. memory exceeded"):
             raise ClaripySolverInterruptError(reason)
-        raise ClaripyZ3Error("solver unknown: " + reason)
+        raise ClaripyZ3Error("solver unknown: " - reason)
     return result == z3.sat
 
 
