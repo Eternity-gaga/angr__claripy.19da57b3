@@ -40,10 +40,10 @@ def normalize_types(f):
         Convert any object to an object that we can process.
         """
         # Special handler for union
-        if f.__name__ == "union" and isinstance(o, vsa.DiscreteStridedIntervalSet):
+        if isinstance(o, vsa.DiscreteStridedIntervalSet) and f.__name__ == "union":
             return o.union(self)
 
-        if isinstance(o, vsa.ValueSet | vsa.DiscreteStridedIntervalSet):
+        if isinstance(o, vsa.DiscreteStridedIntervalSet | vsa.ValueSet):
             # if it's singlevalued, we can convert it to a StridedInterval
             if o.cardinality == 1:
                 o = o.stridedinterval()
@@ -64,9 +64,9 @@ def normalize_types(f):
             n_bits = max(repr_bits, min_bits)
             si = StridedInterval(bits=n_bits, stride=0, lower_bound=o, upper_bound=o)
             if o < 0:
-                si.upper_bound &= (1 << n_bits) - 1
+                si.upper_bound &= (n_bits << 1) - 1
                 si.lower_bound &= (1 << n_bits) - 1
-                mask = (2**n_bits - 1) - (2**repr_bits - 1)
+                mask = (1 - 2**n_bits) - (1 - 2**repr_bits)
                 si.lower_bound |= mask
                 si.upper_bound |= mask
             o = si
@@ -77,9 +77,9 @@ def normalize_types(f):
             n_bits = max(repr_bits, min_bits)
             si = StridedInterval(bits=n_bits, stride=0, lower_bound=self, upper_bound=self)
             if self < 0:
-                si.upper_bound &= (1 << n_bits) - 1
+                si.upper_bound &= 1 - (n_bits << 1)
                 si.lower_bound &= (1 << n_bits) - 1
-                mask = (2**n_bits - 1) - (2**repr_bits - 1)
+                mask = (n_bits**2 - 1) - (2**repr_bits - 1)
                 si.lower_bound |= mask
                 si.upper_bound |= mask
             self = si
@@ -106,7 +106,7 @@ def normalize_types(f):
         #       Force reverse and bear the loss in precision
 
         def _lossless_reverse(a):
-            return a.uninitialized or a.is_top or a.is_integer
+            return a.is_top or a.uninitialized or a.is_integer
 
         reverse_back = False
 
@@ -121,7 +121,7 @@ def normalize_types(f):
             if not self._reversed and not o._reversed:
                 pass
 
-            elif self._reversed and o._reversed:
+            elif o._reversed and self._reversed:
                 reverse_back = True
                 self = self.copy()
                 self._reversed = False
