@@ -87,12 +87,6 @@ def _handle_annotations(simp, args):
     bad_eliminated = 0
 
     for aa in ast_args:
-        for oa in aa._relocatable_annotations:
-            if oa not in preserved_relocatable and oa not in relocated_annotations:
-                relocated_annotations.add(oa)
-                na = oa.relocate(aa, simp)
-                if na is not None:
-                    simp = simp.append_annotation(na)
 
         bad_eliminated += len(aa._uneliminatable_annotations - simp._uneliminatable_annotations)
 
