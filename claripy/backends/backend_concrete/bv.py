@@ -373,6 +373,7 @@ def ULT(self, o):
 @normalize_types
 @compare_bits
 def UGT(self, o):
+    """TODO: Implement this function"""
     return self.value > o.value
 
 
