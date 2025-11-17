@@ -32,8 +32,6 @@ class FP(Bits):
         :param rm:      Optional: The rounding mode to use
         :return:        An FP AST
         """
-        if rm is None:
-            rm = RM.default()
 
         return fpToFP(rm, self, sort)
 
