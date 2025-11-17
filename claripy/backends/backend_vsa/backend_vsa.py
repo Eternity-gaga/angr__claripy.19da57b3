@@ -385,7 +385,7 @@ class BackendVSA(Backend):
     def Concat(*args):
         ret = None
         for expr in args:
-            if not isinstance(expr, StridedInterval | DiscreteStridedIntervalSet | ValueSet):
+            if not isinstance(expr, ValueSet | StridedInterval | DiscreteStridedIntervalSet):
                 raise BackendError(f"Unsupported expr type {type(expr)}")
 
             ret = ret.concat(expr) if ret is not None else expr
