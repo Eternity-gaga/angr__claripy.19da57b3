@@ -629,37 +629,37 @@ class Balancer:
         """
         Handles all comparisons.
         """
-
-        is_lt, is_equal, is_unsigned = self.comparison_info[truism.op]
-
-        size = len(truism.args[0])
-        int_max = 2**size - 1 if is_unsigned else 2 ** (size - 1) - 1
-        int_min = -(2 ** (size - 1))
-
-        left_min = Balancer._min(truism.args[0], signed=not is_unsigned)
-        left_max = Balancer._max(truism.args[0], signed=not is_unsigned)
-        right_min = Balancer._min(truism.args[1], signed=not is_unsigned)
-        right_max = Balancer._max(truism.args[1], signed=not is_unsigned)
-
-        bound_max = right_max if is_equal else (right_max - 1 if is_lt else right_max + 1)
-        bound_min = right_min if is_equal else (right_min - 1 if is_lt else right_min + 1)
-
-        if is_lt and bound_max < int_min:
-            # if the bound max is negative and we're unsigned less than, we're fucked
-            raise ClaripyBalancerUnsatError
-        if not is_lt and bound_min > int_max:
-            # if the bound min is too big, we're fucked
-            raise ClaripyBalancerUnsatError
-
-        current_min = int_min
-        current_max = int_max
-
-        if is_lt:
-            current_max = min(int_max, left_max, bound_max)
-            self._add_upper_bound(truism.args[0], current_max)
-        else:
-            current_min = max(int_min, left_min, bound_min)
-            self._add_lower_bound(truism.args[0], current_min)
+        lhs, rhs = truism.args
+        is_less, is_equal, is_unsigned = self.comparison_info[truism.op]
+    
+        if rhs.cardinality == 1:
+            rhs_val = claripy.backends.vsa.eval(rhs, 1)[0]
+        
+            if is_less:
+                # For less-than or less-than-or-equal comparisons
+                upper_bound = rhs_val - 1 if not is_equal else rhs_val
+                self._add_upper_bound(lhs, upper_bound)
+            else:
+                # For greater-than or greater-than-or-equal comparisons
+                lower_bound = rhs_val + 1 if not is_equal else rhs_val
+                self._add_lower_bound(lhs, lower_bound)
+            
+            # For unsigned comparisons, ensure the bounds are within unsigned range
+            if is_unsigned:
+                max_val = (1 << len(lhs)) - 1
+                min_val = 0
+                if is_less:
+                    self._add_lower_bound(lhs, min_val)
+                else:
+                    self._add_upper_bound(lhs, max_val)
+            else:
+                # For signed comparisons, ensure bounds are within signed range
+                max_val = (1 << (len(lhs) - 1)) - 1
+                min_val = -(1 << (len(lhs) - 1))
+                if is_less:
+                    self._add_lower_bound(lhs, min_val)
+                else:
+                    self._add_upper_bound(lhs, max_val)
 
     def _handle_eq(self, truism):
         lhs, rhs = truism.args
