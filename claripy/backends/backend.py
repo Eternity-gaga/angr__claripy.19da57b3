@@ -599,8 +599,6 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :return: the minimum possible value of expr (backend object)
         """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
 
         return self._min(
             self.convert(expr),
