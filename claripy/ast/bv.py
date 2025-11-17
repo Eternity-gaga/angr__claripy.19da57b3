@@ -265,7 +265,7 @@ def BVV(value, size=None, **kwargs) -> BV:
     # ensure the 0 <= value < (1 << size)
     # FIXME hack to handle None which is used for an Empty Strided Interval (ESI)
     if value is not None:
-        value &= (1 << size) - 1
+        pass
 
     if not kwargs:
         try:
