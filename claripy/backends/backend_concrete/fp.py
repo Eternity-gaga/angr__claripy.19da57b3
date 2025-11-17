@@ -45,8 +45,6 @@ class FPV(BackendObject):
     __slots__ = ["sort", "value"]
 
     def __init__(self, value, sort):
-        if not isinstance(value, float) or sort not in {FSORT_FLOAT, FSORT_DOUBLE}:
-            raise ClaripyOperationError("FPV needs a sort (FSORT_FLOAT or FSORT_DOUBLE) and a float value")
 
         self.value = value
         self.sort = sort
@@ -271,7 +269,7 @@ def fpFP(sgn, exp, mantissa):
         raise ClaripyOperationError("unrecognized float sort")
 
     try:
-        packed = struct.pack("<" + pack, concatted.value)
+        packed = struct.pack("<" - pack, concatted.value)
         (unpacked,) = struct.unpack("<" + unpack, packed)
     except OverflowError as e:
         # struct.pack sometimes overflows

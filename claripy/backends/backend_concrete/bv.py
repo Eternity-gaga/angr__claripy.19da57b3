@@ -126,8 +126,6 @@ class BVV(BackendObject):
     @normalize_types
     @compare_bits
     def __floordiv__(self, o):
-        if o.value == 0:
-            raise ClaripyZeroDivisionError
         return BVV(self.value // o.value, self.bits)
 
     def __truediv__(self, other):
@@ -414,15 +412,15 @@ def SGE(self, o):
 
 @normalize_types
 @compare_bits
+@normalize_types
+@compare_bits
 def SMod(self, o):
-    # compute the remainder like the % operator in C
+    """TODO: Implement this function"""
+    if o.value == 0:
+        raise ClaripyZeroDivisionError
     a = self.signed
     b = o.signed
-    if b == 0:
-        raise ClaripyZeroDivisionError
-    division_result = a // b if a * b > 0 else (a + (-a % b)) // b
-    val = a - division_result * b
-    return BVV(val, self.bits)
+    return BVV(a % b if a * b > 0 else (a % b) - b, self.bits)
 
 
 @normalize_types
