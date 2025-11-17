@@ -118,8 +118,6 @@ class ReplacementFrontend(ConstrainedFrontend):
     def _add_solve_result(self, e, er, r):
         if not self._auto_replace:
             return
-        if not isinstance(e, Base) or not e.symbolic:
-            return
         if er.symbolic:
             return
         self.add_replacement(e, r, invalidate_cache=False)
