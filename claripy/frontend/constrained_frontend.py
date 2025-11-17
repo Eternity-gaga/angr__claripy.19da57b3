@@ -35,23 +35,9 @@ class ConstrainedFrontend(Frontend):
         self.finalize()
         c.finalize()
 
-    #
-    # Serialization support
-    #
-
-    def __getstate__(self):
-        return self.constraints, self.variables, self._finalized, super().__getstate__()
-
     def __setstate__(self, s):
         self.constraints, self.variables, self._finalized, base_state = s
         super().__setstate__(base_state)
-
-    #
-    # Constraint management
-    #
-
-    def independent_constraints(self):
-        return self._split_constraints(self.constraints)
 
     #
     # Serialization and such.
@@ -80,14 +66,6 @@ class ConstrainedFrontend(Frontend):
 
         return False, merged
 
-    def combine(self, others):
-        combined = self.blank_copy()
-
-        combined.add(self.constraints)
-        for o in others:
-            combined.add(o.constraints)
-        return combined
-
     def split(self):
         results = []
         log.debug("Splitting!")
@@ -109,25 +87,6 @@ class ConstrainedFrontend(Frontend):
             self.variables.update(c.variables)
         return constraints
 
-    def simplify(self):
-        to_simplify = [
-            c
-            for c in self.constraints
-            if not any(isinstance(a, SimplificationAvoidanceAnnotation) for a in c.annotations)
-        ]
-        no_simplify = [
-            c for c in self.constraints if any(isinstance(a, SimplificationAvoidanceAnnotation) for a in c.annotations)
-        ]
-
-        if len(to_simplify) == 0:
-            return self.constraints
-
-        simplified = simplify(And(*to_simplify))
-        simplified_split = list(simplified.args) if simplified.op == "And" else [simplified]
-
-        self.constraints = no_simplify + simplified_split
-        return self.constraints
-
     #
     # Stuff that should be implemented by subclasses
     #
@@ -135,14 +94,8 @@ class ConstrainedFrontend(Frontend):
     def check_satisfiability(self, extra_constraints=(), exact=None):
         raise NotImplementedError("check_satisfiable() is not implemented")
 
-    def satisfiable(self, extra_constraints=(), exact=None):
-        raise NotImplementedError("satisfiable() is not implemented")
-
     def batch_eval(self, exprs, n, extra_constraints=(), exact=None):
         raise NotImplementedError("batch_eval() is not implemented")
-
-    def eval(self, e, n, extra_constraints=(), exact=None):
-        raise NotImplementedError("eval() is not implemented")
 
     def min(self, e, extra_constraints=(), signed=False, exact=None):
         raise NotImplementedError("min() is not implemented")
