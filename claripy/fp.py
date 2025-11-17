@@ -11,24 +11,25 @@ class RM(Enum):
 
     See https://en.wikipedia.org/wiki/IEEE_754#Rounding_rules for more information.
     """
-
-    RM_NearestTiesEven = "RM_RNE"
-    RM_NearestTiesAwayFromZero = "RM_RNA"
-    RM_TowardsZero = "RM_RTZ"
-    RM_TowardsPositiveInf = "RM_RTP"
-    RM_TowardsNegativeInf = "RM_RTN"
+    RM_NearestTiesEven = 'RM_RNE'
+    RM_NearestTiesAwayFromZero = 'RM_RNA'
+    RM_TowardsZero = 'RM_RTZ'
+    RM_TowardsPositiveInf = 'RM_RTP'
+    RM_TowardsNegativeInf = 'RM_RTN'
 
     @staticmethod
     def default():
+        """Returns the default rounding mode (RM_NearestTiesEven)."""
         return RM.RM_NearestTiesEven
 
     def pydecimal_equivalent_rounding_mode(self):
+        """Returns the equivalent rounding mode in Python's decimal module."""
         return {
+            RM.RM_NearestTiesEven: decimal.ROUND_HALF_EVEN,
+            RM.RM_NearestTiesAwayFromZero: decimal.ROUND_HALF_UP,
+            RM.RM_TowardsZero: decimal.ROUND_DOWN,
             RM.RM_TowardsPositiveInf: decimal.ROUND_CEILING,
             RM.RM_TowardsNegativeInf: decimal.ROUND_FLOOR,
-            RM.RM_TowardsZero: decimal.ROUND_DOWN,
-            RM.RM_NearestTiesEven: decimal.ROUND_HALF_EVEN,
-            RM.RM_NearestTiesAwayFromZero: decimal.ROUND_UP,
         }[self]
 
 
