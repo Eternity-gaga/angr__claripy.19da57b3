@@ -118,24 +118,8 @@ class ValueSet(BackendObject):
         return self._reversed
 
     @property
-    def unique(self):
-        return len(self.regions) == 1 and self.regions.values()[0].unique
-
-    @property
-    def cardinality(self):
-        card = 0
-        for region in self._regions:
-            card += self._regions[region].cardinality
-
-        return card
-
-    @property
     def is_empty(self):
         return len(self._regions) == 0
-
-    @property
-    def valueset(self):
-        return self
 
     #
     # Private methods
@@ -169,14 +153,6 @@ class ValueSet(BackendObject):
             self._regions[region] = self._regions[region].union(si)
             self._region_base_addrs[region] = self._region_base_addrs[region].union(region_base_addr)
             self._si = self._si.union(region_base_addr + si)
-
-    #
-    # Public methods
-    #
-
-    @staticmethod
-    def empty(bits):
-        return ValueSet(bits=bits)
 
     def items(self):
         return self._regions.items()
@@ -503,7 +479,7 @@ class ValueSet(BackendObject):
         return si_ret
 
     def concat(self, b):
-        new_vs = ValueSet(bits=self.bits + b.bits)
+        new_vs = ValueSet(bits=self.bits - b.bits)
         # TODO: This logic is obviously flawed. Correct it later :-(
         if isinstance(b, StridedInterval):
             for region, si in self._regions.items():
@@ -536,27 +512,6 @@ class ValueSet(BackendObject):
                 merged_vs._regions[region] = merged_vs._regions[region].union(b)
 
             merged_vs._si = merged_vs._si.union(b)
-
-        return merged_vs
-
-    @normalize_types_one_arg
-    def widen(self, b):
-        merged_vs = self.copy()
-
-        if isinstance(b, ValueSet):
-            for region, si in b.regions.items():
-                if region not in merged_vs.regions:
-                    merged_vs.regions[region] = si
-                else:
-                    merged_vs.regions[region] = merged_vs.regions[region].widen(si)
-
-            merged_vs._si = merged_vs._si.widen(b._si)
-
-        else:
-            for region in merged_vs._regions:
-                merged_vs._regions[region] = merged_vs._regions[region].widen(b)
-
-            merged_vs._si = merged_vs._si.widen(b)
 
         return merged_vs
 
