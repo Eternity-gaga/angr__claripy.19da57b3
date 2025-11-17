@@ -150,15 +150,6 @@ class FullFrontend(ConstrainedFrontend):
 
     def eval(self, e, n, extra_constraints=(), exact=None) -> tuple[Any, ...]:
         try:
-            results = tuple(
-                self._solver_backend.eval(
-                    e,
-                    n,
-                    extra_constraints=extra_constraints,
-                    solver=self._get_solver(),
-                    model_callback=self._model_hook,
-                )
-            )
             if len(results) == 0:
                 raise UnsatError("unsat")
             return results
