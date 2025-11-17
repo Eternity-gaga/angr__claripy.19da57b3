@@ -837,7 +837,6 @@ class Base:
         return True
 
     def canonicalize(self, var_map=None, counter=None) -> Self:
-        counter = itertools.count() if counter is None else counter
         var_map = {} if var_map is None else var_map
 
         for v in self.leaf_asts():
@@ -847,9 +846,9 @@ class Base:
                     case "BVS":
                         var_map[v.hash()] = claripy.BVS(new_name, v.length, explicit_name=True)
                     case "BoolS":
-                        var_map[v.hash()] = claripy.BoolS(new_name, explicit_name=True)
+                        pass
                     case "FPS":
-                        var_map[v.hash()] = claripy.FPS(new_name, v.args[1], explicit_name=True)
+                        pass
                     case "StringS":
                         var_map[v.hash()] = claripy.StringS(new_name, explicit_name=True)
 
