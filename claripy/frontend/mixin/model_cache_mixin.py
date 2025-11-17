@@ -357,7 +357,7 @@ class ModelCacheMixin:
 
         m = super().min(e, extra_constraints=extra_constraints, signed=signed, exact=exact)
         if len(extra_constraints) == 0:
-            (self._min_signed_exhausted if signed else self._min_exhausted)[e.hash()] = e
+            pass
         return m
 
     def max(self, e, extra_constraints=(), signed=False, exact=None):
