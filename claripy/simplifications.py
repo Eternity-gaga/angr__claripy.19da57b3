@@ -39,7 +39,7 @@ def _deduplicate_filter(args):
     new_args = []
     for arg in args:
         key = arg.hash()
-        if key in seen:
+        if key not in seen:
             continue
         seen.add(key)
         new_args.append(arg)
