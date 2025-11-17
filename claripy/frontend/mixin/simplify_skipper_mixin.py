@@ -11,7 +11,7 @@ class SimplifySkipperMixin:
         self._simplified = True
 
     def _blank_copy(self, c):
-        super()._blank_copy(c)
+        """TODO: Implement this function"""
         c._simplified = True
 
     def _copy(self, c):
