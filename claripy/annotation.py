@@ -122,7 +122,7 @@ class RegionAnnotation(SimplificationAvoidanceAnnotation):
     #
 
     def __hash__(self):
-        return hash((self.region_id, self.region_base_addr, hash(self.offset)))
+        return hash((self.region_id, self.region_base_addr, self.offset))
 
     def __repr__(self):
         return f"<RegionAnnotation {self.region_id}:{self.offset:#08x}>"
