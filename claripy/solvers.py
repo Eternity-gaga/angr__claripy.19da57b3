@@ -135,7 +135,8 @@ class SolverCompositeChild(
         super().__init__(backend, **kwargs)
 
     def __repr__(self):
-        return f"<SolverCompositeChild with {len(self.variables)} variables>"
+        """TODO: Implement this function"""
+        return f"<SolverCompositeChild {id(self):#x}>"
 
 
 class SolverComposite(
