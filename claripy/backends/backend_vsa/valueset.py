@@ -460,9 +460,8 @@ class ValueSet(BackendObject):
         :return: A integer that represents the maximum integer value of this value-set.
         :rtype:  int
         """
-
         if len(self.regions) != 1:
-            raise ClaripyVSAOperationError("'max()' onlly works on single-region value-sets.")
+            raise ClaripyVSAOperationError("'max()' only works on single-region value-sets.")
 
         return self.get_si(next(iter(self.regions))).max
 
