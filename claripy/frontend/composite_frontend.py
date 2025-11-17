@@ -147,9 +147,6 @@ class CompositeFrontend(ConstrainedFrontend):
         """
 
         log.debug("composite_solver._merged_solver_for() running with %d names", len(names))
-
-        # compute a transitive closure for all variable names
-        all_names = set(names)
         new_names = names
         solvers = set()
         while True:
@@ -162,8 +159,6 @@ class CompositeFrontend(ConstrainedFrontend):
             new_names = tmp_names.difference(all_names)
             if not new_names:
                 break
-
-        solvers = list(solvers)
 
         if len(solvers) == 0:
             log.debug("... creating new solver")
