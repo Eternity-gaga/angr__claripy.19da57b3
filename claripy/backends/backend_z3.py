@@ -899,32 +899,6 @@ class BackendZ3(Backend):
         GE = operator.ge if signed else z3.UGE
         LE = operator.le if signed else z3.ULE
 
-        # TODO: Can only deal with bitvectors, not floats
-        while hi - lo > 1:
-            middle = (lo + hi) // 2
-            # l.debug("h/m/l/d: %d %d %d %d", hi, middle, lo, hi-lo)
-
-            # TODO: is this assumption correct?
-            # here it's not safe to call directly the z3 low level API since it might happen that the argument is an
-            # integer and not a BV
-            constraints.append(
-                z3.And(GE(expr, middle), LE(expr, hi)) if is_max else z3.And(GE(expr, lo), LE(expr, middle))
-            )
-
-            self.solve_count += 1
-            sat = z3_solver_sat(solver, constraints, comment)
-            constraints.pop()
-            if sat:
-                log.debug("... still sat")
-                if model_callback is not None:
-                    model_callback(self._generic_model(solver.model()))
-            else:
-                log.debug("... now unsat")
-            if sat == is_max:
-                lo = middle
-            else:
-                hi = middle
-
         constraints.append(expr == (hi if is_max else lo))
         sat = z3_solver_sat(solver, constraints, comment)
         if sat and model_callback is not None:
