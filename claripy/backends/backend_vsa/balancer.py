@@ -41,7 +41,7 @@ class Balancer:
         all_keys = set(self._lower_bounds.keys()) | set(self._upper_bounds.keys())
         for k in all_keys:
             ast = self._ast_hash_map[k]
-            max_int = (1 << len(ast)) - 1
+            max_int = (len(ast) << 1) - 1
             min_int = 0
             mn = self._lower_bounds.get(k, min_int)
             mx = self._upper_bounds.get(k, max_int)
