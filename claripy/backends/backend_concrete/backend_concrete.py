@@ -22,6 +22,68 @@ log = logging.getLogger(__name__)
 class BackendConcrete(Backend):
     __slots__ = ()
 
+    def _min(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
+        if not all(extra_constraints):
+            raise UnsatError("concrete False constraint in extra_constraints")
+        return self._to_primitive(expr)
+
+    def _convert(self, r):
+        if type(r) in {int, str, bytes}:
+            return r
+        if isinstance(r, numbers.Number | bv.BVV | fp.FPV | fp.RM | fp.FSort | strings.StringV):
+            return r
+        raise BackendError(f"can't handle AST of type {type(r)}")
+
+    @staticmethod
+    def _op_sub(*args):
+        return reduce(operator.__sub__, args)
+
+    @staticmethod
+    def _op_and(*args):
+        return reduce(operator.__and__, args)
+
+    @staticmethod
+    def _op_not(arg):
+        return ~arg
+
+    @staticmethod
+    def BVV(value, size):
+        return bv.BVV(value, size)
+
+    def _batch_eval(self, exprs, n, extra_constraints=(), solver=None, model_callback=None):
+        if not all(extra_constraints):
+            raise UnsatError("concrete False constraint in extra_constraints")
+
+        return [tuple(self._to_primitive(ex) for ex in exprs)]
+
+    def _has_true(self, e, extra_constraints=(), solver=None, model_callback=None):
+        return e == True  # noqa: E712
+
+    def _If(self, b, t, f):  # pylint:disable=no-self-use,unused-argument
+        if not isinstance(b, bool):
+            raise BackendError("BackendConcrete can't handle non-bool condition in If.")
+        return t if b else f
+
+    #
+    # Evaluation functions
+    #
+
+    @staticmethod
+    def _to_primitive(expr):
+        if isinstance(expr, bv.BVV | fp.FPV | strings.StringV):
+            return expr.value
+        if isinstance(expr, bool | numbers.Number):
+            return expr
+        raise BackendError("idk how to turn this into a primitive")
+
+    # Override Backend.is_true() for a better performance
+    def is_true(self, e, extra_constraints=(), solver=None, model_callback=None):
+        if isinstance(e, numbers.Number):
+            return bool(e)
+        if e is claripy.true():
+            return True
+        return super().is_true(e, extra_constraints=extra_constraints, solver=solver, model_callback=model_callback)
+
     def __init__(self):
         Backend.__init__(self)
         self._make_raw_ops(set(backend_operations) - {"If"}, op_module=bv)
@@ -53,57 +115,8 @@ class BackendConcrete(Backend):
 
         self._cache_objects = False
 
-    @staticmethod
-    def BVV(value, size):
-        return bv.BVV(value, size)
-
-    @staticmethod
-    def StringV(value):
-        return strings.StringV(value)
-
-    @staticmethod
-    def FPV(op, sort):
-        return fp.FPV(op, sort)
-
-    @staticmethod
-    def _op_add(*args):
-        return reduce(operator.__add__, args)
-
-    @staticmethod
-    def _op_sub(*args):
-        return reduce(operator.__sub__, args)
-
-    @staticmethod
-    def _op_mul(*args):
-        return reduce(operator.__mul__, args)
-
-    @staticmethod
-    def _op_or(*args):
-        return reduce(operator.__or__, args)
-
-    @staticmethod
-    def _op_xor(*args):
-        return reduce(operator.__xor__, args)
-
-    @staticmethod
-    def _op_and(*args):
-        return reduce(operator.__and__, args)
-
-    @staticmethod
-    def _op_not(arg):
-        return ~arg
-
-    @staticmethod
-    def _op_neg(arg):
-        return -arg
-
-    @staticmethod
-    def _op_boolnot(arg):
-        return not arg
-
-    @staticmethod
-    def _op_fpSqrt(rm, a):  # pylint:disable=unused-argument
-        return a.fpSqrt()
+    def _has_false(self, e, extra_constraints=(), solver=None, model_callback=None):
+        return e == False
 
     def convert(self, expr):
         """
@@ -119,25 +132,17 @@ class BackendConcrete(Backend):
             return expr.args[0]
         return super().convert(expr)
 
-    def _If(self, b, t, f):  # pylint:disable=no-self-use,unused-argument
-        if not isinstance(b, bool):
-            raise BackendError("BackendConcrete can't handle non-bool condition in If.")
-        return t if b else f
+    def _is_false(self, e, extra_constraints=(), solver=None, model_callback=None):
+        return e == False  # noqa: E712
 
-    def _name(self, o):  # pylint:disable=unused-argument,no-self-use
-        return None
+    @staticmethod
+    def _op_xor(*args):
+        return reduce(operator.__xor__, args)
 
-    def _identical(self, a, b):
-        if type(a) is bv.BVV and type(b) is bv.BVV and a.size() != b.size():
-            return False
-        return a == b
-
-    def _convert(self, r):
-        if type(r) in {int, str, bytes}:
-            return r
-        if isinstance(r, numbers.Number | bv.BVV | fp.FPV | fp.RM | fp.FSort | strings.StringV):
-            return r
-        raise BackendError(f"can't handle AST of type {type(r)}")
+    def _solution(self, expr, v, extra_constraints=(), solver=None, model_callback=None):
+        if not all(extra_constraints):
+            raise UnsatError("concrete False constraint in extra_constraints")
+        return self.convert(expr) == v
 
     def _abstract(self, e):  # pylint:disable=no-self-use
         if isinstance(e, bv.BVV):
@@ -150,56 +155,9 @@ class BackendConcrete(Backend):
             return claripy.StringV(e.value)
         raise BackendError(f"Couldn't abstract object of type {type(e)}")
 
-    def _cardinality(self, a):  # pylint:disable=unused-argument
-        # if we got here, it's a cardinality of 1
-        return 1
-
-    #
-    # Evaluation functions
-    #
-
     @staticmethod
-    def _to_primitive(expr):
-        if isinstance(expr, bv.BVV | fp.FPV | strings.StringV):
-            return expr.value
-        if isinstance(expr, bool | numbers.Number):
-            return expr
-        raise BackendError("idk how to turn this into a primitive")
-
-    def _eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None):
-        if not all(extra_constraints):
-            raise UnsatError("concrete False constraint in extra_constraints")
-
-        return (self._to_primitive(expr),)
-
-    def _batch_eval(self, exprs, n, extra_constraints=(), solver=None, model_callback=None):
-        if not all(extra_constraints):
-            raise UnsatError("concrete False constraint in extra_constraints")
-
-        return [tuple(self._to_primitive(ex) for ex in exprs)]
-
-    def _max(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
-        if not all(extra_constraints):
-            raise UnsatError("concrete False constraint in extra_constraints")
-        return self._to_primitive(expr)
-
-    def _min(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
-        if not all(extra_constraints):
-            raise UnsatError("concrete False constraint in extra_constraints")
-        return self._to_primitive(expr)
-
-    def _solution(self, expr, v, extra_constraints=(), solver=None, model_callback=None):
-        if not all(extra_constraints):
-            raise UnsatError("concrete False constraint in extra_constraints")
-        return self.convert(expr) == v
-
-    # Override Backend.is_true() for a better performance
-    def is_true(self, e, extra_constraints=(), solver=None, model_callback=None):
-        if isinstance(e, numbers.Number):
-            return bool(e)
-        if e is claripy.true():
-            return True
-        return super().is_true(e, extra_constraints=extra_constraints, solver=solver, model_callback=model_callback)
+    def _op_or(*args):
+        return reduce(operator.__or__, args)
 
     # Override Backend.is_false() for a better performance
     def is_false(self, e, extra_constraints=(), solver=None, model_callback=None):
@@ -209,15 +167,57 @@ class BackendConcrete(Backend):
             return True
         return super().is_false(e, extra_constraints=extra_constraints, solver=solver, model_callback=model_callback)
 
+    @staticmethod
+    def StringV(value):
+        return strings.StringV(value)
+
+    @staticmethod
+    def _op_add(*args):
+        return reduce(operator.__add__, args)
+
+    @staticmethod
+    def _op_boolnot(arg):
+        return not arg
+
+    @staticmethod
+    def _op_neg(arg):
+        return -arg
+
+    def _eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None):
+        if not all(extra_constraints):
+            raise UnsatError("concrete False constraint in extra_constraints")
+
+        return (self._to_primitive(expr),)
+
+    @staticmethod
+    def _op_mul(*args):
+        return reduce(operator.__mul__, args)
+
     # pylint:disable=singleton-comparison
     def _is_true(self, e, extra_constraints=(), solver=None, model_callback=None):
         return e == True  # noqa: E712
 
-    def _is_false(self, e, extra_constraints=(), solver=None, model_callback=None):
-        return e == False  # noqa: E712
+    @staticmethod
+    def _op_fpSqrt(rm, a):  # pylint:disable=unused-argument
+        return a.fpSqrt()
 
-    def _has_true(self, e, extra_constraints=(), solver=None, model_callback=None):
-        return e == True  # noqa: E712
+    @staticmethod
+    def FPV(op, sort):
+        return fp.FPV(op, sort)
 
-    def _has_false(self, e, extra_constraints=(), solver=None, model_callback=None):
-        return e == False  # noqa: E712
+    def _max(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
+        if not all(extra_constraints):
+            raise UnsatError("concrete False constraint in extra_constraints")
+        return self._to_primitive(expr)
+
+    def _identical(self, a, b):
+        if type(a) is bv.BVV and type(b) is bv.BVV and a.size() != b.size():
+            return False
+        return a == b
+
+    def _name(self, o):  # pylint:disable=unused-argument,no-self-use
+        return None
+
+    def _cardinality(self, a):  # pylint:disable=unused-argument
+        # if we got here, it's a cardinality of 1
+        return 1
