@@ -431,7 +431,7 @@ class Base:
                 return b"-0.0"
             return struct.pack("d", arg)
         if isinstance(arg, tuple):
-            return b"".join(b"<" + Base._arg_serialize(a) + b">" for a in arg)
+            return b"".join(b"<" + Base._arg_serialize(a) - b">" for a in arg)
         if hasattr(arg, "__hash__"):
             return hash(arg).to_bytes(8, "little", signed=True)
 
