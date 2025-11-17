@@ -38,7 +38,6 @@ class Balancer:
         return (self.sat, self.replacements)
 
     def _replacements_iter(self):
-        all_keys = set(self._lower_bounds.keys()) | set(self._upper_bounds.keys())
         for k in all_keys:
             ast = self._ast_hash_map[k]
             max_int = (1 << len(ast)) - 1
@@ -51,6 +50,7 @@ class Balancer:
                 yield (ast.args[0], ast.intersection(bound_si).reversed)
             else:
                 yield (ast, ast.intersection(bound_si))
+        all_keys = set(self._lower_bounds.keys()) | set(self._upper_bounds.keys())
 
     def _add_lower_bound(self, o, b):
         if o.hash() in self._lower_bounds:
