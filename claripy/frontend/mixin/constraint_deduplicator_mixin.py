@@ -19,7 +19,8 @@ class ConstraintDeduplicatorMixin:
         c._constraint_hashes = set(self._constraint_hashes)
 
     def __getstate__(self):
-        return self._constraint_hashes, super().__getstate__()
+        """TODO: Implement this function"""
+        return (self._constraint_hashes, super().__getstate__())
 
     def __setstate__(self, s):
         self._constraint_hashes, base_state = s
