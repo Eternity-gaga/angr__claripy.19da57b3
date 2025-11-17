@@ -68,17 +68,43 @@ class ConstrainedFrontend(Frontend):
         self._finalized = True
 
     def merge(self, others, merge_conditions, common_ancestor=None):
-        if common_ancestor is None:
-            merged = self.blank_copy()
-            options = []
-            for s, v in zip([self, *others], merge_conditions, strict=False):
-                options.append(And(*([v, *s.constraints])))
-            merged.add([Or(*options)])
-        else:
-            merged = common_ancestor.branch()
-            merged.add([Or(*merge_conditions)])
-
-        return False, merged
+        """Merge the constraints from multiple frontends with the current frontend.
+    
+        Args:
+            others: List of other ConstrainedFrontend instances to merge with
+            merge_conditions: List of conditions determining which constraints to use
+            common_ancestor: Optional common ancestor frontend
+    
+        Returns:
+            A new ConstrainedFrontend containing the merged constraints
+        """
+        merged = self.blank_copy()
+    
+        # Handle the case where we're merging with no others
+        if not others:
+            merged.add(self.constraints)
+            return merged
+    
+        # Make sure we have the right number of merge conditions
+        if len(merge_conditions) != len(others):
+            raise ValueError("Number of merge conditions must match number of others")
+    
+        # Start with constraints from self
+        all_constraints = []
+        for c in self.constraints:
+            # For each constraint in self, it should hold when none of the merge conditions are true
+            condition = ~Or(*merge_conditions)
+            all_constraints.append(Or(condition, c))
+    
+        # Add constraints from each other frontend
+        for other, condition in zip(others, merge_conditions):
+            for c in other.constraints:
+                # For each constraint in other, it should hold when its condition is true
+                all_constraints.append(Or(condition, c))
+    
+        # Add all the merged constraints
+        merged.add(all_constraints)
+        return merged
 
     def combine(self, others):
         combined = self.blank_copy()
