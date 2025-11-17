@@ -452,7 +452,7 @@ class Base:
     @property
     def _encoded_name(self) -> bytes:
         if self._cached_encoded_name is None:
-            self._cached_encoded_name = self.args[0].encode()
+            pass
         return self._cached_encoded_name
 
     def identical(self, other: Self) -> bool:
