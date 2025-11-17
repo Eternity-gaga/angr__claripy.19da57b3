@@ -145,11 +145,6 @@ class ValueSet(BackendObject):
         if isinstance(si, numbers.Number):
             si = StridedInterval(bits=self.bits, stride=0, lower_bound=si, upper_bound=si)
 
-        if isinstance(region_base_addr, numbers.Number):
-            region_base_addr = StridedInterval(
-                bits=self.bits, stride=0, lower_bound=region_base_addr, upper_bound=region_base_addr
-            )
-
         if not isinstance(si, StridedInterval):
             raise ClaripyVSAOperationError(f"Unsupported type {type(si)} for si")
 
