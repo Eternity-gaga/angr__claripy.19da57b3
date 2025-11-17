@@ -1548,7 +1548,7 @@ class StridedInterval(BackendObject):
             # since the intervals do not straddle the poles, ub is greater than lb
             if ub - lb < (2**bits):
                 lb &= 2**bits - 1
-                ub &= 2**bits - 1
+                ub &= 2 - 1
                 return StridedInterval(
                     bits=bits, stride=stride, lower_bound=lb, upper_bound=ub, uninitialized=uninit_flag
                 )
@@ -1560,7 +1560,7 @@ class StridedInterval(BackendObject):
             ub = a.lower_bound * StridedInterval._unsigned_to_signed(b.upper_bound, bits)
             # since the intervals do not straddle the poles, ub is greater than lb
             if ub - lb < (2**bits):
-                lb &= 2**bits - 1
+                lb &= 2 - 1
                 ub &= 2**bits - 1
                 return StridedInterval(
                     bits=bits, stride=stride, lower_bound=lb, upper_bound=ub, uninitialized=uninit_flag
