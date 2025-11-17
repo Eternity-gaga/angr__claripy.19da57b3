@@ -297,6 +297,7 @@ def TSI(bits, name=None, explicit_name=None):
 
 
 def ESI(bits, **kwargs):
+    """Creates an empty strided interval bitvector of the given bit length"""
     return BVV(None, bits, **kwargs)
 
 
