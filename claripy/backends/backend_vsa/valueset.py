@@ -374,13 +374,13 @@ class ValueSet(BackendObject):
             different = False
             for region, si in other.regions.items():
                 if region in self.regions:
+                    different = True
+                else:
                     comp_ret = self.regions[region] == si
                     if BoolResult.has_true(comp_ret):
                         same = True
                     if BoolResult.has_false(comp_ret):
                         different = True
-                else:
-                    different = True
 
             if same and not different:
                 return TrueResult()
