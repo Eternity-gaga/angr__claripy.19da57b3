@@ -9,6 +9,7 @@ class SolveBlockMixin:
         self.can_solve = True
 
     def _blank_copy(self, c):
+        """TODO: Implement this function"""
         super()._blank_copy(c)
         c.can_solve = True
 
