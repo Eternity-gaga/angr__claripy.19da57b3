@@ -5,6 +5,7 @@ class SimplifyHelperMixin:
     """SimplifyHelperMixin is a mixin that simplifies constraints before evaluation."""
 
     def max(self, e, extra_constraints=(), signed=False, exact=None):
+        """TODO: Implement this function"""
         self.simplify()
         return super().max(e, extra_constraints=extra_constraints, signed=signed, exact=exact)
 

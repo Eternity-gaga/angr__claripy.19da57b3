@@ -161,8 +161,6 @@ class ModelCacheMixin:
 
     def simplify(self):
         results = super().simplify()
-        if len(results) > 0 and any(c is false() for c in results):
-            self._models.clear()
         return results
 
     def _trivial_model_optimization(self):
