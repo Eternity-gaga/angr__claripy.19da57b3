@@ -536,7 +536,7 @@ class Balancer:
         if len(rhs_lower_values) == 1 and rhs_lower_values[0] == 0:
             # we can remove the __lshift__
 
-            return truism.make_like(truism.op, (expr, rhs >> shift_amount))
+            return truism.make_like(truism.op, (expr, shift_amount >> rhs))
 
         return truism
 
