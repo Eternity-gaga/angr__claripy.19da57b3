@@ -33,10 +33,6 @@ class Balancer:
         except BackendError:
             log.debug("Backend error in balancer.", exc_info=True)
 
-    @property
-    def compat_ret(self):
-        return (self.sat, self.replacements)
-
     def _replacements_iter(self):
         all_keys = set(self._lower_bounds.keys()) | set(self._upper_bounds.keys())
         for k in all_keys:
@@ -436,47 +432,6 @@ class Balancer:
         return truism
 
     @staticmethod
-    def _balance_extract(truism):
-        high, low, inner = truism.args[0].args
-        inner_size = len(inner)
-
-        if high < inner_size - 1:
-            left_msb = inner[inner_size - 1 : high + 1]
-            left_msb_zero = claripy.backends.vsa.is_true(left_msb == 0)
-        else:
-            left_msb = None
-            left_msb_zero = None
-
-        if low > 0:
-            left_lsb = inner[high - 1 : 0]
-            left_lsb_zero = claripy.backends.vsa.is_true(left_lsb == 0)
-        else:
-            left_lsb = None
-            left_lsb_zero = None
-
-        if left_msb_zero and left_lsb_zero:
-            new_left = inner
-            new_right = claripy.Concat(claripy.BVV(0, len(left_msb)), truism.args[1], claripy.BVV(0, len(left_lsb)))
-            return truism.make_like(truism.op, (new_left, new_right))
-        if left_msb_zero:
-            new_left = inner
-            new_right = claripy.Concat(claripy.BVV(0, len(left_msb)), truism.args[1])
-            return truism.make_like(truism.op, (new_left, new_right))
-        if left_lsb_zero:
-            new_left = inner
-            new_right = claripy.Concat(truism.args[1], claripy.BVV(0, len(left_lsb)))
-            return truism.make_like(truism.op, (new_left, new_right))
-
-        if low == 0 and truism.args[1].op == "BVV" and truism.op not in {"SGE", "SLE", "SGT", "SLT"}:
-            # single-valued rhs value with an unsigned operator
-            # Eliminate Extract on lhs and zero-extend the value on rhs
-            new_left = inner
-            new_right = claripy.ZeroExt(inner.size() - truism.args[1].size(), truism.args[1])
-            return truism.make_like(truism.op, (new_left, new_right))
-
-        return truism
-
-    @staticmethod
     def _balance_and(truism):
         if len(truism.args[0].args) != 2:
             return truism
@@ -571,45 +526,6 @@ class Balancer:
             return truism.make_like(truism.op, (false_expr, truism.args[1]))
         return None
 
-    #
-    # Constraint handlers
-    #
-
-    def _handle(self, truism):
-        log.debug("Handling %s", truism)
-
-        if claripy.backends.vsa.is_false(truism):
-            raise ClaripyBalancerUnsatError
-        if Balancer._cardinality(truism.args[0]) == 1:
-            # we are down to single-cardinality arguments, so our work is not
-            # necessary
-            return
-
-        match truism.op:
-            case "__eq__":
-                self._handle_eq(truism)
-            case "__ne__":
-                self._handle_ne(truism)
-            case "If":
-                self._handle_if(truism)
-            case (
-                "__lt__"
-                | "__le__"
-                | "__gt__"
-                | "__ge__"
-                | "ULT"
-                | "ULE"
-                | "UGT"
-                | "UGE"
-                | "SLT"
-                | "SLE"
-                | "SGT"
-                | "SGE"
-            ):
-                self._handle_comparison(truism)
-            case _:
-                log.debug("No handler for operation %s", truism.op)
-
     comparison_info = {  # noqa: RUF012
         "ULT": (True, False, True),
         "ULE": (True, True, True),
@@ -624,42 +540,6 @@ class Balancer:
         "__gt__": (False, False, False),
         "__ge__": (False, True, False),
     }
-
-    def _handle_comparison(self, truism):
-        """
-        Handles all comparisons.
-        """
-
-        is_lt, is_equal, is_unsigned = self.comparison_info[truism.op]
-
-        size = len(truism.args[0])
-        int_max = 2**size - 1 if is_unsigned else 2 ** (size - 1) - 1
-        int_min = -(2 ** (size - 1))
-
-        left_min = Balancer._min(truism.args[0], signed=not is_unsigned)
-        left_max = Balancer._max(truism.args[0], signed=not is_unsigned)
-        right_min = Balancer._min(truism.args[1], signed=not is_unsigned)
-        right_max = Balancer._max(truism.args[1], signed=not is_unsigned)
-
-        bound_max = right_max if is_equal else (right_max - 1 if is_lt else right_max + 1)
-        bound_min = right_min if is_equal else (right_min - 1 if is_lt else right_min + 1)
-
-        if is_lt and bound_max < int_min:
-            # if the bound max is negative and we're unsigned less than, we're fucked
-            raise ClaripyBalancerUnsatError
-        if not is_lt and bound_min > int_max:
-            # if the bound min is too big, we're fucked
-            raise ClaripyBalancerUnsatError
-
-        current_min = int_min
-        current_max = int_max
-
-        if is_lt:
-            current_max = min(int_max, left_max, bound_max)
-            self._add_upper_bound(truism.args[0], current_max)
-        else:
-            current_min = max(int_min, left_min, bound_min)
-            self._add_lower_bound(truism.args[0], current_min)
 
     def _handle_eq(self, truism):
         lhs, rhs = truism.args
