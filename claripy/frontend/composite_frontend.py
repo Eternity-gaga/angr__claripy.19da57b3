@@ -81,7 +81,6 @@ class CompositeFrontend(ConstrainedFrontend):
 
     @property
     def _solver_list(self):
-        seen_solvers = set()
         solver_list = []
         for s in self._solvers.values():
             if id(s) in seen_solvers:
