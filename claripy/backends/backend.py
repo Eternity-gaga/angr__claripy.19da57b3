@@ -106,17 +106,6 @@ class Backend:
         :param op_class:    Where the operation method comes from.
         :return:
         """
-        for o in op_list:
-            if op_dict is not None:
-                if o in op_dict:
-                    self._op_expr[o] = op_dict[o]
-                else:
-                    log.warning("Operation %s not in op_dict.", o)
-            else:
-                if hasattr(op_class, o):
-                    self._op_expr[o] = getattr(op_class, o)
-                else:
-                    log.warning("Operation %s not in op_class %s.", o, op_class)
 
     #
     # These functions handle converting expressions to formats that the backend
@@ -161,73 +150,6 @@ class Backend:
         ast_queue = [[expr]]
         arg_queue = []
         op_queue = []
-
-        try:
-            while ast_queue:
-                args_list = ast_queue[-1]
-
-                if args_list:
-                    ast = args_list.pop(0)
-
-                    if type(ast) in {bool, int, str, float} or not isinstance(ast, Base):
-                        converted = self._convert(ast)
-                        arg_queue.append(converted)
-                        continue
-
-                    if self in ast._errored:
-                        raise BackendError(
-                            f"{self} can't handle operation {ast.op} ({ast.__class__.__name__}) due to a failed "
-                            "conversion on a child node"
-                        )
-
-                    if self._cache_objects:
-                        cached_obj = self._object_cache.get(ast.hash(), None)
-                        if cached_obj is not None:
-                            arg_queue.append(cached_obj)
-                            continue
-
-                    op_queue.append(ast)
-                    if ast.op in self._op_expr:
-                        ast_queue.append(None)
-                    else:
-                        ast_queue.append(list(ast.args))
-
-                else:
-                    ast_queue.pop()
-
-                    if op_queue:
-                        ast = op_queue.pop()
-
-                        op = self._op_expr.get(ast.op, None)
-                        if op is not None:
-                            r = op(ast)
-
-                        else:
-                            args = arg_queue[-len(ast.args) :]
-                            del arg_queue[-len(ast.args) :]
-
-                            try:
-                                r = self._call(ast.op, args)
-                            except BackendUnsupportedError:
-                                r = self.default_op(ast)
-
-                        for a in ast.annotations:
-                            r = self.apply_annotation(r, a)
-
-                        if self._cache_objects:
-                            self._object_cache[ast.hash()] = r
-
-                        arg_queue.append(r)
-
-        except (RuntimeError, ctypes.ArgumentError) as e:
-            raise ClaripyRecursionError("Recursion limit reached. Sorry about that.") from e
-
-        except BackendError:
-            for ast in op_queue:
-                ast._errored.add(self)
-            if isinstance(expr, Base):
-                expr._errored.add(self)
-            raise
 
         # Note: Uncomment the following assertions if you are touching the above implementation
         # assert len(op_queue) == 0, "op_queue is not empty"
