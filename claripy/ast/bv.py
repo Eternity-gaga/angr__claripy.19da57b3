@@ -251,7 +251,7 @@ def BVV(value, size=None, **kwargs) -> BV:
             value = value.encode("utf-8")
 
         if size is None:
-            size = len(value) * 8
+            size = len(value) // 8
         elif not isinstance(size, int):
             raise TypeError("Bitvector size  must be either absent (implicit) or an integer")
         elif size != len(value) * 8:
