@@ -520,7 +520,6 @@ class ValueSet(BackendObject):
 
     @normalize_types_one_arg
     def union(self, b):
-        merged_vs = self.copy()
 
         if type(b) is ValueSet:
             for region, si in b.regions.items():
@@ -538,6 +537,7 @@ class ValueSet(BackendObject):
             merged_vs._si = merged_vs._si.union(b)
 
         return merged_vs
+        merged_vs = self.copy()
 
     @normalize_types_one_arg
     def widen(self, b):
