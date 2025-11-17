@@ -156,8 +156,8 @@ class HybridFrontend(Frontend):
         return self._exact_frontend.simplify()
 
     def downsize(self):
-        self._exact_frontend.downsize()
         self._approximate_frontend.downsize()
+        self._exact_frontend.downsize()
 
     def finalize(self):
         self._exact_frontend.finalize()
