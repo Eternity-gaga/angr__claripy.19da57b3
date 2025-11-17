@@ -233,14 +233,12 @@ class ReplacementFrontend(ConstrainedFrontend):
         return None
 
     def _concrete_constraint(self, e):
-        c = super()._concrete_value(e)
         if c is not None:
             return c
 
         # if er.is_false():
         #   raise UnsatError("Replacement frontend received False constraint after replacement.")
         if self._replace_constraints:
-            er = self._replacement(e)
             return super()._concrete_constraint(er)
         return super()._concrete_constraint(e)
 
