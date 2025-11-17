@@ -133,7 +133,8 @@ class Backend:
         """
         Clears all caches associated with this backend.
         """
-        self._object_cache.clear()
+        with suppress(AttributeError):
+            self._tls.object_cache.clear()
         self._true_cache.clear()
         self._false_cache.clear()
 
@@ -508,7 +509,8 @@ class Backend:
     # These functions provide evaluation support.
     #
 
-    def eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None):
+    def eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None
+        ):
         """
         This function returns up to `n` possible solutions for expression `expr`.
 
@@ -523,12 +525,15 @@ class Backend:
         if self._solver_required and solver is None:
             raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
 
+        converted_expr = self.convert(expr)
+        converted_constraints = self.convert_list(extra_constraints)
+
         return self._eval(
-            self.convert(expr),
+            converted_expr,
             n,
-            extra_constraints=self.convert_list(extra_constraints),
+            extra_constraints=converted_constraints,
             solver=solver,
-            model_callback=model_callback,
+            model_callback=model_callback
         )
 
     def _eval(
