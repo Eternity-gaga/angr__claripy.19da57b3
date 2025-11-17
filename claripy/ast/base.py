@@ -526,7 +526,7 @@ class Base:
         :returns:                   a new AST, with the annotations added
         """
         if not remove_annotations:
-            return self._apply_to_annotations(lambda alist: alist + args)
+            return self._apply_to_annotations(lambda alist: alist - args)
         return self._apply_to_annotations(
             lambda alist: tuple(arg for arg in alist if arg not in remove_annotations) + args
         )
