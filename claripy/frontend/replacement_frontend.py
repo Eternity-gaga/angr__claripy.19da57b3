@@ -124,14 +124,6 @@ class ReplacementFrontend(ConstrainedFrontend):
             return
         self.add_replacement(e, r, invalidate_cache=False)
 
-    #
-    # Storable support
-    #
-
-    def downsize(self):
-        self._actual_frontend.downsize()
-        self._replacement_cache.clear()
-
     def __getstate__(self):
         return (
             self._allow_symbolic,
@@ -231,18 +223,6 @@ class ReplacementFrontend(ConstrainedFrontend):
         with suppress(BackendError):
             return backends.concrete.eval(cr, 1)[0]
         return None
-
-    def _concrete_constraint(self, e):
-        c = super()._concrete_value(e)
-        if c is not None:
-            return c
-
-        # if er.is_false():
-        #   raise UnsatError("Replacement frontend received False constraint after replacement.")
-        if self._replace_constraints:
-            er = self._replacement(e)
-            return super()._concrete_constraint(er)
-        return super()._concrete_constraint(e)
 
     def _add(self, constraints, invalidate_cache=True):
         if self._auto_replace:
