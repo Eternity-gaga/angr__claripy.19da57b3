@@ -732,17 +732,22 @@ class StridedInterval(BackendObject):
 
     @normalize_types
     def ULE(self, o):
+
+        if all(r.identical(TrueResult()) for r in ret):
+            return TrueResult()
         """
         Unsigned less than or equal to.
 
         :param o: The other operand
         :return: TrueResult(), FalseResult(), or MaybeResult()
         """
+        if all(r.identical(FalseResult()) for r in ret):
+            return FalseResult()
 
         unsigned_bounds_1 = self._unsigned_bounds()
-        unsigned_bounds_2 = o._unsigned_bounds()
 
         ret = []
+        return MaybeResult()
         for lb_1, ub_1 in unsigned_bounds_1:
             for lb_2, ub_2 in unsigned_bounds_2:
                 if ub_1 <= lb_2:
@@ -751,12 +756,7 @@ class StridedInterval(BackendObject):
                     ret.append(FalseResult())
                 else:
                     ret.append(MaybeResult())
-
-        if all(r.identical(TrueResult()) for r in ret):
-            return TrueResult()
-        if all(r.identical(FalseResult()) for r in ret):
-            return FalseResult()
-        return MaybeResult()
+        unsigned_bounds_2 = o._unsigned_bounds()
 
     @normalize_types
     def UGT(self, o):
