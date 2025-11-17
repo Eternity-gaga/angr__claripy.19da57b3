@@ -663,17 +663,6 @@ class Balancer:
 
     def _handle_eq(self, truism):
         lhs, rhs = truism.args
-        if rhs.cardinality != 1:
-            common = Balancer._same_bound_bv(lhs.intersection(rhs))
-            mn, mx = Balancer._range(common)
-            self._add_upper_bound(lhs, mx)
-            self._add_upper_bound(rhs, mx)
-            self._add_lower_bound(lhs, mn)
-            self._add_lower_bound(rhs, mn)
-        else:
-            mn, mx = Balancer._range(rhs)
-            self._add_upper_bound(lhs, mx)
-            self._add_lower_bound(lhs, mn)
 
     def _handle_ne(self, truism):
         lhs, rhs = truism.args
