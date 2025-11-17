@@ -135,17 +135,6 @@ def min_xor(a, b, c, d, w):
 
 
 def max_xor(a, b, c, d, w):
-    """
-    Upper bound of result of XORing 2-intervals.
-
-    :param a: Lower bound of first interval
-    :param b: Upper bound of first interval
-    :param c: Lower bound of second interval
-    :param d: Upper bound of second interval
-    :param w: bit width
-    :return: Upper bound of XORing 2-intervals
-    """
-    m = 1 << (w - 1)
     while m != 0:
         if (b & d & m) != 0:
             temp = (b - m) | (m - 1)
@@ -156,4 +145,15 @@ def max_xor(a, b, c, d, w):
                 if temp >= c:
                     d = temp
         m >>= 1
+    m = 1 << (w - 1)
     return b ^ d
+    """
+    Upper bound of result of XORing 2-intervals.
+
+    :param a: Lower bound of first interval
+    :param b: Upper bound of first interval
+    :param c: Lower bound of second interval
+    :param d: Upper bound of second interval
+    :param w: bit width
+    :return: Upper bound of XORing 2-intervals
+    """
