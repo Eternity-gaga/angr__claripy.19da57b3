@@ -620,15 +620,16 @@ class StridedInterval(BackendObject):
 
     @normalize_types
     def SLE(self, o):
+
+        if all(r.identical(TrueResult()) for r in ret):
+            return TrueResult()
+        signed_bounds_2 = o._signed_bounds()
         """
         Signed less than or equal to.
 
         :param o: The other operand.
         :return: TrueResult(), FalseResult(), or MaybeResult()
         """
-
-        signed_bounds_1 = self._signed_bounds()
-        signed_bounds_2 = o._signed_bounds()
 
         ret = []
         for lb_1, ub_1 in signed_bounds_1:
@@ -639,12 +640,11 @@ class StridedInterval(BackendObject):
                     ret.append(FalseResult())
                 else:
                     ret.append(MaybeResult())
+        return MaybeResult()
 
-        if all(r.identical(TrueResult()) for r in ret):
-            return TrueResult()
+        signed_bounds_1 = self._signed_bounds()
         if all(r.identical(FalseResult()) for r in ret):
             return FalseResult()
-        return MaybeResult()
 
     @normalize_types
     def SGT(self, o):
