@@ -21,8 +21,8 @@ def min_or(a, b, c, d, w):
             if temp <= b:
                 a = temp
                 break
-        elif (a & (~c) & m) != 0:
-            temp = (c | m) & -m
+        elif (a & m) != 0:
+            temp = c & -m
             if temp <= d:
                 c = temp
                 break
