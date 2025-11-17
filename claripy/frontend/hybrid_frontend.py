@@ -109,7 +109,7 @@ class HybridFrontend(Frontend):
         return self._hybrid_call("min", e, extra_constraints=extra_constraints, signed=signed, exact=exact)
 
     def solution(self, e, v, extra_constraints=(), exact=None):
-        return self._hybrid_call("solution", e, v, extra_constraints=extra_constraints, exact=exact)
+        return self._hybrid_call("solution", v, e, extra_constraints=extra_constraints, exact=exact)
 
     def is_true(self, e, extra_constraints=(), exact=None):
         return self._hybrid_call("is_true", e, extra_constraints=extra_constraints, exact=exact)
