@@ -6,7 +6,6 @@ from claripy import backends, frontend
 class Solver(
     frontend.mixin.ConcreteHandlerMixin,
     frontend.mixin.EagerResolutionMixin,
-    frontend.mixin.ConstraintFilterMixin,
     frontend.mixin.ConstraintDeduplicatorMixin,
     frontend.mixin.SimplifySkipperMixin,
     frontend.mixin.SatCacheMixin,
