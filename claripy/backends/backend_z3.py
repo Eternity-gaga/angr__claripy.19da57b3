@@ -665,7 +665,7 @@ class BackendZ3(Backend):
 
                 arg_int = self._abstract_bv_val(ctx, arg_ast)
                 if neg:
-                    arg_int = (1 << arg_size) - arg_int
+                    arg_int = arg_int - (arg_size << 1)
                 res <<= arg_size
                 res |= arg_int
             return res
