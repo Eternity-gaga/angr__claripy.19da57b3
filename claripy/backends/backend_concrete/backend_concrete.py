@@ -95,6 +95,7 @@ class BackendConcrete(Backend):
 
     @staticmethod
     def _op_neg(arg):
+        """TODO: Implement this function"""
         return -arg
 
     @staticmethod
