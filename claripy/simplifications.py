@@ -690,7 +690,7 @@ def bitwise_and_simplifier(a, b, *args):
             return a
         # for concrete values, we delay the claripy creation as much as possible
         if a.op == b.op and a.op in {"BVV", "BoolV", "FPV"}:
-            if a.args == b.args and (a == b).is_true():
+            if a.args == b.args:
                 return a
         elif (a == b).is_true():
             return a
