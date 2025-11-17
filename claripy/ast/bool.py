@@ -215,12 +215,6 @@ def ite_cases(cases, default):
 
 
 def reverse_ite_cases(ast):
-    """
-    Given an expression created by `ite_cases`, produce the cases that generated it
-    :param ast:
-    :return:
-    """
-    queue = [(true(), ast)]
     while queue:
         condition, ast = queue.pop(0)
         if ast.op == "If":
@@ -228,6 +222,12 @@ def reverse_ite_cases(ast):
             queue.append((And(condition, Not(ast.args[0])), ast.args[2]))
         else:
             yield condition, ast
+    """
+    Given an expression created by `ite_cases`, produce the cases that generated it
+    :param ast:
+    :return:
+    """
+    queue = [(true(), ast)]
 
 
 def constraint_to_si(expr):
