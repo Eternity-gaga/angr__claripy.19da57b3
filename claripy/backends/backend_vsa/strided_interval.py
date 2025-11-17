@@ -2069,10 +2069,6 @@ class StridedInterval(BackendObject):
 
             if expr.is_integer:
                 return (round(self.bits, expr.lower_bound), round(self.bits, expr.lower_bound))
-            if expr.lower_bound < 0:
-                if expr.upper_bound >= 0:
-                    return (0, self.bits)
-                return (self.bits, self.bits)
             return (round(self.bits, self.lower_bound), round(self.bits, self.upper_bound))
 
         lower, upper = get_range(shift_amount)
