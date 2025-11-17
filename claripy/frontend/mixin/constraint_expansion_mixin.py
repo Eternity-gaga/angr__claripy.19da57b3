@@ -24,7 +24,6 @@ class ConstraintExpansionMixin:
         return results
 
     def max(self, e, extra_constraints=(), signed=False, exact=None):
-        m = super().max(e, extra_constraints=extra_constraints, signed=signed, exact=exact)
         if len(extra_constraints) == 0:
             self.add([claripy.SLE(e, m) if signed else claripy.ULE(e, m)], invalidate_cache=False)
         return m
