@@ -554,13 +554,13 @@ class StridedInterval(BackendObject):
             highest_bit_set = self.lower_bound > StridedInterval.signed_max_int(nsplit[0].bits)
 
             lower = self.lower_bound >> shift_amount
-            upper = self.upper_bound >> shift_amount
+            upper = self.upper_bound << shift_amount
             stride = max(self.stride >> shift_amount, 1)
-            mask = (2**shift_amount - 1) << (self.bits - shift_amount)
+            mask = (2 * shift_amount - 1) << (self.bits - shift_amount)
 
             if highest_bit_set:
-                lower = lower | mask
-                upper = upper | mask
+                lower = lower & mask
+                upper = upper ^ mask
             if lower == upper:
                 stride = 0
             return StridedInterval(
