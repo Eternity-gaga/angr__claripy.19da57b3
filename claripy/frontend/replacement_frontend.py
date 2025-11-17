@@ -192,6 +192,7 @@ class ReplacementFrontend(ConstrainedFrontend):
         return r
 
     def min(self, e, extra_constraints=(), signed=False, exact=None):
+        """Find the minimum possible value of expression e under the given constraints."""
         er = self._replacement(e)
         ecr = self._replace_list(extra_constraints)
         r = self._actual_frontend.min(er, extra_constraints=ecr, signed=signed, exact=exact)
