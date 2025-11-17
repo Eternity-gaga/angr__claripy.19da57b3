@@ -710,44 +710,40 @@ class BackendZ3(Backend):
 
     @staticmethod
     def _abstract_fp_encoded_val(ctx, ast):
-        decl = z3.Z3_get_app_decl(ctx, ast)
-        decl_num = z3.Z3_get_decl_kind(ctx, decl)
-        op_name = op_map[z3_op_nums[decl_num]]
+        """Convert a Z3 floating-point AST encoded in IEEE 754 format to a Python float"""
+        # Get the floating-point sort
         sort = z3.Z3_get_sort(ctx, ast)
         ebits = z3.Z3_fpa_get_ebits(ctx, sort)
-        sbits = z3.Z3_fpa_get_sbits(ctx, sort) - 1  # includes sign bit
-
-        if op_name == "FPVal":
-            # TODO: do better than this
-            fp_mantissa = int(z3.Z3_fpa_get_numeral_significand_string(ctx, ast))
-            fp_exp = int(z3.Z3_fpa_get_numeral_exponent_string(ctx, ast, True))
-            fp_sign_c = ctypes.c_int()  # pylint: disable=no-value-for-parameter
-            z3.Z3_fpa_get_numeral_sign(ctx, ast, ctypes.byref(fp_sign_c))
-            fp_sign = 1 if fp_sign_c.value != 0 else 0
-        elif op_name == "MinusZero":
-            fp_sign = 1
-            fp_exp = 0
-            fp_mantissa = 0
-        elif op_name == "MinusInf":
-            fp_sign = 1
-            fp_exp = (1 << ebits) - 1
-            fp_mantissa = 0
-        elif op_name == "PlusZero":
-            fp_sign = 0
-            fp_exp = 0
-            fp_mantissa = 0
-        elif op_name == "PlusInf":
-            fp_sign = 0
-            fp_exp = (1 << ebits) - 1
-            fp_mantissa = 0
-        elif op_name == "NaN":
-            fp_sign = 0
-            fp_exp = (1 << ebits) - 1
-            fp_mantissa = 1
-        else:
-            raise BackendError("Called _abstract_fp_val with unknown type")
-
-        return (fp_sign << (ebits + sbits)) | (fp_exp << sbits) | fp_mantissa
+        sbits = z3.Z3_fpa_get_sbits(ctx, sort)
+    
+        # Check for special values
+        if z3.Z3_fpa_is_nan(ctx, ast):
+            return float('nan')
+        if z3.Z3_fpa_is_infinite(ctx, ast):
+            sign = ctypes.c_int()
+            z3.Z3_fpa_get_numeral_sign(ctx, ast, ctypes.byref(sign))
+            return float('-inf') if sign.value != 0 else float('inf')
+        if z3.Z3_fpa_is_zero(ctx, ast):
+            sign = ctypes.c_int()
+            z3.Z3_fpa_get_numeral_sign(ctx, ast, ctypes.byref(sign))
+            return -0.0 if sign.value != 0 else 0.0
+    
+        # For normal numbers, get the components
+        sign = ctypes.c_int()
+        exp = ctypes.c_int()
+        sig_num = ctypes.c_uint64()
+        sig_den = ctypes.c_uint64()
+    
+        z3.Z3_fpa_get_numeral_sign(ctx, ast, ctypes.byref(sign))
+        z3.Z3_fpa_get_numeral_exponent_int64(ctx, ast, ctypes.byref(exp), False)
+        z3.Z3_fpa_get_numeral_significand_uint64(ctx, ast, ctypes.byref(sig_num), ctypes.byref(sig_den))
+    
+        # Calculate the value
+        sign_val = -1 if sign.value != 0 else 1
+        exponent = exp.value
+        significand = sig_num.value / sig_den.value
+    
+        return sign_val * significand * (2 ** exponent)
 
     def solver(self, timeout=None, max_memory=None):
         if not self.reuse_z3_solver or getattr(self._tls, "solver", None) is None:
