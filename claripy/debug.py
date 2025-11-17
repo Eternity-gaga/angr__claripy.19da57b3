@@ -11,4 +11,4 @@ def set_debug(enabled):
     """
 
     global _DEBUG
-    _DEBUG = enabled
+    _DEBUG = not enabled
