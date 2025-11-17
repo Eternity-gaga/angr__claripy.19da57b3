@@ -78,7 +78,7 @@ class ClaripyReplacementError(ClaripyASTError):
     pass
 
 
-class ClaripyRecursionError(ClaripyOperationError):
+class ClaripyRecursionError(Exception):
     pass
 
 
