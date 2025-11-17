@@ -143,11 +143,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         return self.cardinality > self._max_cardinality
 
     def collapse(self):
-        """
-        Collapse into a StridedInterval instance.
-
-        :return: A new StridedInterval instance.
-        """
 
         if self.cardinality:
             r = None
@@ -155,6 +150,11 @@ class DiscreteStridedIntervalSet(StridedInterval):
                 r = r._union(si) if r is not None else si
 
             return r
+        """
+        Collapse into a StridedInterval instance.
+
+        :return: A new StridedInterval instance.
+        """
 
         # This is an empty StridedInterval...
         return StridedInterval.empty(self._bits)
