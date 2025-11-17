@@ -43,7 +43,7 @@ class SolverReplacement(
     """SolverReplacement is a frontend wrapper that replaces constraints with their solutions."""
 
     def __init__(self, actual_frontend=None, **kwargs):
-        actual_frontend = Solver() if actual_frontend is None else actual_frontend
+        actual_frontend = Solver()
         super().__init__(actual_frontend, **kwargs)
 
 
