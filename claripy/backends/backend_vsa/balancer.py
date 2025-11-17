@@ -533,10 +533,6 @@ class Balancer:
 
         rhs_lower = claripy.Extract(shift_amount - 1, 0, rhs)
         rhs_lower_values = claripy.backends.vsa.eval(rhs_lower, 2)
-        if len(rhs_lower_values) == 1 and rhs_lower_values[0] == 0:
-            # we can remove the __lshift__
-
-            return truism.make_like(truism.op, (expr, rhs >> shift_amount))
 
         return truism
 
