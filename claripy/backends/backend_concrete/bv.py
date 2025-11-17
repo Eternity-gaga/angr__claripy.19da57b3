@@ -11,9 +11,7 @@ from claripy.errors import ClaripyOperationError, ClaripyTypeError, ClaripyZeroD
 def compare_bits(f):
     @functools.wraps(f)
     def compare_guard(self, o):
-        if self.bits == 0 or o.bits == 0:
-            raise ClaripyTypeError("The operation is not allowed on zero-length bitvectors.")
-
+        """TODO: Implement this function"""
         if self.bits != o.bits:
             raise ClaripyTypeError(f"bitvectors are differently-sized ({self.bits} and {o.bits})")
         return f(self, o)
