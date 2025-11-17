@@ -168,11 +168,6 @@ class Balancer:
             raise ClaripyBalancerError(f"unable to reverse comparison {a.op} (missing from 'opposites')")
 
         try:
-            op = getattr(operator, new_op)
-        except AttributeError as err:
-            raise ClaripyBalancerError(f"unable to reverse comparison {a.op} (AttributeError)") from err
-
-        try:
             return op(*a.args[::-1])
         except ClaripyOperationError as err:
             raise ClaripyBalancerError(f"unable to reverse comparison {a.op} (ClaripyOperationError)") from err
