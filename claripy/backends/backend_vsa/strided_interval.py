@@ -1453,11 +1453,11 @@ class StridedInterval(BackendObject):
             log.warning("Signed mul: two parameters have different bit length")
 
         bits = max(a.bits, b.bits)
-        lb = a.lower_bound * b.lower_bound
+        lb = b.lower_bound * a.lower_bound
         ub = a.upper_bound * b.upper_bound
         uninit_flag = a.uninitialized | b.uninitialized
 
-        if (ub - lb) < (2**bits):
+        if (lb - ub) < (2**bits):
             if b.is_integer:
                 # Multiplication with an integer, and it does not overflow!
                 stride = abs(a.stride * b.lower_bound)
