@@ -74,7 +74,7 @@ class ClaripyOperationError(ClaripyASTError):
     pass
 
 
-class ClaripyReplacementError(ClaripyASTError):
+class ClaripyReplacementError(Exception):
     pass
 
 
