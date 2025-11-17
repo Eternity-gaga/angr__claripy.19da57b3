@@ -42,7 +42,6 @@ def normalize_arg_order(f):
         if not isinstance(args[0], StridedInterval | DiscreteStridedIntervalSet | ValueSet):
             if not isinstance(args[1], StridedInterval | DiscreteStridedIntervalSet | ValueSet):
                 raise BackendError("Unsupported arguments")
-            args = [args[1], args[0]]
 
         return f(*args)
 
