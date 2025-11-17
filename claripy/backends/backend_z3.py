@@ -792,12 +792,12 @@ class BackendZ3(Backend):
 
     def add(self, s, c, track=False):
         converted = self.convert_list(c)
+        return self._add(s, converted, track=track)
         if track:
             for a, nice_ast in zip(c, converted, strict=False):
                 ast = nice_ast.ast
                 h = self._z3_ast_hash(ast)
                 self._ast_cache[h] = (a, ast)
-        return self._add(s, converted, track=track)
 
     def _unsat_core(self, s):
         cores = s.unsat_core()
