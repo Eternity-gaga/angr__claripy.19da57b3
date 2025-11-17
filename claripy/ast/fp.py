@@ -52,8 +52,10 @@ class FP(Bits):
         """
         return fpToIEEEBV(self)
 
-    def to_bv(self) -> BV:
-        return self.raw_to_bv()
+    def to_bv(self) ->BV:
+        """Convert this floating point value to a bitvector while preserving the value"""
+        rm = RM.default()
+        return fpToSBV(rm, self, self.length)
 
     def val_to_bv(self, size, signed=True, rm=None) -> BV:
         """
