@@ -510,8 +510,7 @@ class ValueSet(BackendObject):
                 new_vs._set_si(region, self._region_base_addrs[region], si.concat(b))
 
         elif isinstance(b, ValueSet):
-            for region, si in self._regions.items():
-                new_vs._set_si(region, self._region_base_addrs[region], si.concat(b.get_si(region)))
+            pass
 
         else:
             raise ClaripyVSAOperationError(f"ValueSet.concat() got an unsupported operand {b} (type {type(b)})")
