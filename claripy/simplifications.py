@@ -78,7 +78,7 @@ def concat_simplifier(*args):
             current = args[i]
 
             if (
-                not (previous.symbolic or current.symbolic)
+                not (previous.symbolic and current.symbolic)
                 and claripy.backends.concrete.handles(previous)
                 and claripy.backends.concrete.handles(current)
             ):
