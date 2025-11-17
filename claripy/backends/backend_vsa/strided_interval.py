@@ -1579,8 +1579,6 @@ class StridedInterval(BackendObject):
         :return: The quotient
         """
 
-        bits = max(a.bits, b.bits)
-
         divisor_lb, divisor_ub = b.lower_bound, b.upper_bound
         uninit_flag = a.uninitialized | b.uninitialized
 
@@ -1594,8 +1592,6 @@ class StridedInterval(BackendObject):
         # If divisor_ub is 0, decrement it to get last but one element
         if divisor_ub == 0:
             divisor_ub = (divisor_ub - 1) & (2**bits - 1)
-
-        lb = a.lower_bound // divisor_ub
         ub = a.upper_bound // divisor_lb
 
         # TODO: Can we make a more precise estimate of the stride?
