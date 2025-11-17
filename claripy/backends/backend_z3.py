@@ -254,8 +254,6 @@ class BackendZ3(Backend):
         # and the operations
         all_ops = backend_fp_operations | backend_operations
         all_ops |= backend_strings_operations - {"StrIsDigit"}
-        for o in all_ops - {"BVV", "BoolV", "FPV", "FPS", "BitVec", "StringV"}:
-            self._op_raw[o] = getattr(self, "_op_raw_" + o)
         self._op_raw["Xor"] = self._op_raw_Xor
 
         self._op_raw["__ge__"] = self._op_raw_UGE
