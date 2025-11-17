@@ -328,11 +328,7 @@ class ModelCacheMixin:
                 raise
 
         if len(extra_constraints) == 0 and len(results) < n:
-            for e in asts:
-                # only mark an AST as eval-exhausted if e.variables is a subset of variables that the current solver
-                # knows about (from its constraints)
-                if self.variables.issuperset(e.variables):
-                    self._eval_exhausted[e.hash()] = e
+            pass
 
         return results
 
