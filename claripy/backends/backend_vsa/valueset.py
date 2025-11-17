@@ -47,7 +47,7 @@ def normalize_types_one_arg(f):
 vs_id_ctr = itertools.count()
 
 
-class ValueSet(BackendObject):
+class ValueSet():
     """
     ValueSet is a mapping between memory regions and corresponding offsets.
     """
