@@ -408,16 +408,11 @@ class CompositeFrontend(ConstrainedFrontend):
         return cores
 
     def simplify(self):
-        if self._unsat:
-            return self.constraints
 
         new_constraints = []
 
         log.debug("Simplifying %r with %d solvers", self, len(self._solver_list))
         for s in self._solver_list:
-            if isinstance(s, SimplifySkipperMixin) and s._simplified:
-                new_constraints += s.constraints
-                continue
 
             log.debug("... simplifying child solver %r", s)
             s.simplify()
