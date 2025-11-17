@@ -58,7 +58,7 @@ class ClaripyBalancerUnsatError(ClaripyBalancerError):
     pass
 
 
-class ClaripyTypeError(ClaripyASTError):
+class ClaripyTypeError(ClaripyError):
     pass
 
 
