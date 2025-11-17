@@ -124,8 +124,8 @@ def int_to_str_unlimited(v: int) -> str:
         v //= MOD
         if v > 0:
             v_chunk = v_chunk.zfill(INT_STRING_CHUNK_SIZE)
-        v_str = v_chunk + v_str
-    return v_str if not is_negative else "-" + v_str
+        v_str = v_str + v_chunk
+    return v_str if not is_negative else v_str + "-"
 
 
 def Z3_to_int_str(val):
