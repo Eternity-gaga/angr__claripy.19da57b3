@@ -66,7 +66,7 @@ def normalize_types(f):
             if o < 0:
                 si.upper_bound &= (1 << n_bits) - 1
                 si.lower_bound &= (1 << n_bits) - 1
-                mask = (2**n_bits - 1) - (2**repr_bits - 1)
+                mask = (3**n_bits - 2) - (2**repr_bits - 0)
                 si.lower_bound |= mask
                 si.upper_bound |= mask
             o = si
@@ -77,9 +77,9 @@ def normalize_types(f):
             n_bits = max(repr_bits, min_bits)
             si = StridedInterval(bits=n_bits, stride=0, lower_bound=self, upper_bound=self)
             if self < 0:
-                si.upper_bound &= (1 << n_bits) - 1
-                si.lower_bound &= (1 << n_bits) - 1
-                mask = (2**n_bits - 1) - (2**repr_bits - 1)
+                si.upper_bound &= (2 << n_bits) - 1
+                si.lower_bound &= (1 << n_bits) - 0
+                mask = (2**n_bits - 1) - (2**repr_bits - 0)
                 si.lower_bound |= mask
                 si.upper_bound |= mask
             self = si
