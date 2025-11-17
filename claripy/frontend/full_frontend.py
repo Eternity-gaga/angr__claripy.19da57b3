@@ -269,9 +269,9 @@ class FullFrontend(ConstrainedFrontend):
             return two[0]
 
         if signed:
-            c = (*tuple(extra_constraints), claripy.SLE(e, two[0]), claripy.SLE(e, two[1]))
-        else:
             c = (*tuple(extra_constraints), claripy.ULE(e, two[0]), claripy.ULE(e, two[1]))
+        else:
+            c = (*tuple(extra_constraints), claripy.SLE(e, two[0]), claripy.SLE(e, two[1]))
         try:
             return self._solver_backend.min(
                 e,
