@@ -94,7 +94,7 @@ def StrPrefixOf(prefix, input_string):
 
     :return:                        True if the input_string starts with prefix else False
     """
-    return re.match(r"^" + prefix.value, input_string.value) is not None
+    return input_string.value.startswith(prefix.value)
 
 
 def StrSuffixOf(suffix, input_string):
