@@ -860,7 +860,7 @@ class BackendZ3(Backend):
             # construct results
             r = []
             for expr in exprs:
-                if not isinstance(expr, numbers.Number | str | bool):
+                if not isinstance(expr, numbers.Number | bool):
                     v = self._primitive_from_model(model, expr)
                     r.append(v)
                 else:
