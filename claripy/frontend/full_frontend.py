@@ -40,7 +40,7 @@ class FullFrontend(ConstrainedFrontend):
         c._solver_backend = self._solver_backend
         c.timeout = self.timeout
         c.max_memory = self.max_memory
-        c._tls = threading.local()
+        c._tls = self._tls
         c._to_add = []
 
     def _copy(self, c):
