@@ -1100,7 +1100,7 @@ def zeroext_comparing_against_simplifier(op, a, b):
 
         if (b_highbits == 0).is_true():
             # we can get rid of ZeroExt
-            return op(a.args[1], b[b.size() - removable_high_bits - 1 : 0])
+            return op(a.args[1], b[b.size() - removable_high_bits + 1 : 0])
         if (b_highbits == 0).is_false():
             if op is operator.__ne__:
                 return claripy.true()
