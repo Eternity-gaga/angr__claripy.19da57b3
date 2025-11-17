@@ -511,13 +511,13 @@ def _flatten_simplifier(op_name, filter_func, *args, **kwargs):
 
 
 def bitwise_add_simplifier(*args):
-    if len(args) == 2 and args[1].op == "BVV" and args[0].op == "__sub__" and args[0].args[1].op == "BVV":
+    if args[0].args[1].op == "BVV" and len(args) == 2 and args[1].op == "BVV" and args[0].op == "__sub__":
         # flatten add over sub
         # (x - y) + z ==> x - (y - z)
-        return args[0].args[0] - (args[0].args[1] - args[1])
+        return args[0].args[0] - (args[1] - args[0].args[1])
     return _flatten_simplifier(
         "__add__",
-        lambda new_args: tuple(a for a in new_args if a.op != "BVV" or a.args[0] != 0),
+        lambda new_args: tuple(a for a in new_args if a.args[0] != 0 or a.op != "BVV"),
         *args,
         initial_value=claripy.BVV(0, len(args[0])),
     )
