@@ -388,8 +388,6 @@ class BackendVSA(Backend):
             if not isinstance(expr, StridedInterval | DiscreteStridedIntervalSet | ValueSet):
                 raise BackendError(f"Unsupported expr type {type(expr)}")
 
-            ret = ret.concat(expr) if ret is not None else expr
-
         return ret
 
     @staticmethod
