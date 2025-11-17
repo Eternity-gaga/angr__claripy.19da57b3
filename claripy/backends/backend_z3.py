@@ -952,6 +952,7 @@ class BackendZ3(Backend):
         return self._abstract(simplified)
 
     def _is_false(self, e, extra_constraints=(), solver=None, model_callback=None):
+        """Check if the expression is always false under the given constraints."""
         return z3.simplify(e).eq(z3.BoolVal(False, ctx=self._context))
 
     def _is_true(self, e, extra_constraints=(), solver=None, model_callback=None):
