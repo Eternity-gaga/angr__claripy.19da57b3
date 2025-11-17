@@ -51,31 +51,6 @@ class BV(Bits):
 
     __slots__ = ()
 
-    def chop(self, bits=1):
-        """
-        Chops a BV into consecutive sub-slices. Obviously, the length of this BV must be a multiple of bits.
-
-        :returns:   A list of smaller bitvectors, each ``bits`` in length. The first one will be the left-most (i.e.
-                    most significant) bits.
-        """
-        s = len(self)
-        if s % bits != 0:
-            raise ValueError(f"expression length ({len(self)}) should be a multiple of 'bits' ({bits})")
-        if s == bits:
-            return [self]
-        return list(reversed([self[(n + 1) * bits - 1 : n * bits] for n in range(s // bits)]))
-
-    def __getitem__(self, rng):
-        if type(rng) is slice:
-            left = rng.start if rng.start is not None else len(self) - 1
-            right = rng.stop if rng.stop is not None else 0
-            if left < 0:
-                left = len(self) + left
-            if right < 0:
-                right = len(self) + right
-            return Extract(left, right, self)
-        return Extract(int(rng), int(rng), self)
-
     def get_byte(self, index):
         """
         Extracts a byte from a BV, where the index refers to the byte in a big-endian order
@@ -84,6 +59,9 @@ class BV(Bits):
         :return: An 8-bit BV
         """
         return self.get_bytes(index, 1)
+
+    def to_bv(self):
+        return self.raw_to_bv()
 
     def get_bytes(self, index, size):
         """
@@ -103,6 +81,51 @@ class BV(Bits):
             r = r.zero_extend(8 - r.size() % 8)  # pylint:disable=no-member
         return r
 
+    def concat(self, *args):
+        """
+        Concatenates this bitvector with the bitvectors provided.
+        This bitvector will be on the far-left, i.e. the most significant bits.
+        """
+        return Concat(self, *args)
+
+    @staticmethod
+    def _from_BVV(like, value):  # pylint:disable=unused-argument
+        return BVV(value.value, value.size())
+
+    @staticmethod
+    def _from_int(like, value):
+        return BVV(value, like.length or 64)
+
+    @staticmethod
+    def _from_bytes(like, value):  # pylint:disable=unused-argument
+        return BVV(value)
+
+    def identical(self, other: Self) -> bool:
+        with suppress(BackendError):
+            return claripy.backends.vsa.convert(self).identical(claripy.backends.vsa.convert(other))
+        return super().identical(other)
+
+    def __getitem__(self, rng):
+        if type(rng) is slice:
+            left = rng.start if rng.start is not None else len(self) - 1
+            right = rng.stop if rng.stop is not None else 0
+            if left < 0:
+                left = len(self) + left
+            if right < 0:
+                right = len(self) + right
+            return Extract(left, right, self)
+        return Extract(int(rng), int(rng), self)
+
+    @staticmethod
+    def _from_Bool(like, value):
+        return If(value, BVV(1, like.length), BVV(0, like.length))
+
+    @staticmethod
+    def _from_str(like, value):  # pylint:disable=unused-argument
+        log.warning("BVV value is being coerced from a unicode string, encoding as utf-8")
+        value = value.encode("utf-8")
+        return BVV(value)
+
     def zero_extend(self, n):
         """
         Zero-extends the bitvector by n bits. So:
@@ -113,44 +136,21 @@ class BV(Bits):
         """
         return ZeroExt(n, self)
 
-    def sign_extend(self, n):
+    def raw_to_bv(self):
         """
-        Sign-extends the bitvector by n bits. So:
-
-            a = BVV(0b1111, 4)
-            b = a.sign_extend(4)
-            b is BVV(0b11111111)
+        A counterpart to FP.raw_to_bv - does nothing and returns itself.
         """
-        return SignExt(n, self)
+        return self
 
-    def concat(self, *args):
+    def raw_to_fp(self):
         """
-        Concatenates this bitvector with the bitvectors provided.
-        This bitvector will be on the far-left, i.e. the most significant bits.
+        Interpret the bits of this bitvector as an IEEE754 floating point number.
+        The inverse of this function is raw_to_bv.
+
+        :return:        An FP AST whose bit-pattern is the same as this BV
         """
-        return Concat(self, *args)
-
-    @staticmethod
-    def _from_int(like, value):
-        return BVV(value, like.length or 64)
-
-    @staticmethod
-    def _from_Bool(like, value):
-        return If(value, BVV(1, like.length), BVV(0, like.length))
-
-    @staticmethod
-    def _from_bytes(like, value):  # pylint:disable=unused-argument
-        return BVV(value)
-
-    @staticmethod
-    def _from_str(like, value):  # pylint:disable=unused-argument
-        log.warning("BVV value is being coerced from a unicode string, encoding as utf-8")
-        value = value.encode("utf-8")
-        return BVV(value)
-
-    @staticmethod
-    def _from_BVV(like, value):  # pylint:disable=unused-argument
-        return BVV(value.value, value.size())
+        sort = claripy.fp.FSort.from_size(self.length)
+        return claripy.ast.fp.fpToFP(self, sort)
 
     def val_to_fp(self, sort, signed=True, rm=None):
         """
@@ -169,29 +169,29 @@ class BV(Bits):
         op = claripy.ast.fp.fpToFP if signed else claripy.ast.fp.fpToFPUnsigned
         return op(rm, self, sort)
 
-    def raw_to_fp(self):
+    def chop(self, bits=1):
         """
-        Interpret the bits of this bitvector as an IEEE754 floating point number.
-        The inverse of this function is raw_to_bv.
+        Chops a BV into consecutive sub-slices. Obviously, the length of this BV must be a multiple of bits.
 
-        :return:        An FP AST whose bit-pattern is the same as this BV
+        :returns:   A list of smaller bitvectors, each ``bits`` in length. The first one will be the left-most (i.e.
+                    most significant) bits.
         """
-        sort = claripy.fp.FSort.from_size(self.length)
-        return claripy.ast.fp.fpToFP(self, sort)
+        s = len(self)
+        if s % bits != 0:
+            raise ValueError(f"expression length ({len(self)}) should be a multiple of 'bits' ({bits})")
+        if s == bits:
+            return [self]
+        return list(reversed([self[(n + 1) * bits - 1 : n * bits] for n in range(s // bits)]))
 
-    def raw_to_bv(self):
+    def sign_extend(self, n):
         """
-        A counterpart to FP.raw_to_bv - does nothing and returns itself.
+        Sign-extends the bitvector by n bits. So:
+
+            a = BVV(0b1111, 4)
+            b = a.sign_extend(4)
+            b is BVV(0b11111111)
         """
-        return self
-
-    def to_bv(self):
-        return self.raw_to_bv()
-
-    def identical(self, other: Self) -> bool:
-        with suppress(BackendError):
-            return claripy.backends.vsa.convert(self).identical(claripy.backends.vsa.convert(other))
-        return super().identical(other)
+        return SignExt(n, self)
 
 
 def BVS(  # pylint:disable=redefined-builtin
