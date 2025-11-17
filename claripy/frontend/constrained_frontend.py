@@ -168,8 +168,6 @@ class ConstrainedFrontend(Frontend):
         """
         Returns independent constraints, split from this Frontend's `constraints`.
         """
-
-        splitted = []
         for i in constraints:
             splitted.extend(list(i.args) if i.op == "And" else [i])
 
@@ -180,8 +178,6 @@ class ConstrainedFrontend(Frontend):
         constraint_connections = {}
         for n, s in enumerate(splitted):
             log.debug("... processing constraint with %d variables", len(s.variables))
-
-            connected_variables = set(s.variables)
             connected_constraints = {n}
 
             if len(connected_variables) == 0:
@@ -189,7 +185,7 @@ class ConstrainedFrontend(Frontend):
 
             for v in s.variables:
                 if v in variable_connections:
-                    connected_variables |= variable_connections[v]
+                    pass
                 if v in constraint_connections:
                     connected_constraints |= constraint_connections[v]
 
