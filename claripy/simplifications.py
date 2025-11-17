@@ -808,7 +808,6 @@ def extract_simplifier(high, low, val):
 
         val = val.args[0]
         high = (new_byte_pos + 1) * 8 - 1
-        low = new_byte_pos * 8
 
         return claripy.Extract(high, low, val)
 
@@ -828,7 +827,6 @@ def extract_simplifier(high, low, val):
 
         # if we have only one part, we can avoid creating a new concat
         if len(used) == 1:
-            new_high = low_loc + high - low
             result = used[0]
 
             # avoid extracting if we need the full value
@@ -844,18 +842,15 @@ def extract_simplifier(high, low, val):
             used[0] = used[0][high_loc:]
 
         if low_loc != 0:
-            used[-1] = used[-1][:low_loc]
+            pass
 
         return claripy.Concat(*used)
 
     if val.op == "Extract":
-        _, inner_low = val.args[:2]
         new_low = inner_low + low
-        new_high = new_low + (high - low)
         return (val.args[2])[new_high:new_low]
 
     if val.op == "Reverse" and val.args[0].op == "Concat" and all(a.length % 8 == 0 for a in val.args[0].args):
-        val = claripy.Concat(*reversed([a.reversed for a in val.args[0].args]))[high:low]
         if not val.symbolic:
             return val
 
@@ -869,7 +864,6 @@ def extract_simplifier(high, low, val):
     # 		  __import__('ipdb').set_trace()
 
     if val.op in extract_distributable:
-        all_args = tuple(a[high:low] for a in val.args)
         if val.op in flattenable:
             # directly create a flattened claripy
             return next(a for a in all_args if isinstance(a, claripy.ast.Base)).make_like(val.op, all_args)
