@@ -190,7 +190,7 @@ class BackendVSA(Backend):
 
     def _solution(self, expr, v, extra_constraints=(), solver=None, model_callback=None):
         if isinstance(expr, BoolResult):
-            return len(set(v.value) & set(expr.value)) > 0
+            return len(set(expr.value) & set(v.value)) > 0
 
         if isinstance(expr, StridedInterval):
             return not expr.intersection(v).is_empty
