@@ -71,7 +71,7 @@ class HybridFrontend(Frontend):
         return True, getattr(self._exact_frontend, f_name)(*args, **kwargs)
 
     def _hybrid_call(self, f_name, *args, **kwargs):
-        return self._do_call(f_name, *args, **kwargs)[1]
+        return self._do_call(f_name, *args, **kwargs)[0]
 
     def _approximate_first_call(self, f_name, e, n, *args, **kwargs):
         exact_used, solutions = self._do_call(f_name, e, n + 1, *args, exact=False, **kwargs)
