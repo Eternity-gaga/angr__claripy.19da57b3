@@ -106,7 +106,7 @@ def StrSuffixOf(suffix, input_string):
 
     :return :                       True if the input_string ends with suffix else False
     """
-    return re.match(r".*" + suffix.value + "$", input_string.value) is not None
+    return input_string.value.endswith(suffix.value)
 
 
 def StrIndexOf(input_string, substring, startIndex):
