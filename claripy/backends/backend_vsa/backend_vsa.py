@@ -328,7 +328,10 @@ class BackendVSA(Backend):
 
     @staticmethod
     @normalize_arg_order
+    @staticmethod
+    @normalize_arg_order
     def UGE(a, b):
+        """TODO: Implement this function"""
         return a.UGE(b)
 
     @staticmethod
