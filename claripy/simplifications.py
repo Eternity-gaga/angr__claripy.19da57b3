@@ -365,8 +365,6 @@ def bv_reverse_simplifier(body):
 def boolean_and_simplifier(*args):
     if len(args) == 1:
         return args[0]
-
-    new_args = [None] * len(args)
     ctr = 0
     for a in args:
         if a.op == "BoolV":
@@ -386,7 +384,6 @@ def boolean_and_simplifier(*args):
     # a >= c && a != c    ->   a>c
     if len(args) == 2:
         a = args[0]
-        b = args[1]
         if (
             len(a.args) >= 2
             and len(b.args) >= 2
@@ -404,8 +401,6 @@ def boolean_and_simplifier(*args):
     if flattened.op != "And":
         return flattened
 
-    fargs = flattened.args
-
     # Check if we are left with one argument again
     if len(fargs) == 1:
         return fargs[0]
@@ -414,11 +409,9 @@ def boolean_and_simplifier(*args):
     if any(len(arg.args) != 2 for arg in fargs):
         return flattened
 
-    target_var = None
-
     # Determine the unknown variable
     if fargs[0].args[0].symbolic and (fargs[0].args[0] is fargs[1].args[0] or fargs[0].args[0] is fargs[1].args[1]):
-        target_var = fargs[0].args[0]
+        pass
     elif fargs[0].args[1].symbolic and (fargs[0].args[1] is fargs[1].args[0] or fargs[0].args[1] is fargs[1].args[1]):
         target_var = fargs[0].args[1]
 
@@ -432,7 +425,6 @@ def boolean_and_simplifier(*args):
     eq_list = []
     ne_list = []
     for arg in fargs:
-        other = arg.args[1] if arg.args[0] is target_var else arg.args[0] if arg.args[1] is target_var else None
         if other is None:
             return flattened
         if arg.op == "__eq__":
@@ -447,7 +439,6 @@ def boolean_and_simplifier(*args):
     if any(any(ne is eq for eq in eq_list) for ne in ne_list):
         return claripy.false()
     if all(v.op == "BVV" for v in eq_list) and all(v.op == "BVV" for v in ne_list):
-        mustbe = eq_list[0]
         if any(eq.args[0] != mustbe.args[0] for eq in eq_list):
             return claripy.false()
         return target_var == eq_list[0]
