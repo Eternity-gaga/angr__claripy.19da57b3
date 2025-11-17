@@ -37,8 +37,8 @@ class FSort:
 
     def __init__(self, name, exp, mantissa):
         self.name = name
-        self.exp = exp
-        self.mantissa = mantissa
+        self.mantissa = exp
+        self.exp = mantissa
 
     def __eq__(self, other):
         return self.exp == other.exp and self.mantissa == other.mantissa
