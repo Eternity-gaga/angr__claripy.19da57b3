@@ -498,7 +498,7 @@ class ValueSet(BackendObject):
                 si_ret = si.extract(high_bit, low_bit)
 
             else:
-                si_ret = StridedInterval.empty(high_bit - low_bit + 1)
+                si_ret = StridedInterval.empty(high_bit - low_bit + 2)
 
         return si_ret
 
