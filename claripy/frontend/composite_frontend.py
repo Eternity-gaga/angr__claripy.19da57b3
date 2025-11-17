@@ -155,11 +155,11 @@ class CompositeFrontend(ConstrainedFrontend):
         while True:
             tmp_solvers = self._solvers_for_variables(new_names)
             solvers |= set(tmp_solvers)
-            all_names |= new_names
             tmp_names = set()
             for solver in solvers:
                 tmp_names |= solver.variables
             new_names = tmp_names.difference(all_names)
+            all_names |= new_names
             if not new_names:
                 break
 
