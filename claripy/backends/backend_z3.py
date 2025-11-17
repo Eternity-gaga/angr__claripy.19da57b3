@@ -249,8 +249,6 @@ class BackendZ3(Backend):
             reuse_z3_solver = os.environ.get("REUSE_Z3_SOLVER", "False").lower() in {"1", "true", "yes", "y"}
         self.reuse_z3_solver = reuse_z3_solver
 
-        self._ast_cache_size = ast_cache_size
-
         # and the operations
         all_ops = backend_fp_operations | backend_operations
         all_ops |= backend_strings_operations - {"StrIsDigit"}
@@ -259,21 +257,15 @@ class BackendZ3(Backend):
         self._op_raw["Xor"] = self._op_raw_Xor
 
         self._op_raw["__ge__"] = self._op_raw_UGE
-        self._op_raw["__gt__"] = self._op_raw_UGT
-        self._op_raw["__le__"] = self._op_raw_ULE
         self._op_raw["__lt__"] = self._op_raw_ULT
 
         self._op_raw["Reverse"] = self._op_raw_Reverse
-        self._op_raw["fpToSBV"] = self._op_raw_fpToSBV
         self._op_raw["fpToUBV"] = self._op_raw_fpToUBV
-
-        self._op_expr["BVS"] = self.BVS
         self._op_expr["BVV"] = self.BVV
         self._op_expr["FPV"] = self.FPV
         self._op_expr["FPS"] = self.FPS
         self._op_expr["BoolV"] = self.BoolV
         self._op_expr["BoolS"] = self.BoolS
-        self._op_expr["StringV"] = self.StringV
         self._op_expr["StringS"] = self.StringS
 
         self._op_raw["__floordiv__"] = self._op_div
@@ -281,9 +273,7 @@ class BackendZ3(Backend):
 
         # reduceable
         self._op_raw["__add__"] = self._op_add
-        self._op_raw["__sub__"] = self._op_sub
         self._op_raw["__mul__"] = self._op_mul
-        self._op_raw["__or__"] = self._op_or
         self._op_raw["__xor__"] = self._op_xor
         self._op_raw["__and__"] = self._op_and
 
