@@ -217,7 +217,17 @@ class Frontend:
 
         :return:                        True if it can only evaluate to True otherwise False
         """
-        raise NotImplementedError
+        concrete_val = self._concrete_value(e)
+        if concrete_val is not None:
+            return concrete_val is True
+
+        # Check if the expression is always satisfiable (can be True)
+        if not self.satisfiable(extra_constraints=extra_constraints + (e,), exact=exact):
+            return False
+
+        # Check if the negation is unsatisfiable (can never be False)
+        neg_e = ~e if hasattr(e, '__invert__') else (e == False)
+        return not self.satisfiable(extra_constraints=extra_constraints + (neg_e,), exact=exact)
 
     def is_false(self, e, extra_constraints=(), exact=None):
         """
