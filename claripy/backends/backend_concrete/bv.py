@@ -55,6 +55,65 @@ class BVV(BackendObject):
 
     __slots__ = ["_value", "bits", "mod"]
 
+    def __neg__(self):
+        return BVV((-self.value) % self.mod, self.bits)
+
+    def __invert__(self):
+        return BVV(self.value ^ self.mod - 1, self.bits)
+
+    @normalize_types
+    @compare_bits
+    def __mul__(self, o):
+        return BVV(self.value * o.value, self.bits)
+
+    #
+    # Boolean stuff
+    #
+
+    @normalize_types
+    @compare_bits_0_length
+    def __eq__(self, o):
+        return self.value == o.value
+
+    @normalize_types
+    @compare_bits
+    def __rlshift__(self, o):
+        return BVV(o.value << self.signed, self.bits)
+
+    @normalize_types
+    @compare_bits_0_length
+    def __ne__(self, o):
+        return self.value != o.value
+
+    def __truediv__(self, other):
+        return self // other  # decline to implicitly have anything to do with floats
+
+    @normalize_types
+    @compare_bits
+    def __xor__(self, o):
+        return BVV(self.value ^ o.value, self.bits)
+
+    @property
+    def signed(self):
+        return self._value if self._value < self.mod // 2 else self._value % (self.mod // 2) - (self.mod // 2)
+
+    @normalize_types
+    @compare_bits
+    def __lt__(self, o):
+        return self.value < o.value
+
+    #
+    # Reverse arithmetic stuff
+    #
+
+    @normalize_types
+    @compare_bits
+    def __radd__(self, o):
+        return BVV(self.value + o.value, self.bits)
+
+    def __getstate__(self):
+        return (self.bits, self.value)
+
     def __init__(self, value, bits):
         if _d._DEBUG:
             if not isinstance(bits, numbers.Number) or bits < 0:
@@ -70,140 +129,19 @@ class BVV(BackendObject):
         self.mod = 1 << bits
         self.value = value
 
-    def __hash__(self):
-        return hash((str(self.value), self.bits))
-
-    def __getstate__(self):
-        return (self.bits, self.value)
-
-    def __setstate__(self, s):
-        self.bits = s[0]
-        self.mod = 1 << self.bits
-        self.value = s[1]
-
-    @property
-    def value(self):
-        return self._value
-
-    @value.setter
-    def value(self, v):
-        self._value = v & (self.mod - 1) if v is not None else None
-
-    @property
-    def signed(self):
-        return self._value if self._value < self.mod // 2 else self._value % (self.mod // 2) - (self.mod // 2)
-
-    @signed.setter
-    def signed(self, v):
-        self._value = v % -self.mod
-
-    #
-    # Arithmetic stuff
-    #
-
-    @normalize_types
-    @compare_bits
-    def __add__(self, o):
-        return BVV(self.value + o.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __sub__(self, o):
-        return BVV(self.value - o.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __mul__(self, o):
-        return BVV(self.value * o.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __mod__(self, o):
-        if o.value == 0:
-            raise ClaripyZeroDivisionError
-        return BVV(self.value % o.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __floordiv__(self, o):
-        if o.value == 0:
-            raise ClaripyZeroDivisionError
-        return BVV(self.value // o.value, self.bits)
-
-    def __truediv__(self, other):
-        return self // other  # decline to implicitly have anything to do with floats
-
-    #
-    # Reverse arithmetic stuff
-    #
-
-    @normalize_types
-    @compare_bits
-    def __radd__(self, o):
-        return BVV(self.value + o.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __rsub__(self, o):
-        return BVV(o.value - self.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __rmul__(self, o):
-        return BVV(self.value * o.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __rmod__(self, o):
-        if self.value == 0:
-            raise ClaripyZeroDivisionError
-        return BVV(o.value % self.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __rfloordiv__(self, o):
-        if self.value == 0:
-            raise ClaripyZeroDivisionError
-        return BVV(o.value // self.value, self.bits)
-
-    def __rtruediv__(self, o):
-        return self.__rfloordiv__(o)
-
-    #
-    # Bit operations
-    #
-
-    @normalize_types
-    @compare_bits
-    def __and__(self, o):
-        return BVV(self.value & o.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __or__(self, o):
-        return BVV(self.value | o.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __xor__(self, o):
-        return BVV(self.value ^ o.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __lshift__(self, o):
-        return BVV(self.value << o.value, self.bits)
-
     @normalize_types
     @compare_bits
     def __rshift__(self, o):
         # arithmetic shift uses the signed version
         return BVV(self.signed >> o.value, self.bits)
 
-    def __invert__(self):
-        return BVV(self.value ^ self.mod - 1, self.bits)
+    @normalize_types
+    @compare_bits
+    def __rrshift__(self, o):
+        return BVV(o.signed >> self.signed, self.bits)
 
-    def __neg__(self):
-        return BVV((-self.value) % self.mod, self.bits)
+    def __hash__(self):
+        return hash((str(self.value), self.bits))
 
     #
     # Reverse bit operations
@@ -216,57 +154,27 @@ class BVV(BackendObject):
 
     @normalize_types
     @compare_bits
-    def __ror__(self, o):
-        return BVV(self.value | o.value, self.bits)
+    def __mod__(self, o):
+        if o.value == 0:
+            raise ClaripyZeroDivisionError
+        return BVV(self.value % o.value, self.bits)
 
     @normalize_types
     @compare_bits
-    def __rxor__(self, o):
-        return BVV(self.value ^ o.value, self.bits)
+    def __rfloordiv__(self, o):
+        if self.value == 0:
+            raise ClaripyZeroDivisionError
+        return BVV(o.value // self.value, self.bits)
 
     @normalize_types
     @compare_bits
-    def __rlshift__(self, o):
-        return BVV(o.value << self.signed, self.bits)
+    def __rmul__(self, o):
+        return BVV(self.value * o.value, self.bits)
 
     @normalize_types
     @compare_bits
-    def __rrshift__(self, o):
-        return BVV(o.signed >> self.signed, self.bits)
-
-    #
-    # Boolean stuff
-    #
-
-    @normalize_types
-    @compare_bits_0_length
-    def __eq__(self, o):
-        return self.value == o.value
-
-    @normalize_types
-    @compare_bits_0_length
-    def __ne__(self, o):
-        return self.value != o.value
-
-    @normalize_types
-    @compare_bits
-    def __lt__(self, o):
-        return self.value < o.value
-
-    @normalize_types
-    @compare_bits
-    def __gt__(self, o):
-        return self.value > o.value
-
-    @normalize_types
-    @compare_bits
-    def __le__(self, o):
-        return self.value <= o.value
-
-    @normalize_types
-    @compare_bits
-    def __ge__(self, o):
-        return self.value >= o.value
+    def __lshift__(self, o):
+        return BVV(self.value << o.value, self.bits)
 
     #
     # Conversions
@@ -275,8 +183,100 @@ class BVV(BackendObject):
     def size(self):
         return self.bits
 
+    @normalize_types
+    @compare_bits
+    def __floordiv__(self, o):
+        if o.value == 0:
+            raise ClaripyZeroDivisionError
+        return BVV(self.value // o.value, self.bits)
+
+    @normalize_types
+    @compare_bits
+    def __sub__(self, o):
+        return BVV(self.value - o.value, self.bits)
+
     def __repr__(self):
         return f"BVV(0x{self.value:x}, {self.bits})"
+
+    #
+    # Arithmetic stuff
+    #
+
+    @normalize_types
+    @compare_bits
+    def __add__(self, o):
+        return BVV(self.value + o.value, self.bits)
+
+    def __setstate__(self, s):
+        self.bits = s[0]
+        self.mod = 1 << self.bits
+        self.value = s[1]
+
+    @normalize_types
+    @compare_bits
+    def __or__(self, o):
+        return BVV(self.value | o.value, self.bits)
+
+    @normalize_types
+    @compare_bits
+    def __rsub__(self, o):
+        return BVV(o.value - self.value, self.bits)
+
+    @normalize_types
+    @compare_bits
+    def __rxor__(self, o):
+        return BVV(self.value ^ o.value, self.bits)
+
+    @normalize_types
+    @compare_bits
+    def __le__(self, o):
+        return self.value <= o.value
+
+    @property
+    def value(self):
+        return self._value
+
+    def __rtruediv__(self, o):
+        return self.__rfloordiv__(o)
+
+    @value.setter
+    def value(self, v):
+        self._value = v & (self.mod - 1) if v is not None else None
+
+    @normalize_types
+    @compare_bits
+    def __rmod__(self, o):
+        if self.value == 0:
+            raise ClaripyZeroDivisionError
+        return BVV(o.value % self.value, self.bits)
+
+    @normalize_types
+    @compare_bits
+    def __ge__(self, o):
+        return self.value >= o.value
+
+    @normalize_types
+    @compare_bits
+    def __gt__(self, o):
+        return self.value > o.value
+
+    @normalize_types
+    @compare_bits
+    def __ror__(self, o):
+        return BVV(self.value | o.value, self.bits)
+
+    #
+    # Bit operations
+    #
+
+    @normalize_types
+    @compare_bits
+    def __and__(self, o):
+        return BVV(self.value & o.value, self.bits)
+
+    @signed.setter
+    def signed(self, v):
+        self._value = v % -self.mod
 
 
 #
