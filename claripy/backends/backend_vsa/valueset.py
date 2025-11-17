@@ -299,9 +299,6 @@ class ValueSet(BackendObject):
         :param other: The other operand
         :return: A StridedInterval or a ValueSet.
         """
-        if isinstance(other, ValueSet):
-            # TODO: Handle more cases
-            raise NotImplementedError
 
         new_vs = self.copy()
 
