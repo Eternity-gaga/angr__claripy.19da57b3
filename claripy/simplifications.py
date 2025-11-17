@@ -815,14 +815,6 @@ def extract_simplifier(high, low, val):
     if val.op == "Concat":
         pos = val.length
         high_i, low_i, high_loc, low_loc = None, None, None, None
-        for i, v in enumerate(val.args):
-            if pos - v.length <= high < pos:
-                high_i = i
-                high_loc = high - (pos - v.length)
-            if pos - v.length <= low < pos:
-                low_i = i
-                low_loc = low - (pos - v.length)
-            pos -= v.length
 
         used = list(val.args[high_i : low_i + 1])
 
