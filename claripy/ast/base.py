@@ -55,10 +55,22 @@ class ReprLevel(IntEnum):
 var_counter = itertools.count()
 
 
-def _make_name(name: str, size: int, explicit_name: bool = False, prefix: str = "") -> str:
-    if not explicit_name:
-        return f"{prefix}{name}_{next(var_counter)}_{size}"
-    return name
+def _make_name(name: str, size: int, explicit_name: bool=False, prefix: str=''
+    ) ->str:
+    """Generate a name for a symbolic variable.
+    
+    Args:
+        name: The base name to use
+        size: The bit size of the variable (not used directly in naming)
+        explicit_name: If True, use the given name directly. If False, generate a unique name.
+        prefix: Optional prefix to use when generating unique names
+        
+    Returns:
+        The generated name as a string
+    """
+    if explicit_name:
+        return name
+    return f"{prefix}_{name}_{next(var_counter)}"
 
 
 def _d(h, cls, state):
