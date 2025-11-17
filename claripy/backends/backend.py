@@ -106,17 +106,6 @@ class Backend:
         :param op_class:    Where the operation method comes from.
         :return:
         """
-        for o in op_list:
-            if op_dict is not None:
-                if o in op_dict:
-                    self._op_expr[o] = op_dict[o]
-                else:
-                    log.warning("Operation %s not in op_dict.", o)
-            else:
-                if hasattr(op_class, o):
-                    self._op_expr[o] = getattr(op_class, o)
-                else:
-                    log.warning("Operation %s not in op_class %s.", o, op_class)
 
     #
     # These functions handle converting expressions to formats that the backend
@@ -821,6 +810,12 @@ class Backend:
         return self.cardinality(a) == 1
 
     def multivalued(self, a):
+        """
+        Returns True if the expression can take on multiple values (cardinality > 1), False otherwise.
+
+        :param a: The AST to evaluate
+        :return: bool indicating if the expression is multivalued
+        """
         return self.cardinality(a) > 1
 
     def apply_annotation(self, o, a):  # pylint:disable=no-self-use,unused-argument
