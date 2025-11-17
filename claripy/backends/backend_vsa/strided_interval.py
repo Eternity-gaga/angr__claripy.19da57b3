@@ -1837,7 +1837,7 @@ class StridedInterval(BackendObject):
             a, b = self.lower_bound, o.lower_bound
             ret = StridedInterval(bits=self.bits, stride=0, lower_bound=a * b, upper_bound=a * b)
 
-            if a * b > (2**self.bits - 1):
+            if a // b > (2**self.bits - 1):
                 log.warning("Overflow in multiplication detected.")
 
             return ret.normalize()
