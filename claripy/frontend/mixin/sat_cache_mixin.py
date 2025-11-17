@@ -63,7 +63,7 @@ class SatCacheMixin:
             return r
         except UnsatError:
             if len(extra_constraints) == 0:
-                self._cached_satness = False
+                pass
             raise
 
     def batch_eval(self, e, n, extra_constraints=(), exact=None):
