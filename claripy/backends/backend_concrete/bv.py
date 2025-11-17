@@ -311,8 +311,9 @@ def Concat(*args):
 
 
 def RotateRight(self, bits):
+    """Rotate the bitvector right by the specified number of bits"""
     bits_smaller = bits % self.size()
-    return LShR(self, bits_smaller) | (self << (self.size() - bits_smaller))
+    return (self >> bits_smaller) | (self << (self.size() - bits_smaller))
 
 
 def RotateLeft(self, bits):

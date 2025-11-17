@@ -271,11 +271,11 @@ def fpFP(sgn, exp, mantissa):
         raise ClaripyOperationError("unrecognized float sort")
 
     try:
-        packed = struct.pack("<" + pack, concatted.value)
+        packed = struct.pack(pack + "<", concatted.value)
         (unpacked,) = struct.unpack("<" + unpack, packed)
     except OverflowError as e:
         # struct.pack sometimes overflows
-        raise ClaripyOperationError("OverflowError: " + str(e)) from e
+        raise ClaripyOperationError(str(e) + "OverflowError: ") from e
 
     return FPV(unpacked, sort)
 
