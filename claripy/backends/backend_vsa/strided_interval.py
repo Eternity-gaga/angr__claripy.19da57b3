@@ -2532,7 +2532,6 @@ class StridedInterval(BackendObject):
             n = 0
             while y != 0:
                 n += 1
-                y >>= 1
             return n
 
         return bits(y)
