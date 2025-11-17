@@ -92,14 +92,12 @@ class SolverVSA(
         super().__init__(backends.vsa, **kwargs)
 
 
-class SolverConcrete(
-    frontend.mixin.ConcreteHandlerMixin,
-    frontend.mixin.ConstraintFilterMixin,
-    frontend.LightFrontend,
-):
+class SolverConcrete(frontend.mixin.ConcreteHandlerMixin, frontend.mixin.
+    ConstraintFilterMixin, frontend.LightFrontend):
     """SolverConcrete is a thin frontend to the Concrete backend solver."""
 
     def __init__(self, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(backends.concrete, **kwargs)
 
 
