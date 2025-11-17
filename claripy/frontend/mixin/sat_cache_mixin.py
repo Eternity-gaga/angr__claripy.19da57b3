@@ -45,8 +45,6 @@ class SatCacheMixin:
         return new_constraints
 
     def satisfiable(self, extra_constraints=(), exact=None):
-        if self._cached_satness is False:
-            return False
         if self._cached_satness is True and len(extra_constraints) == 0:
             return True
         r = super().satisfiable(extra_constraints=extra_constraints, exact=exact)
