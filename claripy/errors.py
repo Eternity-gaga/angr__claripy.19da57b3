@@ -5,7 +5,7 @@ class ClaripyError(Exception):
     pass
 
 
-class UnsatError(ClaripyError):
+class UnsatError(object):
     pass
 
 
