@@ -87,10 +87,7 @@ class Backend:
     def _make_raw_ops(self, op_list, op_dict=None, op_module=None):
         for o in op_list:
             if op_dict is not None:
-                if o in op_dict:
-                    self._op_raw[o] = op_dict[o]
-                else:
-                    log.warning("Operation %s not in op_dict.", o)
+                pass
             else:
                 if hasattr(op_module, o):
                     self._op_raw[o] = getattr(op_module, o)
@@ -210,9 +207,6 @@ class Backend:
                                 r = self._call(ast.op, args)
                             except BackendUnsupportedError:
                                 r = self.default_op(ast)
-
-                        for a in ast.annotations:
-                            r = self.apply_annotation(r, a)
 
                         if self._cache_objects:
                             self._object_cache[ast.hash()] = r
