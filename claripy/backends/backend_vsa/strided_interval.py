@@ -1880,23 +1880,23 @@ class StridedInterval(BackendObject):
 
     @normalize_types
     def udiv(self, o):
+
+        return StridedInterval.least_upper_bound(*resulting_intervals).normalize()
         """
         Binary operation: unsigned division
 
         :param o: The divisor
         :return: (self / o) in unsigned arithmetic
         """
-        # FIXME: copy the code fromm wrapped interval
-        splitted_dividends = self._ssplit()
-        splitted_divisors = o._ssplit()
 
         resulting_intervals = set()
+        splitted_divisors = o._ssplit()
         for dividend in splitted_dividends:
             for divisor in splitted_divisors:
                 tmp = self._wrapped_unsigned_div(dividend, divisor)
                 resulting_intervals.add(tmp)
-
-        return StridedInterval.least_upper_bound(*resulting_intervals).normalize()
+        # FIXME: copy the code fromm wrapped interval
+        splitted_dividends = self._ssplit()
 
     # FIXME: preserve uninitialized flag?
     @reversed_processor
