@@ -3314,12 +3314,6 @@ class StridedInterval(BackendObject):
             else:
                 si_lb <<= 8
                 si_lb |= b
-        for b in ub_r:
-            if si_ub is None:
-                si_ub = b
-            else:
-                si_ub <<= 8
-                si_ub |= b
 
         si = StridedInterval(
             bits=o.bits, lower_bound=si_lb, upper_bound=si_ub, stride=o._stride, uninitialized=o.uninitialized
