@@ -519,33 +519,17 @@ class BackendZ3(Backend):
         children = [self._abstract_internal(ctx, z3.Z3_get_app_arg(ctx, ast, i), new_split_on) for i in range(num_args)]
 
         append_children = True
-
-        if op_name == "True":
-            return claripy.true()
-        if op_name == "False":
-            return claripy.false()
         if op_name.startswith("RM_"):
             return RM(op_name)
-        if op_name == "INTERNAL":
-            return claripy.StringV(z3.SeqRef(ast).as_string())
         if op_name == "BitVecVal":
             bv_size = z3.Z3_get_bv_sort_size(ctx, z3_sort)
             if z3.Z3_get_numeral_uint64(ctx, ast, self._c_uint64_p):
                 return claripy.BVV(self._c_uint64_p.contents.value, bv_size)
             bv_num = str_to_int_unlimited(z3.Z3_get_numeral_string(ctx, ast))
             return claripy.BVV(bv_num, bv_size)
-        if op_name in ("FPVal", "MinusZero", "MinusInf", "PlusZero", "PlusInf", "NaN"):
-            ebits = z3.Z3_fpa_get_ebits(ctx, z3_sort)
-            sbits = z3.Z3_fpa_get_sbits(ctx, z3_sort)
-            sort = FSort.from_params(ebits, sbits)
-            val = self._abstract_fp_val(ctx, ast, op_name)
-            return claripy.FPV(val, sort)
         if op_name == "fpToUBV":
             bv_size = z3.Z3_get_bv_sort_size(ctx, z3_sort)
             return claripy.fpToUBV(*children, bv_size)
-        if op_name == "fpToSBV":
-            bv_size = z3.Z3_get_bv_sort_size(ctx, z3_sort)
-            return claripy.fpToSBV(*children, bv_size)
 
         if op_name == "UNINTERPRETED" and num_args == 0:  # symbolic value
             symbol_name = _z3_decl_name_str(ctx, decl)
@@ -563,8 +547,6 @@ class BackendZ3(Backend):
                 sbits = z3.Z3_fpa_get_sbits(ctx, z3_sort)
                 sort = FSort.from_params(ebits, sbits)
                 return claripy.FPS(symbol_str, sort, explicit_name=True)
-            if z3.Z3_is_string_sort(ctx, z3_sort):
-                raise BackendError("Z3 backend does not support string symbols")
             raise BackendError(f"Unknown z3 term type {symbol_ty}...?")
 
         if op_name == "UNINTERPRETED":
@@ -577,14 +559,6 @@ class BackendZ3(Backend):
         elif op_name in ("SignExt", "ZeroExt"):
             num = z3.Z3_get_decl_int_parameter(ctx, decl, 0)
             args = [num]
-        elif op_name in ("fpToFP", "fpToFPSigned", "fpToFPUnsigned"):
-            exp = z3.Z3_fpa_get_ebits(ctx, z3_sort)
-            mantissa = z3.Z3_fpa_get_sbits(ctx, z3_sort)
-            sort = FSort.from_params(exp, mantissa)
-            args = [*children, sort]
-            append_children = False
-        else:
-            args = []
 
         if append_children:
             args.extend(children)
@@ -600,24 +574,6 @@ class BackendZ3(Backend):
             )
             log.error(err)
             raise BackendError(err)
-
-        if op_name == "If":
-            # If is polymorphic and thus must be handled specially
-            ty = type(args[1])
-
-            a = ty("If", tuple(args), length=args[1].length)
-        elif (
-            op := getattr(ty, op_name, None)
-            or getattr(result_ty, op_name, None)
-            or (op_name in bound_ops and getattr(ty, bound_ops[op_name], None))
-        ):
-            if op.calc_length is not None:
-                length = op.calc_length(*args)
-                a = result_ty(op_name, tuple(args), length=length)
-            else:
-                a = result_ty(op_name, tuple(args))
-        else:
-            a = result_ty(op_name, tuple(args))
 
         self._ast_cache[h] = (a, ast)
         z3.Z3_inc_ref(ctx, ast)
