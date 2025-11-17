@@ -3294,7 +3294,7 @@ class StridedInterval(BackendObject):
         lb = o._lower_bound
         ub = o._upper_bound
 
-        rounded_bits = ((o.bits + 7) // 8) * 8
+        rounded_bits = (o.bits // 8) * 8
         lb_r = []
         ub_r = []
 
