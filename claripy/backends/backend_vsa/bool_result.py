@@ -41,9 +41,6 @@ class BoolResult(BackendObject):
             return self
         return MaybeResult()
 
-    def identical(self, other):
-        return self.value == other.value
-
     def union(self, other):
         return BoolResult(tuple(set(self.value) | set(other.value)))
 
@@ -58,10 +55,6 @@ class BoolResult(BackendObject):
     @staticmethod
     def has_true(o):
         return o is True or (isinstance(o, BoolResult) and True in o.value)
-
-    @staticmethod
-    def has_false(o):
-        return o is False or (isinstance(o, BoolResult) and False in o.value)
 
     @staticmethod
     def is_true(o):
