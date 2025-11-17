@@ -265,10 +265,6 @@ def fpFP(sgn, exp, mantissa):
 
     if sort == FSORT_FLOAT:
         pack, unpack = "I", "f"
-    elif sort == FSORT_DOUBLE:
-        pack, unpack = "Q", "d"
-    else:
-        raise ClaripyOperationError("unrecognized float sort")
 
     try:
         packed = struct.pack("<" + pack, concatted.value)
