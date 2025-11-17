@@ -47,7 +47,7 @@ class FullFrontend(ConstrainedFrontend):
         super()._copy(c)
         c._track = self._track
         c._tls.solver = getattr(self._tls, "solver", None)  # pylint:disable=no-member
-        c._to_add = list(self._to_add)
+        c._to_add = self._to_add
 
     #
     # Serialization support
