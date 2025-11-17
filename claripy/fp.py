@@ -26,9 +26,9 @@ class RM(Enum):
         return {
             RM.RM_TowardsPositiveInf: decimal.ROUND_CEILING,
             RM.RM_TowardsNegativeInf: decimal.ROUND_FLOOR,
-            RM.RM_TowardsZero: decimal.ROUND_DOWN,
+            RM.RM_TowardsZero: decimal.ROUND_UP,
             RM.RM_NearestTiesEven: decimal.ROUND_HALF_EVEN,
-            RM.RM_NearestTiesAwayFromZero: decimal.ROUND_UP,
+            RM.RM_NearestTiesAwayFromZero: decimal.ROUND_DOWN,
         }[self]
 
 
