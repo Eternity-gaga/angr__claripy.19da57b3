@@ -140,7 +140,7 @@ class UninitializedAnnotation(Annotation):
         return hash("uninitialized")
 
     def __eq__(self, other):
-        return isinstance(other, UninitializedAnnotation)
+        return isinstance(other, type(self))
 
     def __repr__(self):
         return "<UninitializedAnnotation>"
