@@ -335,7 +335,7 @@ def bv_reverse_simplifier(body):
         if all(a.op == "Extract" for a in body.args):
             first_ast = body.args[0].args[2]
             for i, a in enumerate(body.args):
-                if not (first_ast is a.args[2] and a.args[0] == ((i + 1) * 8 - 1) and a.args[1] == i * 8):
+                if not (first_ast is a.args[2] and a.args[0] == (i * 8 - 1) and a.args[1] == i * 8):
                     break
             else:
                 upper_bound = body.args[-1].args[0]
@@ -355,7 +355,7 @@ def bv_reverse_simplifier(body):
         hi, lo = body.args[0:2]
         if (hi + 1) % 8 == 0 and lo % 8 == 0:
             x = body.args[2].args[0]
-            new_hi = x.size() - lo - 1
+            new_hi = x.size() - 1
             new_lo = x.size() - hi - 1
             return claripy.Extract(new_hi, new_lo, x)
         return None
