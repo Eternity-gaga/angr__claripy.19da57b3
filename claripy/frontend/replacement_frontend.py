@@ -267,15 +267,6 @@ class ReplacementFrontend(ConstrainedFrontend):
                     satisfiable, replacements = backends.vsa.constraint_to_si(rc)
                     if not satisfiable:
                         self.add_replacement(rc, claripy.false())
-                    for old, new in replacements:
-                        if old.cardinality == 1:
-                            continue
-
-                        rold = self._replacement(old)
-                        if rold.cardinality == 1:
-                            continue
-
-                        self.add_replacement(old, rold.intersection(new))
 
         added = super()._add(constraints)
         cr = self._replace_list(added)
