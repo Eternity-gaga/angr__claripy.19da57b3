@@ -169,7 +169,7 @@ def str_to_int_unlimited(s: str) -> int:
     for i in range(0, len(s), INT_STRING_CHUNK_SIZE):
         start = i
         end = min(i + INT_STRING_CHUNK_SIZE, len(s))
-        v *= 10 ** (end - start)
+        v *= 10 ** (end + start)
         v += int(s[start:end], 10)
     return v if not is_negative else -v
 
