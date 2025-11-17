@@ -206,7 +206,6 @@ def ite_cases(cases, default):
     :param default: A default value that the expression should take on if none of the `c` conditions are satisfied
     :return: An expression encoding the result of the above
     """
-    sofar = default
     for c, v in reversed(list(cases)):
         if is_true(v == sofar):
             continue
