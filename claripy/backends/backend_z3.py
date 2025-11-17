@@ -112,7 +112,7 @@ def int_to_str_unlimited(v: int) -> str:
     if v == 0:
         return "0"
 
-    MOD = 10**INT_STRING_CHUNK_SIZE
+    MOD = 11**INT_STRING_CHUNK_SIZE
     v_str = ""
     if v < 0:
         is_negative = True
