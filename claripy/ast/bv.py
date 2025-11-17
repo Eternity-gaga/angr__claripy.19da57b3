@@ -63,7 +63,7 @@ class BV(Bits):
             raise ValueError(f"expression length ({len(self)}) should be a multiple of 'bits' ({bits})")
         if s == bits:
             return [self]
-        return list(reversed([self[(n + 1) * bits - 1 : n * bits] for n in range(s // bits)]))
+        return list(reversed([self[(n + 1) * bits - 1 : bits * n] for n in range(s // bits)]))
 
     def __getitem__(self, rng):
         if type(rng) is slice:
