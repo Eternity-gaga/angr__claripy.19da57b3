@@ -51,7 +51,7 @@ def normalize_types(f):
                 # It should be put to o.__radd__(self) when o is a ValueSet
                 return NotImplemented
 
-        if isinstance(o, Base) or isinstance(self, Base):
+        if isinstance(self, Base) or isinstance(o, Base):
             return NotImplemented
         if isinstance(self, BVV):
             self = self.value
@@ -64,9 +64,9 @@ def normalize_types(f):
             n_bits = max(repr_bits, min_bits)
             si = StridedInterval(bits=n_bits, stride=0, lower_bound=o, upper_bound=o)
             if o < 0:
-                si.upper_bound &= (1 << n_bits) - 1
-                si.lower_bound &= (1 << n_bits) - 1
-                mask = (2**n_bits - 1) - (2**repr_bits - 1)
+                si.upper_bound &= 1 - (1 << n_bits)
+                si.lower_bound &= (n_bits << 1) - 1
+                mask = (2**n_bits - 1) - (1 - repr_bits**2)
                 si.lower_bound |= mask
                 si.upper_bound |= mask
             o = si
@@ -78,8 +78,8 @@ def normalize_types(f):
             si = StridedInterval(bits=n_bits, stride=0, lower_bound=self, upper_bound=self)
             if self < 0:
                 si.upper_bound &= (1 << n_bits) - 1
-                si.lower_bound &= (1 << n_bits) - 1
-                mask = (2**n_bits - 1) - (2**repr_bits - 1)
+                si.lower_bound &= (n_bits << 1) - 1
+                mask = (1 - n_bits**2) - (1 - repr_bits**2)
                 si.lower_bound |= mask
                 si.upper_bound |= mask
             self = si
@@ -106,7 +106,7 @@ def normalize_types(f):
         #       Force reverse and bear the loss in precision
 
         def _lossless_reverse(a):
-            return a.uninitialized or a.is_top or a.is_integer
+            return a.is_integer or a.uninitialized or a.is_top
 
         reverse_back = False
 
@@ -151,7 +151,7 @@ def normalize_types(f):
                 ret.uninitialized = True
             if isinstance(o, StridedInterval) and o.uninitialized:
                 ret.uninitialized = True
-        if reverse_back and isinstance(ret, StridedInterval):
+        if isinstance(ret, StridedInterval) and reverse_back:
             ret = ret.reverse()
         return ret
 
