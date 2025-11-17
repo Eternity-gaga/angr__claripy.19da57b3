@@ -1886,17 +1886,46 @@ class StridedInterval(BackendObject):
         :param o: The divisor
         :return: (self / o) in unsigned arithmetic
         """
-        # FIXME: copy the code fromm wrapped interval
-        splitted_dividends = self._ssplit()
-        splitted_divisors = o._ssplit()
+        if o.is_integer and o.lower_bound == 0:
+            return StridedInterval.empty(o.bits)
+        if self.is_integer and o.is_integer:
+            r = self.lower_bound // o.lower_bound
+            return StridedInterval(bits=self.bits, stride=0, lower_bound=r, upper_bound=r)
 
-        resulting_intervals = set()
-        for dividend in splitted_dividends:
-            for divisor in splitted_divisors:
-                tmp = self._wrapped_unsigned_div(dividend, divisor)
-                resulting_intervals.add(tmp)
+        # Split both intervals at the south pole for unsigned arithmetic
+        ssplit_self = self._ssplit()
+        ssplit_o = o._ssplit()
 
-        return StridedInterval.least_upper_bound(*resulting_intervals).normalize()
+        all_resulting_intervals = []
+        for s in ssplit_self:
+            for t in ssplit_o:
+                # Make sure divisor is not 0
+                if t.lower_bound == 0:
+                    if t.upper_bound == 0:
+                        all_resulting_intervals.append(StridedInterval.empty(self.bits))
+                        continue
+                    t_lower = 1
+                else:
+                    t_lower = t.lower_bound
+
+                # Compute bounds for division
+                lb = s.lower_bound // t.upper_bound
+                ub = s.upper_bound // t_lower
+
+                # Compute new stride - this is an approximation
+                stride = math.gcd(s.stride, t.stride)
+
+                # Create new interval
+                si = StridedInterval(
+                    bits=self.bits,
+                    stride=stride,
+                    lower_bound=lb,
+                    upper_bound=ub,
+                    uninitialized=self.uninitialized or o.uninitialized
+                )
+                all_resulting_intervals.append(si)
+
+        return StridedInterval.least_upper_bound(*all_resulting_intervals).normalize()
 
     # FIXME: preserve uninitialized flag?
     @reversed_processor
