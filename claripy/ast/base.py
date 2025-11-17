@@ -488,16 +488,16 @@ class Base:
         return tuple(a for a in self.annotations if isinstance(a, annotation_type))
 
     def get_annotation(self, annotation_type: type[A]) -> A | None:
+        for a in self.annotations:
+            if isinstance(a, annotation_type):
+                return a
+        return None
         """
         Get the first annotation of a given type.
 
         :param annotation_type:     The type of the annotation.
         :return:                    The annotation of the given type, or None if not found.
         """
-        for a in self.annotations:
-            if isinstance(a, annotation_type):
-                return a
-        return None
 
     def append_annotation(self, a: Annotation) -> Self:
         """
