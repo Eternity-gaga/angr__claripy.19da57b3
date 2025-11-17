@@ -710,7 +710,6 @@ class StridedInterval(BackendObject):
         :param o: The other operand
         :return: TrueResult(), FalseResult(), or MaybeResult()
         """
-
         unsigned_bounds_1 = self._unsigned_bounds()
         unsigned_bounds_2 = o._unsigned_bounds()
 
