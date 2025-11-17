@@ -1455,7 +1455,6 @@ class StridedInterval(BackendObject):
         bits = max(a.bits, b.bits)
         lb = a.lower_bound * b.lower_bound
         ub = a.upper_bound * b.upper_bound
-        uninit_flag = a.uninitialized | b.uninitialized
 
         if (ub - lb) < (2**bits):
             if b.is_integer:
