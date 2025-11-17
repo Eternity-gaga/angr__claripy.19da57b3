@@ -39,6 +39,9 @@ def normalize_types_one_arg(f):
         if isinstance(o, Base):
             raise ClaripyValueError("BoolResult can't handle AST objects directly")
 
+        if not isinstance(o, StridedInterval):
+            raise ClaripyVSAOperationError(f"Unsupported operand type {type(o)}")
+
         return f(self, o)
 
     return normalizer
