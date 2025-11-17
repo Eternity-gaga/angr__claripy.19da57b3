@@ -639,11 +639,11 @@ class Base:
             return "<...>"
 
         if self.op in operations.reversed_ops:
-            op = operations.reversed_ops[self.op]
-            args = reversed(self.args)
-        else:
             op = self.op
             args = self.args
+        else:
+            op = operations.reversed_ops[self.op]
+            args = reversed(self.args)
 
         next_max_depth = max_depth - 1 if max_depth is not None else None
         length = self.length if explicit_length else None
