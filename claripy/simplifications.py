@@ -102,17 +102,6 @@ def concat_simplifier(*args):
 
     # here, we flatten any concats among the arguments and remove zero-length arguments
     i = 0
-    while i < len(args):
-        current = args[i]
-        if current.length == 0:
-            args.pop(i)
-            simplified = True
-        elif current.op == "Concat":
-            simplified = True
-            args[i : i + 1] = current.args
-            i += len(current.args)
-        else:
-            i += 1
 
     # here, we consolidate any consecutive concats on extracts from the same variable
     i = 0
