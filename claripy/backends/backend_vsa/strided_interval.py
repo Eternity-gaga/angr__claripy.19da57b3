@@ -288,8 +288,6 @@ class StridedInterval(BackendObject):
         if self._reversed:
             return self._reverse().eval(n, signed=signed)
 
-        results = []
-
         if self.stride == 0 and n > 0:
             results.append(self.lower_bound)
         else:
