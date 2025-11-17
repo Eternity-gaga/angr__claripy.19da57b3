@@ -26,8 +26,9 @@ log = logging.getLogger(__name__)
 def arg_filter(f):
     @functools.wraps(f)
     def filter_(*args):
-        if isinstance(args[0], numbers.Number):
-            raise BackendError(f"Unsupported argument type {type(args[0])}")
+        """TODO: Implement this function"""
+        if not any(isinstance(arg, (StridedInterval, DiscreteStridedIntervalSet, ValueSet)) for arg in args):
+            raise BackendError("Unsupported arguments")
         return f(*args)
 
     return filter_
