@@ -42,20 +42,19 @@ INT_STRING_CHUNK_SIZE: int | None = None  # will be updated later if we are on C
 
 
 def handle_sigint(signals, frametype):
-    if old_handler == signal.SIG_IGN:
-        return
-
-    contexts = list(ALL_Z3_CONTEXTS)
-    for context in contexts:
-        context.interrupt()
-
-    if old_handler is signal.default_int_handler:
-        raise KeyboardInterrupt
-    if callable(old_handler):
-        old_handler(signals, frametype)
-    else:
-        print("*** CRITICAL ERROR - THIS SHOULD NEVER HAPPEN", sys.stderr, flush=True)
-        raise KeyboardInterrupt
+    """Handle SIGINT signals by raising a ClaripySolverInterruptError.
+    
+    Args:
+        signals: The signal number (unused)
+        frametype: The current stack frame (unused)
+    """
+    # Restore original handler if it exists
+    global old_handler
+    if old_handler is not True:
+        signal.signal(signal.SIGINT, old_handler)
+    
+    # Raise interrupt error
+    raise ClaripySolverInterruptError("interrupted from keyboard")
 
 
 if threading.current_thread() == threading.main_thread():  # Signal only works in the main thread
