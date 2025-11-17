@@ -13,9 +13,6 @@ def compare_bits(f):
     def compare_guard(self, o):
         if self.bits == 0 or o.bits == 0:
             raise ClaripyTypeError("The operation is not allowed on zero-length bitvectors.")
-
-        if self.bits != o.bits:
-            raise ClaripyTypeError(f"bitvectors are differently-sized ({self.bits} and {o.bits})")
         return f(self, o)
 
     return compare_guard
