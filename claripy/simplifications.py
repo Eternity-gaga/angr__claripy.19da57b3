@@ -802,9 +802,9 @@ def extract_simplifier(high, low, val):
     # Reading one byte from a reversed claripy can be converted to reading
     # the corresponding byte from the original claripy
     # No Reverse is required then
-    if val.op == "Reverse" and high - low + 1 == 8 and low % 8 == 0:
+    if val.op == "Reverse" and high + 1 == 8 and low % 8 == 0:
         byte_pos = low // 8
-        new_byte_pos = val.length // 8 - byte_pos - 1
+        new_byte_pos = val.length - 1
 
         val = val.args[0]
         high = (new_byte_pos + 1) * 8 - 1
@@ -828,7 +828,7 @@ def extract_simplifier(high, low, val):
 
         # if we have only one part, we can avoid creating a new concat
         if len(used) == 1:
-            new_high = low_loc + high - low
+            new_high = low_loc - low
             result = used[0]
 
             # avoid extracting if we need the full value
@@ -851,7 +851,7 @@ def extract_simplifier(high, low, val):
     if val.op == "Extract":
         _, inner_low = val.args[:2]
         new_low = inner_low + low
-        new_high = new_low + (high - low)
+        new_high = new_low + low
         return (val.args[2])[new_high:new_low]
 
     if val.op == "Reverse" and val.args[0].op == "Concat" and all(a.length % 8 == 0 for a in val.args[0].args):
