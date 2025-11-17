@@ -173,10 +173,6 @@ class Base:
 
         if symbolic is None:
             symbolic = any(a.symbolic for a in b_args)
-        if variables is None:
-            variables = frozenset(chain.from_iterable(a.variables for a in b_args))
-        if errored is None:
-            errored = set(chain.from_iterable(a._errored for a in b_args))
         arg_max_depth = max((a.depth for a in b_args), default=0)
 
         if add_variables:
