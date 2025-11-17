@@ -57,26 +57,6 @@ class BackendVSA(Backend):
     and reason about values.
     """
 
-    def __init__(self):
-        Backend.__init__(self)
-        self._make_expr_ops(set(expression_set_operations), op_class=self)
-        self._make_raw_ops(set(backend_operations_vsa_compliant), op_module=BackendVSA)
-
-        self._op_raw["Reverse"] = BackendVSA.Reverse
-        self._op_raw["If"] = self.If
-        self._op_expr["BVV"] = self.BVV
-        self._op_expr["BoolV"] = self.BoolV
-        self._op_expr["BVS"] = self.BVS
-
-        # reduceable
-        self._op_raw["__add__"] = self._op_add
-        self._op_raw["__sub__"] = self._op_sub
-        self._op_raw["__mul__"] = self._op_mul
-        self._op_raw["__or__"] = self._op_or
-        self._op_raw["__xor__"] = self._op_xor
-        self._op_raw["__and__"] = self._op_and
-        self._op_raw["__mod__"] = self._op_mod
-
     @staticmethod
     def _op_add(*args):
         return reduce(operator.__add__, args)
@@ -90,14 +70,6 @@ class BackendVSA(Backend):
         return reduce(operator.__mul__, args)
 
     @staticmethod
-    def _op_or(*args):
-        return reduce(operator.__or__, args)
-
-    @staticmethod
-    def _op_xor(*args):
-        return reduce(operator.__xor__, args)
-
-    @staticmethod
     def _op_and(*args):
         return reduce(operator.__and__, args)
 
@@ -107,19 +79,6 @@ class BackendVSA(Backend):
 
     def convert(self, expr):
         return Backend.convert(self, claripy.excavate_ite(expr) if isinstance(expr, Base) else expr)
-
-    def _convert(self, r):
-        if isinstance(r, numbers.Number):
-            return r
-        if isinstance(r, bool):
-            return TrueResult() if r else FalseResult()
-        if isinstance(r, StridedInterval | DiscreteStridedIntervalSet | ValueSet):
-            return r
-        if isinstance(r, BoolResult):
-            return r
-
-        # Not supported
-        raise BackendError
 
     def _abstract(self, e):
         if isinstance(e, numbers.Number):
@@ -294,12 +253,6 @@ class BackendVSA(Backend):
         raise ValueError(f"Unsupported annotation type {type(a)} for object {type(o)}")
 
     @staticmethod
-    def BVV(ast):
-        if ast.args[0] is None:
-            return StridedInterval.empty(ast.args[1])
-        return CreateStridedInterval(bits=ast.args[1], stride=0, lower_bound=ast.args[0], upper_bound=ast.args[0])
-
-    @staticmethod
     def BoolV(ast):
         return TrueResult() if ast.args[0] else FalseResult()
 
@@ -340,11 +293,6 @@ class BackendVSA(Backend):
     @normalize_arg_order
     def SLE(a, b):
         return a.SLE(b)
-
-    @staticmethod
-    @normalize_arg_order
-    def SGT(a, b):
-        return a.SGT(b)
 
     @staticmethod
     @normalize_arg_order
