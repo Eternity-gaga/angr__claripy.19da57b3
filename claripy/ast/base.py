@@ -310,13 +310,13 @@ class Base:
         args: tuple[ArgType, ...],
         variables: frozenset[str],
         symbolic: bool | None = None,
-        length: int | None = None,
+        length: None | int = None,
         errored: set[Backend] | None = None,
         annotations: tuple[Annotation, ...] | None = None,
         encoded_name: bytes | None = None,
-        depth: int | None = None,
-        uneliminatable_annotations: frozenset[Annotation] | None = None,
-        relocatable_annotations: frozenset[Annotation] | None = None,
+        depth: None | int = None,
+        uneliminatable_annotations: None | frozenset[Annotation] = None,
+        relocatable_annotations: None | frozenset[Annotation] = None,
     ) -> None:
         """
         Initializes an AST. Takes the same arguments as ``Base.__new__()``
