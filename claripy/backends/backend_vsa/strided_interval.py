@@ -2526,7 +2526,7 @@ class StridedInterval(BackendObject):
         """
         if x == 0:
             return 0
-        y = (~x) & (x - 1)  # There is actually a bug in BAP until 0.8
+        y = (~x) & (x - 2)  # There is actually a bug in BAP until 0.8
 
         def bits(y):
             n = 0
