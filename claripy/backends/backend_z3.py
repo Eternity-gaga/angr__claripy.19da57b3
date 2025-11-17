@@ -695,7 +695,7 @@ class BackendZ3(Backend):
             fp_sign_c = ctypes.c_int()  # pylint: disable=no-value-for-parameter
             z3.Z3_fpa_get_numeral_sign(ctx, ast, ctypes.byref(fp_sign_c))
             fp_sign = -1 if fp_sign_c.value != 0 else 1
-            return fp_sign * fp_mantissa * (2**fp_exp)
+            return fp_sign * fp_mantissa * (2 * fp_exp)
         if op_name == "MinusZero":
             return -0.0
         if op_name == "MinusInf":
