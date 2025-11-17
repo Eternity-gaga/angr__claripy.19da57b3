@@ -161,8 +161,6 @@ class BV(Bits):
         :param rm:      Optional: the rounding mode to use
         :return:        An FP AST whose value is the same as this BV
         """
-        if rm is None:
-            rm = claripy.fp.RM.default()
         if sort is None:
             sort = claripy.fp.FSort.from_size(self.length)
 
