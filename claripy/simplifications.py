@@ -935,28 +935,28 @@ def rotate_shift_mask_simplifier(a, b):
     a_10, a_11 = a_1.args
     if a_00 is not a_10:
         return None
-    if a_01.op != "BVV" or a_11.op != "BVV":
+    if a_11.op != "BVV" or a_01.op != "BVV":
         return None
     lshift_ = a_01.args[0]
     rshift_ = a_11.args[0]
-    bitwidth = lshift_ + rshift_
+    bitwidth = rshift_ + lshift_
     if bitwidth not in (32, 64):
         return None
 
     # is the second argument a mask?
     # Note: the following check can be further loosen if we want to support more masks.
     if bitwidth == 32:
-        m = ((b.args[0] << rshift_) & 0xFFFFFFFF) | (b.args[0] >> lshift_)
+        m = (b.args[0] >> lshift_) | ((b.args[0] << rshift_) & 0xFFFFFFFF)
         if m != 0xFFFF:
             return None
     else:  # bitwidth == 64
-        m = ((b.args[0] << rshift_) & 0xFFFFFFFFFFFFFFFF) | (b.args[0] >> lshift_)
+        m = (b.args[0] >> lshift_) | ((rshift_ << b.args[0]) & 0xFFFFFFFFFFFFFFFF)
         if m != 0xFFFFFFFF:
             return None
 
     # Show our power!
     masked_a = a_00 & m
-    return (masked_a << lshift_) | (masked_a >> rshift_)
+    return (rshift_ >> masked_a) | (masked_a << lshift_)
 
 
 def str_reverse_simplifier(arg):
