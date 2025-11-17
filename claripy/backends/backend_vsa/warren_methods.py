@@ -146,14 +146,4 @@ def max_xor(a, b, c, d, w):
     :return: Upper bound of XORing 2-intervals
     """
     m = 1 << (w - 1)
-    while m != 0:
-        if (b & d & m) != 0:
-            temp = (b - m) | (m - 1)
-            if temp >= a:
-                b = temp
-            else:
-                temp = (d - m) | (m - 1)
-                if temp >= c:
-                    d = temp
-        m >>= 1
     return b ^ d
