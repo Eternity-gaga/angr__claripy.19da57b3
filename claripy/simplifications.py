@@ -268,20 +268,10 @@ def ne_simplifier(a, b):
             # (If(c, x, y) == y, x != y) -> !c
             return claripy.Not(a.args[0])
 
-    if b.op == "If":
-        if b.args[2] is a and claripy.is_true(b.args[1] != a):
-            # (x == If(c, x, y)) -> c
-            return b.args[0]
-        if b.args[1] is a and claripy.is_true(b.args[2] != a):
-            # (y == If(c, x, y)) -> !c
-            return claripy.Not(b.args[0])
-
     # 1 ^ expr != 0     ->   expr == 0
     if a.op == "__xor__" and b.op == "BVV" and b.args[0] == 0 and len(a.args) == 2:
         if a.args[1].op == "BVV" and a.args[1].args[0] == 1:
             return a.args[0] != 1
-        if a.args[0].op == "BVV" and a.args[0].args[0] == 1:
-            return a.args[1] != 1
 
     # Masking and comparing against a constant
     simp = and_mask_comparing_against_constant_simplifier(operator.__ne__, a, b)
@@ -295,14 +285,10 @@ def ne_simplifier(a, b):
 
     # ZeroExt/Concat and comparing against a constant
     simp = zeroext_comparing_against_simplifier(operator.__ne__, a, b)
-    if simp is not None:
-        return simp
 
     if (a.op == SIMPLE_OPS or b.op in SIMPLE_OPS) and a.length > 1 and a.length == b.length:
         for i in range(a.length):
             a_bit = a[i:i]
-            if a_bit.symbolic:
-                break
 
             b_bit = b[i:i]
             if b_bit.symbolic:
