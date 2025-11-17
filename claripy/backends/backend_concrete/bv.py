@@ -289,6 +289,7 @@ def BitVecVal(value, bits):
 
 
 def ZeroExt(num, o):
+    """Zero-extend o by num bits. The new bits will be zeros."""
     return BVV(o.value, o.bits + num)
 
 
