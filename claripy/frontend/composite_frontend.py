@@ -375,9 +375,10 @@ class CompositeFrontend(ConstrainedFrontend):
         return r
 
     def solution(self, e, v, extra_constraints=(), exact=None):
+        """Check if `v` is a valid solution to `e` with the current constraints."""
         self._ensure_sat(extra_constraints=extra_constraints)
 
-        ms = self._merged_solver_for(e=e, v=v, lst=extra_constraints)
+        ms = self._merged_solver_for(e=e, lst=extra_constraints)
         r = ms.solution(e, v, extra_constraints=extra_constraints, exact=exact)
         self._reabsorb_solver(ms)
         return r
