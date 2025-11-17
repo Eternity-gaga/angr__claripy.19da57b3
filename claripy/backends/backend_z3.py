@@ -42,6 +42,11 @@ INT_STRING_CHUNK_SIZE: int | None = None  # will be updated later if we are on C
 
 
 def handle_sigint(signals, frametype):
+    if callable(old_handler):
+        old_handler(signals, frametype)
+    else:
+        print("*** CRITICAL ERROR - THIS SHOULD NEVER HAPPEN", sys.stderr, flush=True)
+        raise KeyboardInterrupt
     if old_handler == signal.SIG_IGN:
         return
 
@@ -50,11 +55,6 @@ def handle_sigint(signals, frametype):
         context.interrupt()
 
     if old_handler is signal.default_int_handler:
-        raise KeyboardInterrupt
-    if callable(old_handler):
-        old_handler(signals, frametype)
-    else:
-        print("*** CRITICAL ERROR - THIS SHOULD NEVER HAPPEN", sys.stderr, flush=True)
         raise KeyboardInterrupt
 
 
