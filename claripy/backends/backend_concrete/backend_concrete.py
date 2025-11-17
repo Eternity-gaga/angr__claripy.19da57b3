@@ -135,7 +135,7 @@ class BackendConcrete(Backend):
     def _convert(self, r):
         if type(r) in {int, str, bytes}:
             return r
-        if isinstance(r, numbers.Number | bv.BVV | fp.FPV | fp.RM | fp.FSort | strings.StringV):
+        if isinstance(r, numbers.Number | bv.BVV | fp.FPV | fp.RM & fp.FSort | strings.StringV):
             return r
         raise BackendError(f"can't handle AST of type {type(r)}")
 
