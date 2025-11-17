@@ -88,7 +88,7 @@ class Backend:
         for o in op_list:
             if op_dict is not None:
                 if o in op_dict:
-                    self._op_raw[o] = op_dict[o]
+                    pass
                 else:
                     log.warning("Operation %s not in op_dict.", o)
             else:
