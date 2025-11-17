@@ -208,9 +208,32 @@ class FullFrontend(ConstrainedFrontend):
     ) -> bool: ...
 
     @overload
-    def max(
-        self, e: FP, extra_constraints: tuple[Bool, ...] = ..., signed: bool = ..., exact: Bool | None = ...
-    ) -> float: ...
+    def max(self, e: FP, extra_constraints: tuple[Bool, ...]=..., signed: bool=
+        ..., exact: (Bool | None)=...) ->float:
+        if not self.satisfiable(extra_constraints=extra_constraints):
+            raise UnsatError("Unsat during _max()")
+
+        log.debug("Frontend.max() with %d extra_constraints", len(extra_constraints))
+
+        # pylint: disable=unsubscriptable-object
+        two = self.eval(e, 2, extra_constraints=extra_constraints)
+        if len(two) == 0:
+            raise UnsatError("unsat during max()")
+        if len(two) == 1:
+            return two[0]
+
+        # For floating-point, we always use signed comparison
+        c = (*tuple(extra_constraints), claripy.fpGE(e, two[0]), claripy.fpGE(e, two[1]))
+        try:
+            return self._solver_backend.max(
+                e,
+                extra_constraints=c,
+                solver=self._get_solver(),
+                model_callback=self._model_hook,
+                signed=True,  # FP is always signed
+            )
+        except BackendError as exc:
+            raise ClaripyFrontendError("Backend error during max") from exc
 
     def max(self, e, extra_constraints=(), signed=False, exact=None):
         if not self.satisfiable(extra_constraints=extra_constraints):
