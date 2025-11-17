@@ -1141,7 +1141,7 @@ _all_simplifiers = {
 # the actual function
 
 
-def simplify(op, args) -> tuple[Base | None, bool]:
+def simplify(op, args) -> tuple[None | Base, bool]:
     """Simplifies the given operation with the given arguments. Returns the
     simplified result if possible, along with a boolean representing whether
     annotations were handled by the simplifier.
