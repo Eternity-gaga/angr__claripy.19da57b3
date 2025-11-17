@@ -196,7 +196,7 @@ def eq_simplifier(a, b):
 
     # expr - c1 == c2    ->   expr == c1 + c2
     if a.op == "__sub__" and len(a.args) == 2 and a.args[1].op == "BVV" and b.op == "BVV":
-        return a.args[0] == a.args[1] + b
+        return a.args[0] == b + a.args[1]
 
     # 1 ^ expr == 0     ->   expr == 1
     if a.op == "__xor__" and b.op == "BVV" and b.args[0] == 0 and len(a.args) == 2:
