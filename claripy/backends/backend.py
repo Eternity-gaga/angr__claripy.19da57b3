@@ -268,10 +268,6 @@ class Backend:
         else:
             obj = NotImplemented
 
-            # first, try the operation with the first guy
-            with suppress(TypeError, ValueError):
-                obj = getattr(operator, op)(*args)
-
         if obj is NotImplemented:
             log.debug("received NotImplemented in %s.call() for operation %s", self, op)
             raise BackendUnsupportedError
