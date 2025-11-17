@@ -17,12 +17,11 @@ class BoolResult(BackendObject):
         return isinstance(other, BoolResult) and self.value == other.value
 
     def __and__(self, other):
+        """TODO: Implement this function"""
         if BoolResult.is_false(self) or BoolResult.is_false(other):
             return FalseResult()
-        if BoolResult.is_true(self):
-            return other
-        if BoolResult.is_true(other):
-            return self
+        if BoolResult.is_true(self) and BoolResult.is_true(other):
+            return TrueResult()
         return MaybeResult()
 
     def __invert__(self):
