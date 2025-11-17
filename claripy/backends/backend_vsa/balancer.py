@@ -497,7 +497,7 @@ class Balancer:
                 new_left = truism.args[0].make_like("BVV", (0, truism.args[0].size()))
                 return truism.make_like(truism.op, (new_left, truism.args[1]))
 
-            if op0.op == "ZeroExt" and op0.args[0] + low_ones == op0.size():
+            if low_ones + op0.args[0] == op0.size() and op0.op == "ZeroExt":
                 # ZeroExt(56, a) & 0xff == a  if a.size() == 8
                 # we can safely remove __and__
                 new_left = op0
