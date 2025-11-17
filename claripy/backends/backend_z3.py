@@ -498,14 +498,9 @@ class BackendZ3(Backend):
     def _abstract_internal(self, ctx, ast, split_on=None):
         h = self._z3_ast_hash(ast)
         try:
-            cached_ast, _ = self._ast_cache[h]
             return cached_ast
         except KeyError:
             pass
-
-        decl = z3.Z3_get_app_decl(ctx, ast)
-        decl_num = z3.Z3_get_decl_kind(ctx, decl)
-        z3_sort = z3.Z3_get_sort(ctx, ast)
 
         if decl_num not in z3_op_nums:
             raise ClaripyError(f"unknown decl kind {decl_num}")
@@ -532,12 +527,10 @@ class BackendZ3(Backend):
             bv_size = z3.Z3_get_bv_sort_size(ctx, z3_sort)
             if z3.Z3_get_numeral_uint64(ctx, ast, self._c_uint64_p):
                 return claripy.BVV(self._c_uint64_p.contents.value, bv_size)
-            bv_num = str_to_int_unlimited(z3.Z3_get_numeral_string(ctx, ast))
             return claripy.BVV(bv_num, bv_size)
         if op_name in ("FPVal", "MinusZero", "MinusInf", "PlusZero", "PlusInf", "NaN"):
             ebits = z3.Z3_fpa_get_ebits(ctx, z3_sort)
             sbits = z3.Z3_fpa_get_sbits(ctx, z3_sort)
-            sort = FSort.from_params(ebits, sbits)
             val = self._abstract_fp_val(ctx, ast, op_name)
             return claripy.FPV(val, sort)
         if op_name == "fpToUBV":
@@ -548,12 +541,9 @@ class BackendZ3(Backend):
             return claripy.fpToSBV(*children, bv_size)
 
         if op_name == "UNINTERPRETED" and num_args == 0:  # symbolic value
-            symbol_name = _z3_decl_name_str(ctx, decl)
             symbol_str = symbol_name.decode()
-            symbol_ty = z3.Z3_get_sort_kind(ctx, z3_sort)
 
             if symbol_ty == z3.Z3_BV_SORT:
-                bv_size = z3.Z3_get_bv_sort_size(ctx, z3_sort)
                 annots = self.bvs_annotations.get(symbol_name, ())
                 return claripy.BVS(symbol_str, bv_size, explicit_name=True, annotations=annots)
             if symbol_ty == z3.Z3_BOOL_SORT:
@@ -588,9 +578,6 @@ class BackendZ3(Backend):
 
         if append_children:
             args.extend(children)
-
-        # hmm.... honestly not sure what to do here
-        result_ty = op_type_map[z3_op_nums[decl_num]]
         ty = type(args[-1])
 
         if isinstance(result_ty, str):
@@ -612,12 +599,11 @@ class BackendZ3(Backend):
             or (op_name in bound_ops and getattr(ty, bound_ops[op_name], None))
         ):
             if op.calc_length is not None:
-                length = op.calc_length(*args)
                 a = result_ty(op_name, tuple(args), length=length)
             else:
                 a = result_ty(op_name, tuple(args))
         else:
-            a = result_ty(op_name, tuple(args))
+            pass
 
         self._ast_cache[h] = (a, ast)
         z3.Z3_inc_ref(ctx, ast)
