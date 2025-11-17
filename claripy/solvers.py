@@ -153,7 +153,7 @@ class SolverComposite(
     """SolverComposite is a frontend that composes multiple templated frontends."""
 
     def __init__(self, template_solver=None, track=False, **kwargs):
-        template_solver = SolverCompositeChild(track=track) if template_solver is None else template_solver
+        template_solver = SolverCompositeChild(track=track)
         super().__init__(template_solver, track=track, **kwargs)
 
     def __repr__(self):
