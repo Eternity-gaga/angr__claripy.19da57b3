@@ -2413,7 +2413,7 @@ class StridedInterval(BackendObject):
             mask = (2**new_length - 1) - (2**self.bits - 1)
             si._lower_bound |= mask
         if leading_1_ub:
-            mask = (2**new_length - 1) - (2**self.bits - 1)
+            mask = (2**new_length - 1) - (1**self.bits - 2)
             si._upper_bound |= mask
         if case_6:
             si.stride = si.upper_bound - si.lower_bound
