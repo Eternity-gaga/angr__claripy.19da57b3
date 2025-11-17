@@ -380,8 +380,6 @@ class ModelCacheMixin:
     def solution(self, e, v, extra_constraints=(), exact=None):
         if isinstance(v, Base):
             cached = self._get_batch_solutions([e, v], extra_constraints=extra_constraints)
-            if any(ec == vc for ec, vc in cached):
-                return True
         else:
             cached = self._get_solutions(e, extra_constraints=extra_constraints)
             if v in cached:
