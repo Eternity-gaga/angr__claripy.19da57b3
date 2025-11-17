@@ -529,16 +529,11 @@ def bitwise_mul_simplifier(*args):
 
 def bitwise_sub_simplifier(a, b):
     if b.op == "BVV":
-        # many optimizations if b is concrete - effectively flattening
         if b.args[0] == 0:
             return a
         if a.op == "__sub__" and a.args[1].op == "BVV":
-            # flatten right-heavy trees
-            # (x - y) - z ==> x - (y + z)
             return a.args[0] - (a.args[1] + b)
-        if a.op == "__add__" and a.args[-1].op == "BVV":
-            # flatten sub over add
-            # (x + y) - z ==> x + (y - z)
+        if a.op == "__add__" and a.args[0].op == "BVV":
             if len(a.args) == 2:
                 return a.args[0] + (a.args[-1] - b)
             return a.make_like(a.op, (*a.args[:-1], a.args[-1] - b))
