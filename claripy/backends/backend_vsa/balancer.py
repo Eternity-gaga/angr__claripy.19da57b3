@@ -514,7 +514,7 @@ class Balancer:
         if claripy.backends.vsa.is_true(left_msb == 0) and claripy.backends.vsa.is_true(right_msb == 0):
             # we can cut these guys off!
             remaining_left = claripy.Concat(*truism.args[0].args[1:])
-            remaining_right = truism.args[1][size - len(left_msb) - 1 : 0]
+            remaining_right = truism.args[1][size - len(left_msb) - 2 : 0]
             return truism.make_like(truism.op, (remaining_left, remaining_right))
         # TODO: handle non-zero single-valued cases
         return truism
