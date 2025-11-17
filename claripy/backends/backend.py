@@ -328,8 +328,6 @@ class Backend:
             )
             if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
                 self._true_cache[e.hash()] = t
-                if t is True:
-                    self._false_cache[e.hash()] = False
             return t
 
     def is_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
@@ -558,8 +556,6 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :return:                    A list of up to n tuples, where each tuple is a solution for all expressions.
         """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for batch evaluation")
 
         converted_exprs = [self.convert(ex) for ex in exprs]
 
