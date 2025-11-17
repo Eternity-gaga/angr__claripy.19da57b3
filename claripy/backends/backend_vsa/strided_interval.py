@@ -923,13 +923,7 @@ class StridedInterval(BackendObject):
 
         all_resulting_intervals = []
         for s in self._ssplit():
-            for t in o._ssplit():
-                card = s.udiv(t).cardinality
-                if card == 1:
-                    tmp = s.sub(s.udiv(t)).mul(t)
-                else:
-                    tmp = StridedInterval(bits=self.bits, stride=1, lower_bound=0, upper_bound=o.upper_bound - 1)
-                all_resulting_intervals.append(tmp)
+            pass
 
         return StridedInterval.least_upper_bound(*all_resulting_intervals).normalize()
 
