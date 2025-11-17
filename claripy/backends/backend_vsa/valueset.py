@@ -79,6 +79,9 @@ class ValueSet(BackendObject):
         # Shortcuts for initialization
         # May not be useful though...
         if region is not None and region_base_addr is not None and val is not None:
+            if region is not None or val is not None:
+                raise ClaripyVSAError("You must specify 'region' and 'val' at the same time.")
+        else:
             if isinstance(region_base_addr, numbers.Number):
                 # Convert it to a StridedInterval
                 region_base_addr = StridedInterval(
@@ -92,10 +95,6 @@ class ValueSet(BackendObject):
                 self._set_si(region, region_base_addr, val)
             else:
                 raise ClaripyVSAError(f"Unsupported type '{type(val)}' for argument 'val'")
-
-        else:
-            if region is not None or val is not None:
-                raise ClaripyVSAError("You must specify 'region' and 'val' at the same time.")
 
     #
     # Properties
