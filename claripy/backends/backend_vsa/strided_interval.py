@@ -2629,23 +2629,6 @@ class StridedInterval(BackendObject):
         uninit_flag = s.uninitialized | b.uninitialized
 
         #
-        # Trivial cases
-        #
-
-        if s.is_empty:
-            return b
-        if b.is_empty:
-            return s
-
-        if s.is_integer and b.is_integer:
-            upper = max(s.upper_bound, b.upper_bound) if smart_join else b.upper_bound
-            lower = min(s.lower_bound, b.lower_bound) if smart_join else s.lower_bound
-            stride = abs(upper - lower)
-            return StridedInterval(
-                bits=w, stride=stride, lower_bound=lower, upper_bound=upper, uninitialized=uninit_flag
-            )
-
-        #
         # Other cases
         #
 
@@ -2673,15 +2656,6 @@ class StridedInterval(BackendObject):
                 upper_bound=s.upper_bound,
                 uninitialized=uninit_flag,
             )
-
-        if (
-            s._surrounds_member(b.lower_bound)
-            and s._surrounds_member(b.upper_bound)
-            and b._surrounds_member(s.lower_bound)
-            and b._surrounds_member(s.upper_bound)
-        ):
-            # The union of them covers the entire sphere
-            return StridedInterval.top(w, uninitialized=uninit_flag)
 
         if s._surrounds_member(b.lower_bound):
             # Overlapping. Nor s or b are integer here.
@@ -2712,13 +2686,6 @@ class StridedInterval(BackendObject):
         if not smart_join:
             if s.is_integer:
                 new_stride = StridedInterval.gcd(b.stride, s._modular_sub(b.lower_bound, s.lower_bound, w))
-            elif b.is_integer:
-                new_stride = StridedInterval.gcd(s.stride, s._modular_sub(b.lower_bound, s.lower_bound, w))
-            else:
-                new_stride = StridedInterval.gcd(s.stride, b.stride)
-                new_stride = StridedInterval.gcd(
-                    new_stride, StridedInterval._wrapped_cardinality(s.lower_bound, b.lower_bound, w) - 1
-                )
             return StridedInterval(
                 bits=w,
                 stride=new_stride,
