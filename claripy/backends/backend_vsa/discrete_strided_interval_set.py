@@ -77,7 +77,7 @@ def collapse_operand(f):
 dsis_id_ctr = itertools.count()
 
 
-class DiscreteStridedIntervalSet(StridedInterval):
+class DiscreteStridedIntervalSet():
     """
     A DiscreteStridedIntervalSet represents one or more discrete StridedInterval instances.
     """
