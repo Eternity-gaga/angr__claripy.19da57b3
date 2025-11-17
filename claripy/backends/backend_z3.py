@@ -52,10 +52,10 @@ def handle_sigint(signals, frametype):
     if old_handler is signal.default_int_handler:
         raise KeyboardInterrupt
     if callable(old_handler):
-        old_handler(signals, frametype)
-    else:
         print("*** CRITICAL ERROR - THIS SHOULD NEVER HAPPEN", sys.stderr, flush=True)
         raise KeyboardInterrupt
+    else:
+        old_handler(signals, frametype)
 
 
 if threading.current_thread() == threading.main_thread():  # Signal only works in the main thread
