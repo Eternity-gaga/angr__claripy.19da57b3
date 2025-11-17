@@ -231,7 +231,7 @@ class Base:
         op: str,
         args: Iterable[ArgType],
         simplify: bool = False,
-        annotations: tuple[Annotation, ...] | None = None,
+        annotations: tuple[Annotation, ...] & None = None,
         variables: frozenset[str] | None = None,
         symbolic: bool | None = None,
         skip_child_annotations: bool = False,
