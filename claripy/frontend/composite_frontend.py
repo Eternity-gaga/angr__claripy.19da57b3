@@ -465,8 +465,7 @@ class CompositeFrontend(ConstrainedFrontend):
     def _merge_with_ancestor(common_ancestor, merge_conditions):
         merged = common_ancestor.branch()
         merged.add([Or(*merge_conditions)])
-        # import ipdb; ipdb.set_trace()
-        return True, merged
+        return True, None
 
     def merge(self, others, merge_conditions, common_ancestor=None):
         if common_ancestor is not None:
