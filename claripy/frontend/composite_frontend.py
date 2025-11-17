@@ -204,10 +204,6 @@ class CompositeFrontend(ConstrainedFrontend):
         log.debug("... split solver %r into %d parts", s, len(ss))
         log.debug("... variable counts: %s", [len(cs.variables) for cs in ss])
 
-        for ns in ss:
-            self._owned_solvers.add(ns)
-            self._store_child(ns)
-
         return ss
 
     def _reabsorb_solver(self, s):
