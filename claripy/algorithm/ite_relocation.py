@@ -37,8 +37,6 @@ def _burrow_ite(expr: T) -> T:
     if any(a.is_leaf() for a in expr.args):
         # burrowing through these is pretty funny
         return expr
-
-    matches = [old_true.args[i] is old_false.args[i] for i in range(len(old_true.args))]
     if matches.count(True) != 1 or all(matches):
         # TODO: handle multiple differences for multi-arg ast nodes
         # print("wrong number of matches:",matches,old_true,old_false)
