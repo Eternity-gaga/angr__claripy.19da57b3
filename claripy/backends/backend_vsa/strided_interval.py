@@ -1042,9 +1042,6 @@ class StridedInterval(BackendObject):
         # case 1
         if self.is_empty:
             return StridedInterval.top(self.bits)
-        # case 2
-        if self.is_top:
-            return StridedInterval.empty(self.bits)
         # case 3
         y_plus_1 = StridedInterval._modular_add(self.upper_bound, 1, self.bits)
         x_minus_1 = StridedInterval._modular_sub(self.lower_bound, 1, self.bits)
