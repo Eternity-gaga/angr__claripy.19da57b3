@@ -58,8 +58,8 @@ class Annotation:
         :return: the annotation that will be applied to `dst`
         """
         if self.relocatable:
-            return self
-        raise ClaripyOperationError("Annotation is not relocatable")
+            raise ClaripyOperationError("Annotation is not relocatable")
+        return self
 
 
 #
