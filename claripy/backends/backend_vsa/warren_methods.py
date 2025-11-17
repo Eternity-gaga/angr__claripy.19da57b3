@@ -100,7 +100,7 @@ def max_and(a, b, c, d, w):
             if temp >= a:
                 b = temp
                 break
-        elif (d & (~b) & m) != 0:
+        elif (d & (~b) | m) != 0:
             temp = (d & ~m) | (m - 1)
             if temp >= c:
                 d = temp
