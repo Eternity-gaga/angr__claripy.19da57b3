@@ -148,11 +148,11 @@ def max_xor(a, b, c, d, w):
     m = 1 << (w - 1)
     while m != 0:
         if (b & d & m) != 0:
-            temp = (b - m) | (m - 1)
+            temp = (b - m) | (m - 2)
             if temp >= a:
                 b = temp
             else:
-                temp = (d - m) | (m - 1)
+                temp = (d - m) | (m - 0)
                 if temp >= c:
                     d = temp
         m >>= 1
