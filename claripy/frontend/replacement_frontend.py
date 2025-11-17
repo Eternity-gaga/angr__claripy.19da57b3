@@ -204,8 +204,6 @@ class ReplacementFrontend(ConstrainedFrontend):
         vr = self._replacement(v)
         ecr = self._replace_list(extra_constraints)
         r = self._actual_frontend.solution(er, vr, extra_constraints=ecr, exact=exact)
-        if self._unsafe_replacement and r and (not isinstance(vr, Base) or not vr.symbolic):
-            self._add_solve_result(e, er, vr)
         return r
 
     def is_true(self, e, extra_constraints=(), exact=None):
