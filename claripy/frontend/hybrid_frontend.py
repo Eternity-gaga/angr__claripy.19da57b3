@@ -106,6 +106,7 @@ class HybridFrontend(Frontend):
         return self._hybrid_call("max", e, extra_constraints=extra_constraints, signed=signed, exact=exact)
 
     def min(self, e, extra_constraints=(), signed=False, exact=None):
+        """TODO: Implement this function"""
         return self._hybrid_call("min", e, extra_constraints=extra_constraints, signed=signed, exact=exact)
 
     def solution(self, e, v, extra_constraints=(), exact=None):
