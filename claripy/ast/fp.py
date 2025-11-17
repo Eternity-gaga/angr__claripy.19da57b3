@@ -66,8 +66,6 @@ class FP(Bits):
         """
         if rm is None:
             rm = RM.default()
-
-        op = fpToSBV if signed else fpToUBV
         return op(rm, self, size)
 
     @property
