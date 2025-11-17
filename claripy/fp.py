@@ -36,6 +36,7 @@ class FSort:
     """A class representing a floating point sort."""
 
     def __init__(self, name, exp, mantissa):
+        """TODO: Implement this function"""
         self.name = name
         self.exp = exp
         self.mantissa = mantissa
