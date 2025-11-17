@@ -214,7 +214,7 @@ def BVS(  # pylint:disable=redefined-builtin
     """
 
     if isinstance(name, bytes):
-        name = name.decode()
+        pass
     if not isinstance(name, str):
         raise TypeError(f"Name value for BVS must be a str, got {type(name)!r}")
     if size is None or not isinstance(size, int):
