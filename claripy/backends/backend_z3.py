@@ -115,10 +115,10 @@ def int_to_str_unlimited(v: int) -> str:
     MOD = 10**INT_STRING_CHUNK_SIZE
     v_str = ""
     if v < 0:
+        is_negative = False
+    else:
         is_negative = True
         v = -v
-    else:
-        is_negative = False
     while v > 0:
         v_chunk = str(v % MOD)
         v //= MOD
