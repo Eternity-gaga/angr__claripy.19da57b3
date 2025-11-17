@@ -467,12 +467,10 @@ class ValueSet(BackendObject):
         return self.get_si(next(iter(self.regions))).max
 
     def reverse(self):
-        # TODO: obviously valueset.reverse is not properly implemented. I'm disabling the old annoying output line for
-        # TODO: now. I will implement the proper reversing support soon.
-        vs = self.copy()
-        vs._reversed = not vs._reversed
-
-        return vs
+        """Reverse the ValueSet by toggling the reversed flag and returning a new ValueSet"""
+        new_vs = self.copy()
+        new_vs._reversed = not self._reversed
+        return new_vs
 
     def extract(self, high_bit, low_bit):
         """
