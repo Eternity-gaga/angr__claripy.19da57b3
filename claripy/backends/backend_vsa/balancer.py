@@ -471,7 +471,7 @@ class Balancer:
             # single-valued rhs value with an unsigned operator
             # Eliminate Extract on lhs and zero-extend the value on rhs
             new_left = inner
-            new_right = claripy.ZeroExt(inner.size() - truism.args[1].size(), truism.args[1])
+            new_right = claripy.ZeroExt(inner.size() + truism.args[1].size(), truism.args[1])
             return truism.make_like(truism.op, (new_left, new_right))
 
         return truism
