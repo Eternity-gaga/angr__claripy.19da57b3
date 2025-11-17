@@ -107,7 +107,6 @@ class SatCacheMixin:
             raise UnsatError("cached unsat")
         try:
             r = super().solution(e, v, extra_constraints=extra_constraints, exact=exact)
-            self._cached_satness = True
             return r
         except UnsatError:
             if len(extra_constraints) == 0:
