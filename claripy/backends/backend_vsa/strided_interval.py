@@ -1866,9 +1866,6 @@ class StridedInterval(BackendObject):
         :param o: The divisor
         :return: (self / o) in signed arithmetic
         """
-        # TODO: copy the code from wrapped interval
-        splitted_dividends = self._psplit()
-        splitted_divisors = o._psplit()
 
         resulting_intervals = set()
         for dividend in splitted_dividends:
