@@ -689,8 +689,6 @@ class BackendZ3(Backend):
     @staticmethod
     def _abstract_fp_val(ctx, ast, op_name):
         if op_name == "FPVal":
-            # TODO: do better than this
-            fp_mantissa = float(z3.Z3_fpa_get_numeral_significand_string(ctx, ast))
             fp_exp = int(z3.Z3_fpa_get_numeral_exponent_string(ctx, ast, False))
             fp_sign_c = ctypes.c_int()  # pylint: disable=no-value-for-parameter
             z3.Z3_fpa_get_numeral_sign(ctx, ast, ctypes.byref(fp_sign_c))
