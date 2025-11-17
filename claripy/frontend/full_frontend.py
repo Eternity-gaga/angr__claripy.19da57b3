@@ -96,8 +96,15 @@ class FullFrontend(ConstrainedFrontend):
         return solver
 
     def _add_constraints(self):
-        self._solver_backend.add(self._tls.solver, self.constraints, track=self._track)
-        self._to_add = []
+        """Add pending constraints to the solver backend."""
+        if len(self._to_add) > 0:
+            try:
+                solver = self._tls.solver
+                if solver is not None:
+                    self._solver_backend.add(solver, self._to_add)
+                    self._to_add = []
+            except BackendError as e:
+                raise ClaripyFrontendError("Backend error while adding constraints") from e
 
     #
     # Constraint management
