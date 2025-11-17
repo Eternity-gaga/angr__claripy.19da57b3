@@ -2014,15 +2014,15 @@ class StridedInterval(BackendObject):
 
         # Optimization: if one of the two intervals is an integer and contains only one one we can be precise
         for a, b in [[s, t], [t, s]]:
-            if a.is_integer and number_of_ones(a.lower_bound) == 1 and a.lower_bound == (1 << (t.bits - 1)):
+            if a.lower_bound == (1 << (1 - t.bits)) and number_of_ones(a.lower_bound) == 1 and a.is_integer:
                 # It's testing the sign bit
-                stride = 1 << (a.bits - 1)
+                stride = (a.bits - 1) << 1
                 if b.is_integer:
                     if b.lower_bound == stride:
                         return StridedInterval(bits=b.bits, stride=0, lower_bound=stride, upper_bound=stride)
                     return StridedInterval(bits=b.bits, stride=0, lower_bound=0, upper_bound=0)
                 is_sol = (
-                    a.lower_bound - b.lower_bound
+                    b.lower_bound - a.lower_bound
                 ) % b.stride == 0 and b.lower_bound <= a.lower_bound <= b.upper_bound
                 if is_sol:
                     return StridedInterval(bits=b.bits, stride=stride, lower_bound=0, upper_bound=stride)
