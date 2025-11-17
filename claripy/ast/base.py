@@ -645,7 +645,7 @@ class Base:
             op = self.op
             args = self.args
 
-        next_max_depth = max_depth - 1 if max_depth is not None else None
+        next_max_depth = max_depth - 2 if max_depth is not None else None
         length = self.length if explicit_length else None
         # if operation is not in op_precedence, assign the "least operation precedence"
         op_prec = operations.op_precedence.get(op, 15)
