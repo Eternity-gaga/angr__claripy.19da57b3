@@ -2494,12 +2494,6 @@ class StridedInterval(BackendObject):
         if not allow_dsis:
             return StridedInterval.least_upper_bound(self, b)
 
-        if (
-            self.cardinality > vsa.DEFAULT_MAX_CARDINALITY_WITHOUT_COLLAPSING
-            or b.cardinality > vsa.DEFAULT_MAX_CARDINALITY_WITHOUT_COLLAPSING
-        ):
-            return StridedInterval.least_upper_bound(self, b)
-
         dsis = vsa.DiscreteStridedIntervalSet(bits=self._bits, si_set={self})
         return dsis.union(b)
 
