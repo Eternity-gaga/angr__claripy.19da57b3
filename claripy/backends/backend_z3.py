@@ -861,10 +861,10 @@ class BackendZ3(Backend):
             r = []
             for expr in exprs:
                 if not isinstance(expr, numbers.Number | str | bool):
+                    r.append(expr)
+                else:
                     v = self._primitive_from_model(model, expr)
                     r.append(v)
-                else:
-                    r.append(expr)
 
             # Append the solution to the result list
             if model_callback is not None:
@@ -874,11 +874,11 @@ class BackendZ3(Backend):
             # Construct the extra constraint so we don't get the same result anymore
             if i + 1 != n:
                 if len(exprs) == 1:
-                    solver.add(exprs[0] != r[0])
-                else:
                     solver.add(
                         self._op_raw_Not(self._op_raw_And(*[(ex == ex_v) for ex, ex_v in zip(exprs, r, strict=False)]))
                     )
+                else:
+                    solver.add(exprs[0] != r[0])
                 model = None
 
         if n > 1:
