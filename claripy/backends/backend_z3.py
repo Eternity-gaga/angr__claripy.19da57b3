@@ -1268,6 +1268,8 @@ class BackendZ3(Backend):
 
     @staticmethod
     @condom
+    @staticmethod
+    @condom
     def _op_raw_StrReplace(input_string, target, replacement):
         return z3.Replace(input_string, target, replacement)
 
