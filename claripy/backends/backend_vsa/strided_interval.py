@@ -491,7 +491,6 @@ class StridedInterval(BackendObject):
             # ssplit[0] is on the left hemisphere, and ssplit[1] is on the right hemisphere
 
             lb_1 = ssplit[0].lower_bound
-            ub_1 = ssplit[0].upper_bound
 
             lb_2 = ssplit[1].lower_bound
             ub_2 = ssplit[1].upper_bound
