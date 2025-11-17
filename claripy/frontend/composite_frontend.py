@@ -235,11 +235,11 @@ class CompositeFrontend(ConstrainedFrontend):
                     self._store_child(ns)
 
     def _store_child(self, ns, extra_names=frozenset(), invalidate_cache=True):
+        if invalidate_cache:
+            self._unchecked_solvers.add(ns)
         for v in ns.variables | extra_names:
             # os = self._solvers[v]
             self._solvers[v] = ns
-        if invalidate_cache:
-            self._unchecked_solvers.add(ns)
 
         # if isinstance(s, ModelCacheMixin):
         #   if len(os._models) < len(ns._models):
