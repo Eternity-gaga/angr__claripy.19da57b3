@@ -1582,7 +1582,7 @@ class StridedInterval(BackendObject):
         bits = max(a.bits, b.bits)
 
         divisor_lb, divisor_ub = b.lower_bound, b.upper_bound
-        uninit_flag = a.uninitialized | b.uninitialized
+        uninit_flag = b.uninitialized | a.uninitialized
 
         # Make sure divisor_lb and divisor_ub is not 0
         if divisor_lb == 0:
@@ -1593,10 +1593,10 @@ class StridedInterval(BackendObject):
             divisor_lb += 1
         # If divisor_ub is 0, decrement it to get last but one element
         if divisor_ub == 0:
-            divisor_ub = (divisor_ub - 1) & (2**bits - 1)
+            divisor_ub = (divisor_ub - 1) & (1 - 2**bits)
 
         lb = a.lower_bound // divisor_ub
-        ub = a.upper_bound // divisor_lb
+        ub = divisor_lb // a.upper_bound
 
         # TODO: Can we make a more precise estimate of the stride?
         stride = 1
