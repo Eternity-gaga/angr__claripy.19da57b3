@@ -3002,12 +3002,66 @@ class StridedInterval(BackendObject):
 
     @normalize_types
     def intersection(self, b):
-        intersection = self._multi_valued_intersection(b)
-        v = intersection[0]
-        if len(intersection) == 2:
-            v = StridedInterval.pseudo_join(v, intersection[1])
-
-        return v
+        """
+        Compute the intersection between two strided intervals.
+    
+        :param b: The other strided interval to intersect with
+        :return: A new strided interval representing the intersection, or an empty interval if no intersection exists
+        """
+        if self.is_empty or b.is_empty:
+            return StridedInterval.empty(self.bits)
+    
+        if self.bits != b.bits:
+            raise ClaripyVSAError("Cannot intersect strided intervals with different bit widths")
+    
+        # Handle integer cases
+        if self.is_integer and b.is_integer:
+            if self.lower_bound == b.lower_bound:
+                return self.copy()
+            return StridedInterval.empty(self.bits)
+    
+        if self.is_integer:
+            integer = self.lower_bound
+            if (b.lower_bound - integer) % b.stride == 0 and b._surrounds_member(integer):
+                return self.copy()
+            return StridedInterval.empty(self.bits)
+    
+        if b.is_integer:
+            integer = b.lower_bound
+            if (integer - self.lower_bound) % self.stride == 0 and self._surrounds_member(integer):
+                return b.copy()
+            return StridedInterval.empty(self.bits)
+    
+        # General interval case
+        # Find the minimal common integer between the two intervals
+        common_int = StridedInterval._minimal_common_integer(self, b)
+        if common_int is None:
+            return StridedInterval.empty(self.bits)
+    
+        # Calculate new stride (LCM of both strides)
+        new_stride = StridedInterval.lcm(self.stride, b.stride)
+    
+        # Calculate new bounds (tightest bounds that contain all common values)
+        new_lower = max(self.lower_bound, b.lower_bound)
+        new_upper = min(self.upper_bound, b.upper_bound)
+    
+        # Adjust bounds to be aligned with the new stride
+        if (new_lower - common_int) % new_stride != 0:
+            new_lower = common_int + ((new_lower - common_int + new_stride - 1) // new_stride) * new_stride
+    
+        if new_lower > new_upper:
+            return StridedInterval.empty(self.bits)
+    
+        # Create the intersection interval
+        result = StridedInterval(
+            bits=self.bits,
+            stride=new_stride,
+            lower_bound=new_lower,
+            upper_bound=new_upper,
+            uninitialized=self.uninitialized or b.uninitialized
+        )
+    
+        return result.normalize()
 
     @normalize_types
     def _multi_valued_intersection(self, b):
