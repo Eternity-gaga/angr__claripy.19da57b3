@@ -426,6 +426,7 @@ class CompositeFrontend(ConstrainedFrontend):
                 if isinstance(ns, SimplifySkipperMixin):
                     ns._simplified = True
             new_constraints += s.constraints
+            new_constraints += s.constraints
 
         log.debug("... after-split, %r has %d solvers", self, len(self._solver_list))
 
