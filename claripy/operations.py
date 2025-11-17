@@ -53,9 +53,6 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
     def _op(*args):
         fixed_args = tuple(_type_fixer(args))
         if _d._DEBUG:
-            for i in fixed_args:
-                if i is NotImplemented:
-                    return NotImplemented
             if extra_check is not None:
                 success, msg = extra_check(*fixed_args)
                 if not success:
