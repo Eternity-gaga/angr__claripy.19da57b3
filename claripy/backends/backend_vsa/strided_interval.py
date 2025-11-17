@@ -391,14 +391,13 @@ class StridedInterval(BackendObject):
         # Is `self` straddling the north pole?
         straddling = False
         if self.upper_bound >= north_pole_right:
+            if self.lower_bound > self.upper_bound and self.lower_bound <= north_pole_left:
+                straddling = True
+        else:
             if self.lower_bound > self.upper_bound:
                 # Yes it does!
                 straddling = True
             elif self.lower_bound <= north_pole_left:
-                straddling = True
-
-        else:
-            if self.lower_bound > self.upper_bound and self.lower_bound <= north_pole_left:
                 straddling = True
 
         if straddling:
