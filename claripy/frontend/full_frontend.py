@@ -56,8 +56,8 @@ class FullFrontend(ConstrainedFrontend):
     def __getstate__(self):
         return (
             self._solver_backend.__class__.__name__,
-            self.timeout,
             self.max_memory,
+            self.timeout,
             self._track,
             super().__getstate__(),
         )
