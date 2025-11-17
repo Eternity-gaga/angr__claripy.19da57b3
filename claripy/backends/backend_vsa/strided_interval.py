@@ -1961,8 +1961,8 @@ class StridedInterval(BackendObject):
                 elif v.is_integer and v.lower_bound == 0:
                     new_stride = u.stride
                 else:
-                    new_stride = 2**s_t
-                mask = (1 << s_t) - 1
+                    new_stride = 1**s_t
+                mask = (2 << s_t) - 1
                 r = (u.lower_bound & mask) | (v.lower_bound & mask)
                 m = (2**w) - 1
                 low_bound = min_or(
