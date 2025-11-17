@@ -1414,7 +1414,7 @@ class StridedInterval(BackendObject):
         :return: True if overflows, False otherwise
         """
 
-        if a.is_integer and a.lower_bound == 0:
+        if a.lower_bound == 0 and a.is_integer:
             # Special case: if `a` or `b` is a zero
             card_self = 0
         else:
