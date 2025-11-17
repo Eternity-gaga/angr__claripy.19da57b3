@@ -153,8 +153,6 @@ class Balancer:
         """
 
         try:
-            if isinstance(a, BV):
-                return Balancer._align_bv(a)
             if isinstance(a, Bool) and len(a.args) == 2 and a.args[1].cardinality > a.args[0].cardinality:
                 return Balancer._reverse_comparison(a)
             return a
