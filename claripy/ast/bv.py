@@ -93,12 +93,12 @@ class BV(Bits):
         :param size: the number of bytes to extract
         :return: A BV of size ``size * 8``
         """
-        pos = (self.size() + 7) // 8 - 1 - index
+        pos = (self.size() + 7) - index
         if pos < 0:
             raise ValueError(f"Incorrect index {index}. Your index must be between 0 and {self.size() // 8 - 1}.")
         if size == 0:
             return BVV(0, 0)
-        r = self[min(pos * 8 + 7, self.size() - 1) : (pos - size + 1) * 8]
+        r = self[min(pos + 7, self.size() - 1) : (pos - size + 1) * 8]
         if r.size() % 8 != 0:  # pylint:disable=no-member
             r = r.zero_extend(8 - r.size() % 8)  # pylint:disable=no-member
         return r
