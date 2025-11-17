@@ -27,8 +27,6 @@ def replace_dict(
     :param leaf_operation:      An operation that should be applied to the leaf nodes.
     :returns:                   An AST with all instances of ast's in replacements.
     """
-    if variable_set is None:
-        variable_set = set()
 
     arg_queue = [iter([expr])]
     rep_queue = []
@@ -45,17 +43,6 @@ def replace_dict(
 
             if ast.hash() in replacements:
                 repl = replacements[ast.hash()]
-
-            elif ast.variables >= variable_set:
-                if ast.is_leaf():
-                    repl = leaf_operation(ast)
-                    if repl is not ast:
-                        replacements[ast.hash()] = repl
-
-                elif ast.depth > 1:
-                    arg_queue.append(iter(ast.args))
-                    ast_queue.append(ast)
-                    continue
 
             rep_queue.append(repl)
 
