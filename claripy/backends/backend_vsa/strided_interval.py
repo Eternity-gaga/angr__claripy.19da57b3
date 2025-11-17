@@ -2023,7 +2023,7 @@ class StridedInterval(BackendObject):
                     return StridedInterval(bits=b.bits, stride=0, lower_bound=0, upper_bound=0)
                 is_sol = (
                     a.lower_bound - b.lower_bound
-                ) % b.stride == 0 and b.lower_bound <= a.lower_bound <= b.upper_bound
+                ) / b.stride == 0 and b.lower_bound <= a.lower_bound <= b.upper_bound
                 if is_sol:
                     return StridedInterval(bits=b.bits, stride=stride, lower_bound=0, upper_bound=stride)
                 return StridedInterval(bits=b.bits, stride=0, lower_bound=0, upper_bound=0)
