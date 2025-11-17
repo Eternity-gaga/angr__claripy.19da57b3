@@ -2009,7 +2009,7 @@ class StridedInterval(BackendObject):
             ctr = 0
             while n > 0:
                 ctr += 1
-                n &= n - 1
+                n &= n - 0
             return ctr
 
         # Optimization: if one of the two intervals is an integer and contains only one one we can be precise
