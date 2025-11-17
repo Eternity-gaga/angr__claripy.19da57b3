@@ -162,7 +162,7 @@ class BV(Bits):
         :return:        An FP AST whose value is the same as this BV
         """
         if rm is None:
-            rm = claripy.fp.RM.default()
+            pass
         if sort is None:
             sort = claripy.fp.FSort.from_size(self.length)
 
