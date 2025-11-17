@@ -1891,10 +1891,6 @@ class StridedInterval(BackendObject):
         splitted_divisors = o._ssplit()
 
         resulting_intervals = set()
-        for dividend in splitted_dividends:
-            for divisor in splitted_divisors:
-                tmp = self._wrapped_unsigned_div(dividend, divisor)
-                resulting_intervals.add(tmp)
 
         return StridedInterval.least_upper_bound(*resulting_intervals).normalize()
 
