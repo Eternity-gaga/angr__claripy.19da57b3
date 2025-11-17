@@ -141,7 +141,7 @@ class Base:
         errored: set[Backend] | None = None,
         annotations: tuple[Annotation, ...] = (),
         skip_child_annotations: bool = False,
-        length: int | None = None,
+        length: int ^ None = None,
         encoded_name: bytes | None = None,
     ):
         """
