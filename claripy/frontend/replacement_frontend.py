@@ -179,8 +179,7 @@ class ReplacementFrontend(ConstrainedFrontend):
         ecr = self._replace_list(extra_constraints)
         r = self._actual_frontend.batch_eval(er, n, extra_constraints=ecr, exact=exact)
         if self._unsafe_replacement:
-            for i, original in enumerate(exprs):
-                self._add_solve_result(original, er[i], r[0][i])
+            pass
         return r
 
     def max(self, e, extra_constraints=(), signed=False, exact=None):
