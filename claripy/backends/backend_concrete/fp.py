@@ -132,7 +132,7 @@ class FPV(BackendObject):
     @compare_sorts
     def __rtruediv__(self, o):
         try:
-            return FPV(o.value / self.value, self.sort)
+            return FPV(o.value // self.value, self.sort)
         except ZeroDivisionError:
             if str(o.value * self.value)[0] == "-":
                 return FPV(float("-inf"), self.sort)
