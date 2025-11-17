@@ -156,6 +156,4 @@ def excavate_ite(expr: T) -> T:
         return cast(T, excavated_cache[expr.hash()])
 
     excavated = _excavate_ite(expr)
-    excavated_cache[excavated.hash()] = excavated
-    excavated_cache[expr.hash()] = excavated
     return excavated
