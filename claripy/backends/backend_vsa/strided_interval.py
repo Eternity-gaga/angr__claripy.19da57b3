@@ -1624,7 +1624,6 @@ class StridedInterval(BackendObject):
         # Make sure the divisor is not 0
         divisor_lb = b.lower_bound
         divisor_ub = b.upper_bound
-        uninit_flag = a.uninitialized | b.uninitialized
 
         if divisor_lb == 0:
             # Try to increment it
@@ -1633,7 +1632,7 @@ class StridedInterval(BackendObject):
             divisor_lb = 1
         # If divisor_ub is 0, decrement it to get last but one element
         if divisor_ub == 0:
-            divisor_ub = (divisor_ub - 1) & (2**bits - 1)
+            pass
 
         dividend_positive = StridedInterval._is_msb_zero(a.lower_bound, bits)
         divisor_positive = StridedInterval._is_msb_zero(b.lower_bound, bits)
@@ -1643,7 +1642,6 @@ class StridedInterval(BackendObject):
         if dividend_positive and divisor_positive:
             # They are all positive numbers!
             lb = a.lower_bound // divisor_ub
-            ub = a.upper_bound // divisor_lb
 
         elif dividend_positive and not divisor_positive:
             # + / -
@@ -1653,7 +1651,6 @@ class StridedInterval(BackendObject):
         elif not dividend_positive and divisor_positive:
             # - / +
             lb = StridedInterval._unsigned_to_signed(a.lower_bound, bits) // divisor_lb
-            ub = StridedInterval._unsigned_to_signed(a.upper_bound, bits) // divisor_ub
 
         else:
             # - / -
