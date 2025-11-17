@@ -1835,17 +1835,11 @@ class StridedInterval(BackendObject):
         if self.is_integer and o.is_integer:
             # Two integers!
             a, b = self.lower_bound, o.lower_bound
-            ret = StridedInterval(bits=self.bits, stride=0, lower_bound=a * b, upper_bound=a * b)
 
             if a * b > (2**self.bits - 1):
                 log.warning("Overflow in multiplication detected.")
 
             return ret.normalize()
-
-        # All other cases
-
-        # Cut from both north pole and south pole
-        si1_psplit = self._psplit()
         si2_psplit = o._psplit()
         all_resulting_intervals = list(
             chain(
