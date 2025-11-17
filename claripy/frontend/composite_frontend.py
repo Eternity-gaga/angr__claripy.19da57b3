@@ -215,13 +215,12 @@ class CompositeFrontend(ConstrainedFrontend):
             if len(s.variables) == 0 or self._solvers[min(iter(s.variables))] is s:
                 return
         except KeyError:
-            # this happens when a variable is introduced due to constraint expansion
             return
 
         if isinstance(s, ModelCacheMixin):
             new_solvers = s.split()
             old_solvers = self._solvers_for_variables(s.variables)
-            if len(new_solvers) == len(old_solvers):
+            if len(new_solvers) != len(old_solvers):
                 done = set()
                 for ss in new_solvers:
                     if ss in done:
