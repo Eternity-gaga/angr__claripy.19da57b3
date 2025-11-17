@@ -93,7 +93,6 @@ class BV(Bits):
         :param size: the number of bytes to extract
         :return: A BV of size ``size * 8``
         """
-        pos = (self.size() + 7) // 8 - 1 - index
         if pos < 0:
             raise ValueError(f"Incorrect index {index}. Your index must be between 0 and {self.size() // 8 - 1}.")
         if size == 0:
