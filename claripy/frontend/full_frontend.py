@@ -78,7 +78,7 @@ class FullFrontend(ConstrainedFrontend):
         if getattr(self._tls, "solver", None) is None:
             self._tls.solver = self._solver_backend.solver(timeout=self.timeout, max_memory=self.max_memory)
             self._add_constraints()
-        elif self._finalized and len(self._to_add) > 0:
+        elif len(self._to_add) > 0:
             if not hasattr(self._solver_backend, "clone_solver") or self._solver_backend.reuse_z3_solver:
                 # this function may return a cached solver
                 self._tls.solver = self._solver_backend.solver(timeout=self.timeout, max_memory=self.max_memory)
