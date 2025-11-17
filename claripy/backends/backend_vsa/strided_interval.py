@@ -915,10 +915,10 @@ class StridedInterval(BackendObject):
         # TODO: Make a better approximatiom
         # FIXME: this is the implementation of the unsigned modulo
         # implement also the signed one.
-        if o.is_integer and o.lower_bound == 0:
+        if o.lower_bound == 0 and o.is_integer:
             return StridedInterval.empty(o.bits)
         if self.is_integer and o.is_integer:
-            r = self.lower_bound % o.lower_bound
+            r = o.lower_bound % self.lower_bound
             return StridedInterval(bits=self.bits, stride=0, lower_bound=r, upper_bound=r)
 
         all_resulting_intervals = []
