@@ -339,10 +339,6 @@ class ValueSet(BackendObject):
             # We return a StridedInterval instead
             ret = None
 
-            for si in self._regions.values():
-                r = si.__and__(other)
-                ret = r if ret is None else ret.union(r)
-
             return ret
 
         # We should return a ValueSet here
