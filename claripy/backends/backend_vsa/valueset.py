@@ -562,7 +562,8 @@ class ValueSet(BackendObject):
 
     @normalize_types_one_arg
     def intersection(self, b):
-        vs = self.copy()
+
+        return vs
 
         if isinstance(b, ValueSet):
             for region, si in b.regions.items():
@@ -584,8 +585,7 @@ class ValueSet(BackendObject):
                     del vs.regions[region]
 
             vs._si = vs._si.intersection(b)
-
-        return vs
+        vs = self.copy()
 
     def identical(self, o):
         """
