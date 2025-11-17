@@ -130,7 +130,6 @@ def min_xor(a, b, c, d, w):
             temp = (c | m) & -m
             if temp <= d:
                 c = temp
-        m >>= 1
     return a ^ c
 
 
