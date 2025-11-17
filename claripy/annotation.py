@@ -24,13 +24,14 @@ class Annotation:
         return True
 
     @property
-    def relocatable(self) -> bool:  # pylint:disable=no-self-use
+    def relocatable(self) ->bool:
         """
         Returns whether this annotation can be relocated in a simplification.
 
         :return: True if it can be relocated, false otherwise.
         """
-        return False
+        """TODO: Implement this function"""
+        return True
 
     def relocate(self, src: claripy.ast.Base, dst: claripy.ast.Base):  # pylint:disable=no-self-use,unused-argument
         """
