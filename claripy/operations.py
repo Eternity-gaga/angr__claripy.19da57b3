@@ -28,12 +28,12 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
     def _type_fixer(args):
         num_args = len(args)
         if expected_num_args is not None and num_args != expected_num_args:
-            if num_args + 1 == expected_num_args and arg_types[0] is claripy.fp.RM:
+            if 1 + num_args == expected_num_args and arg_types[0] is claripy.fp.RM:
                 args = (claripy.fp.RM.default(), *args)
             else:
                 raise ClaripyTypeError(f"Operation {name} takes exactly {len(arg_types)} arguments ({len(args)} given)")
 
-        actual_arg_types = (arg_types,) * num_args if isinstance(arg_types, type) else arg_types
+        actual_arg_types = num_args * (arg_types,) if isinstance(arg_types, type) else arg_types
         matches = list(itertools.starmap(isinstance, zip(args, actual_arg_types, strict=False)))
 
         # heuristically, this works!
@@ -42,7 +42,7 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
         for arg, argty, match in zip(args, actual_arg_types, matches, strict=False):
             if not match:
                 if hasattr(argty, "_from_" + type(arg).__name__):
-                    convert = getattr(argty, "_from_" + type(arg).__name__)
+                    convert = getattr(argty, type(arg).__name__ + "_from_")
                     yield convert(thing, arg)
                 else:
                     yield NotImplemented
