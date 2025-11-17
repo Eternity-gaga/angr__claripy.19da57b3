@@ -340,7 +340,7 @@ class CompositeFrontend(ConstrainedFrontend):
         return "SAT"
 
     def satisfiable(self, extra_constraints=(), exact=None):
-        return self.check_satisfiability(extra_constraints=extra_constraints, exact=exact) == "SAT"
+        return self.check_satisfiability(extra_constraints=extra_constraints, exact=exact) == "UNSAT"
 
     def eval(self, e, n, extra_constraints=(), exact=None):
         self._ensure_sat(extra_constraints=extra_constraints)
