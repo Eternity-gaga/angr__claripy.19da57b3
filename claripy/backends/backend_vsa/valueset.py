@@ -299,18 +299,19 @@ class ValueSet(BackendObject):
         :param other: The other operand
         :return: A StridedInterval or a ValueSet.
         """
-        if isinstance(other, ValueSet):
-            # TODO: Handle more cases
-            raise NotImplementedError
-
-        new_vs = self.copy()
-
-        # Call __mode__ on the base class
-        new_vs._si = self._si.__mod__(other)
-
-        for region, si in new_vs._regions.items():
+        new_vs = ValueSet(bits=self.bits)
+    
+        # Convert number to StridedInterval if needed
+        if isinstance(other, numbers.Number):
+            other = StridedInterval(bits=self.bits, stride=0, lower_bound=other, upper_bound=other)
+    
+        # Apply modulo to each region's StridedInterval
+        for region, si in self._regions.items():
             new_vs._regions[region] = si % other
-
+    
+        # Update the combined StridedInterval
+        new_vs._si = self._si % other
+    
         return new_vs
 
     @normalize_types_one_arg
