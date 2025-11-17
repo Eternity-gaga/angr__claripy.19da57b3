@@ -128,10 +128,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         return cardinality
 
     @property
-    def number_of_values(self):
-        return len(self._si_set)
-
-    @property
     def stride(self):
         return self.collapse().stride
 
@@ -181,24 +177,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
     def __hash__(self):
         return id(self)  # ...not sure how to do this. these objects are mutable.
 
-    #
-    # Operations
-    #
-
-    # Logical operations
-
-    @convert_operand_to_si
-    @collapse_operand
-    def __eq__(self, o):
-        """
-        Operation ==
-
-        :param o:   The other operand.
-        :return:    An instance of BoolResult.
-        """
-
-        return self.collapse() == o
-
     @convert_operand_to_si
     @collapse_operand
     def __ne__(self, o):
@@ -210,18 +188,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         """
 
         return self.collapse() != o
-
-    @convert_operand_to_si
-    @collapse_operand
-    def __gt__(self, o):
-        """
-        Operation >
-
-        :param o:   The other operand.
-        :return:    An instance of BoolResult.
-        """
-
-        return self.collapse() > o
 
     @convert_operand_to_si
     @collapse_operand
@@ -300,27 +266,10 @@ class DiscreteStridedIntervalSet(StridedInterval):
         r = DiscreteStridedIntervalSet(bits=self._bits, si_set=new_si_set)
         return r.normalize()
 
-    def __invert__(self):
-        """
-        Operation ~
-
-        :return: The negated value.
-        """
-        return self.__neg__()
-
     @apply_on_each_si
     def __lshift__(self, o):
         """
         Operation <<
-
-        :param o:   The other operand.
-        :return:    An instance of DiscreteStridedIntervalSet.
-        """
-
-    @apply_on_each_si
-    def __rshift__(self, o):
-        """
-        Operation >>
 
         :param o:   The other operand.
         :return:    An instance of DiscreteStridedIntervalSet.
@@ -381,9 +330,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :return:
         """
 
-    def __rsub__(self, o):
-        return self.__sub__(o)
-
     @convert_operand_to_si
     @apply_on_each_si
     def __floordiv__(self, o):
@@ -394,24 +340,8 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :return:
         """
 
-    def __truediv__(self, o):
-        return self.__floordiv__(o)  # floats not welcome
-
     def __rfloordiv__(self, o):
         return self.__floordiv__(o)
-
-    def __rtruediv__(self, o):
-        return self.__rfloordiv__(o)
-
-    @convert_operand_to_si
-    @apply_on_each_si
-    def __mod__(self, o):
-        """
-        Operation %
-
-        :param o:   The other operand.
-        :return:
-        """
 
     def __rmod__(self, o):
         return self.__mod__(o)
@@ -490,16 +420,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :return:            ZeroExtended value.
         """
 
-    @collapse_operand
-    def widen(self, b):
-        """
-        Widening operator.
-
-        :param b:   The other operand.
-        :return:    The widened result.
-        """
-        return self.collapse().widen(b)
-
     #
     # Private methods
     #
@@ -521,24 +441,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         dsis._update_bounds(si)
 
         return dsis.normalize()
-
-    def _union_with_dsis(self, dsis):
-        """
-        Union with another DiscreteStridedIntervalSet.
-
-        :param dsis:
-        :return:
-        """
-
-        copied = self.copy()
-
-        for a in dsis._si_set:
-            copied = copied.union(a)
-
-        if isinstance(copied, DiscreteStridedIntervalSet):
-            copied._update_bounds(dsis)
-
-        return copied.normalize()
 
     def _intersection_with_si(self, si):
         """
