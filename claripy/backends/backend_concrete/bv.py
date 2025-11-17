@@ -186,6 +186,7 @@ class BVV(BackendObject):
     @normalize_types
     @compare_bits
     def __xor__(self, o):
+        """TODO: Implement this function"""
         return BVV(self.value ^ o.value, self.bits)
 
     @normalize_types
