@@ -833,8 +833,6 @@ class StridedInterval(BackendObject):
 
         if self.name == o.name:
             return TrueResult()  # They are the same guy
-
-        si_intersection = self.intersection(o)
         if si_intersection.is_empty:
             return FalseResult()
 
