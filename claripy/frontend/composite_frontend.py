@@ -30,24 +30,6 @@ class CompositeFrontend(ConstrainedFrontend):
     sets: one containing a==b and b==1, and the other containing c==4.
     """
 
-    def __init__(self, template_frontend, track=False, **kwargs):
-        super().__init__(**kwargs)
-        self._solvers = {}
-        self._unchecked_solvers = weakref.WeakSet()
-        self._owned_solvers = weakref.WeakSet()
-        self._template_frontend = template_frontend
-        self._unsat = False
-        self._track = track
-
-    def _blank_copy(self, c):
-        super()._blank_copy(c)
-        c._unchecked_solvers = weakref.WeakSet()
-        c._owned_solvers = weakref.WeakSet()
-        c._solvers = {}
-        c._template_frontend = self._template_frontend
-        c._unsat = False
-        c._track = self._track
-
     def _copy(self, c):
         super()._copy(c)
         c._unsat = self._unsat
@@ -117,24 +99,6 @@ class CompositeFrontend(ConstrainedFrontend):
             existing_solvers.append(s)
         return existing_solvers
 
-    @staticmethod
-    def _names_for(names=None, lst=None, lst2=None, e=None, v=None) -> set[str]:
-        if names is None:
-            names = set()
-        if e is not None and isinstance(e, Base):
-            names.update(e.variables)
-        if v is not None and isinstance(v, Base):
-            names.update(v.variables)
-        if lst is not None:
-            for ee in lst:
-                if isinstance(ee, Base):
-                    names.update(ee.variables)
-        if lst2 is not None:
-            for ee in lst2:
-                if isinstance(ee, Base):
-                    names.update(ee.variables)
-        return names
-
     def _merged_solver_for(self, *args, **kwargs):
         return self._solver_for_names(self._names_for(*args, **kwargs))
 
@@ -174,19 +138,6 @@ class CompositeFrontend(ConstrainedFrontend):
         log.debug(".... combining %d solvers", len(solvers))
         return solvers[0].combine(solvers[1:])
 
-    def _shared_solvers(self, others):
-        """
-        Returns a sequence of the solvers that self and others share.
-        """
-
-        solvers_by_id = {id(s): s for s in self._solver_list}
-        common_solvers = set(solvers_by_id.keys())
-        other_sets = [{id(s) for s in cs._solver_list} for cs in others]
-        for o in other_sets:
-            common_solvers &= o
-
-        return [solvers_by_id[s] for s in common_solvers]
-
     def _variable_sets(self):
         return {s.variables for s in self._solver_list}
 
@@ -209,30 +160,6 @@ class CompositeFrontend(ConstrainedFrontend):
             self._store_child(ns)
 
         return ss
-
-    def _reabsorb_solver(self, s):
-        try:
-            if len(s.variables) == 0 or self._solvers[min(iter(s.variables))] is s:
-                return
-        except KeyError:
-            # this happens when a variable is introduced due to constraint expansion
-            return
-
-        if isinstance(s, ModelCacheMixin):
-            new_solvers = s.split()
-            old_solvers = self._solvers_for_variables(s.variables)
-            if len(new_solvers) == len(old_solvers):
-                done = set()
-                for ss in new_solvers:
-                    if ss in done:
-                        continue
-                    done.add(ss)
-                    v = min(iter(ss.variables))
-                    self._solvers[v].update(ss)
-            else:
-                for ns in new_solvers:
-                    self._owned_solvers.add(ns)
-                    self._store_child(ns)
 
     def _store_child(self, ns, extra_names=frozenset(), invalidate_cache=True):
         for v in ns.variables | extra_names:
@@ -460,13 +387,6 @@ class CompositeFrontend(ConstrainedFrontend):
         self._template_frontend.max_memory = val
         for s in self._solver_list:
             s.max_memory = val
-
-    @staticmethod
-    def _merge_with_ancestor(common_ancestor, merge_conditions):
-        merged = common_ancestor.branch()
-        merged.add([Or(*merge_conditions)])
-        # import ipdb; ipdb.set_trace()
-        return True, merged
 
     def merge(self, others, merge_conditions, common_ancestor=None):
         if common_ancestor is not None:
