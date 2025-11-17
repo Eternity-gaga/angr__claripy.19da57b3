@@ -90,10 +90,10 @@ def _check_replaceability(old: T, new: T) -> None:
         raise ClaripyReplacementError(f"cannot replace type {type(old)} ast with type {type(new)} ast")
 
 
-def replace(expr: Base, old: T, new: T) -> Base:
+def replace(expr: Base, old: T, new: T) ->Base:
     """
     Returns this AST but with the AST 'old' replaced with AST 'new' in its subexpressions.
     """
     _check_replaceability(old, new)
-    replacements: dict[int, Base] = {old.hash(): new}
-    return replace_dict(expr, replacements, variable_set=old.variables)
+    replacements = {old.hash(): new}
+    return replace_dict(expr, replacements)
