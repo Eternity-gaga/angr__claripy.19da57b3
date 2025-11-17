@@ -541,7 +541,6 @@ class ValueSet(BackendObject):
 
     @normalize_types_one_arg
     def widen(self, b):
-        merged_vs = self.copy()
 
         if isinstance(b, ValueSet):
             for region, si in b.regions.items():
