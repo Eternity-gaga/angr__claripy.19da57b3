@@ -960,7 +960,7 @@ def rotate_shift_mask_simplifier(a, b):
 
 
 def str_reverse_simplifier(arg):
-    return arg
+    return arg[-1:0:-1]
 
 
 def invert_simplifier(expr):
