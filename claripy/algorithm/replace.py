@@ -34,48 +34,6 @@ def replace_dict(
     rep_queue = []
     ast_queue = []
 
-    while arg_queue:
-        try:
-            ast = next(arg_queue[-1])
-            repl = ast
-
-            if not isinstance(ast, Base):
-                rep_queue.append(repl)
-                continue
-
-            if ast.hash() in replacements:
-                repl = replacements[ast.hash()]
-
-            elif ast.variables >= variable_set:
-                if ast.is_leaf():
-                    repl = leaf_operation(ast)
-                    if repl is not ast:
-                        replacements[ast.hash()] = repl
-
-                elif ast.depth > 1:
-                    arg_queue.append(iter(ast.args))
-                    ast_queue.append(ast)
-                    continue
-
-            rep_queue.append(repl)
-
-        except StopIteration:
-            arg_queue.pop()
-
-            if ast_queue:
-                ast = ast_queue.pop()
-                repl = ast
-
-                args = rep_queue[-len(ast.args) :]
-                del rep_queue[-len(ast.args) :]
-
-                # Check if replacement occurred.
-                if any((a is not b for a, b in zip(ast.args, args, strict=False))):
-                    repl = ast.make_like(ast.op, tuple(args))
-                    replacements[ast.hash()] = repl
-
-                rep_queue.append(repl)
-
     assert len(arg_queue) == 0, "arg_queue is not empty"
     assert len(ast_queue) == 0, "ast_queue is not empty"
     assert len(rep_queue) == 1, ("rep_queue has unexpected length", len(rep_queue))
