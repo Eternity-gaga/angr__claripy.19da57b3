@@ -295,11 +295,6 @@ class StridedInterval(BackendObject):
         else:
             bounds = self._signed_bounds() if signed else self._unsigned_bounds()
 
-            for lb, ub in bounds:
-                while len(results) < n and lb <= ub:
-                    results.append(lb)
-                    lb += self.stride  # It will not overflow
-
         return results
 
     def solution(self, b):
