@@ -1311,11 +1311,6 @@ class StridedInterval(BackendObject):
         (c, _) = (t.lower_bound, t.upper_bound)
 
         w = s.bits
-        # case 1
-        if (not t._surrounds_member(b)) and (not s._surrounds_member(c)):
-            # FIXME: maybe we can do better here and to not fix the stride to 1
-            # FIXME: found the first common integer for more precision
-            return StridedInterval(lower_bound=c, upper_bound=b, bits=w, stride=1).complement
         # otherwise
         return StridedInterval.empty(w)
 
