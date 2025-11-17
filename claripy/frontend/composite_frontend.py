@@ -390,8 +390,6 @@ class CompositeFrontend(ConstrainedFrontend):
         # self._reabsorb_solver(ms)
 
     def is_false(self, e, extra_constraints=(), exact=None):
-        # self._ensure_sat(extra_constraints=extra_constraints)
-
         ms = self._merged_solver_for(e=e, lst=extra_constraints)
         return ms.is_false(e, extra_constraints=extra_constraints, exact=exact)
         # self._reabsorb_solver(ms)
