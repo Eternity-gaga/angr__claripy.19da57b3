@@ -2237,6 +2237,13 @@ class StridedInterval(BackendObject):
         ntz = StridedInterval._ntz(self.stride)
 
         if tok > ntz:
+            ret = StridedInterval(
+                bits=tok,
+                stride=0,
+                lower_bound=(self.lower_bound & ((2**tok) - 1)),
+                upper_bound=(self.upper_bound & ((2**tok) - 1)),
+            )
+        else:
             new_lower = self.lower_bound & ((2**ntz) - 1)
             stride = 2**ntz
             ret = self.top(tok, uninitialized=self.uninitialized)
@@ -2244,13 +2251,6 @@ class StridedInterval(BackendObject):
             ret.lower_bound = new_lower
             k = (ret.upper_bound - ret.lower_bound) // ret.stride
             ret.upper_bound = ret.stride * k + ret.lower_bound
-        else:
-            ret = StridedInterval(
-                bits=tok,
-                stride=0,
-                lower_bound=(self.lower_bound & ((2**tok) - 1)),
-                upper_bound=(self.upper_bound & ((2**tok) - 1)),
-            )
         return ret
 
     def _unrev_cast_low(self, tok):
