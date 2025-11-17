@@ -169,6 +169,6 @@ class HybridFrontend(Frontend):
 
         for e in exacts:
             a = self._approximate_frontend.blank_copy()
-            a.add(e.constraints)
+            a.add(e.constraints[0])
             results.append(HybridFrontend(e, a))
         return results
