@@ -135,16 +135,6 @@ class ModelCacheMixin:
         c._max_signed_exhausted = weakref.WeakValueDictionary()
         c._min_signed_exhausted = weakref.WeakValueDictionary()
 
-    def _copy(self, c):
-        super()._copy(c)
-        c._models = set(self._models)
-        c._exhausted = self._exhausted
-        c._eval_exhausted = weakref.WeakValueDictionary(self._eval_exhausted)
-        c._max_exhausted = weakref.WeakValueDictionary(self._max_exhausted)
-        c._min_exhausted = weakref.WeakValueDictionary(self._min_exhausted)
-        c._max_signed_exhausted = weakref.WeakValueDictionary(self._max_signed_exhausted)
-        c._min_signed_exhausted = weakref.WeakValueDictionary(self._min_signed_exhausted)
-
     def __setstate__(self, base_state):
         super().__setstate__(base_state)
         self._models = set()
@@ -164,25 +154,6 @@ class ModelCacheMixin:
         if len(results) > 0 and any(c is false() for c in results):
             self._models.clear()
         return results
-
-    def _trivial_model_optimization(self):
-        c = self.constraints[0]
-        if not (
-            c.depth == 2
-            and c.op == "__eq__"
-            and len(c.variables) == 1
-            and c.args[0].symbolic
-            and not c.args[1].symbolic
-            and c.args[0].op == "BVS"
-        ):
-            return
-
-        self._models.add(ModelCache({next(iter(c.args[0].variables)): backends.concrete.eval(c.args[1], 1)[0]}))
-        self._eval_exhausted[c.args[0].hash()] = c.args[0]
-        self._max_exhausted[c.args[0].hash()] = c.args[0]
-        self._min_exhausted[c.args[0].hash()] = c.args[0]
-        self._max_signed_exhausted[c.args[0].hash()] = c.args[0]
-        self._min_signed_exhausted[c.args[0].hash()] = c.args[0]
 
     def _add(self, constraints, invalidate_cache=True):
         if len(constraints) == 0:
@@ -213,12 +184,6 @@ class ModelCacheMixin:
                 self._models = still_valid
 
         return added
-
-    def split(self):
-        results = super().split()
-        for r in results:
-            r._models = {m.filter(r.variables) for m in self._models}
-        return results
 
     def combine(self, others):
         combined = super().combine(others)
@@ -336,11 +301,6 @@ class ModelCacheMixin:
 
         return results
 
-    def eval(self, e, n, extra_constraints=(), exact=None):
-        return tuple(
-            r[0] for r in ModelCacheMixin.batch_eval(self, [e], n, extra_constraints=extra_constraints, exact=exact)
-        )
-
     def min(self, e, extra_constraints=(), signed=False, exact=None):
         cached = []
         if e.hash() in self._eval_exhausted or e.hash() in self._min_exhausted:
@@ -358,23 +318,6 @@ class ModelCacheMixin:
         m = super().min(e, extra_constraints=extra_constraints, signed=signed, exact=exact)
         if len(extra_constraints) == 0:
             (self._min_signed_exhausted if signed else self._min_exhausted)[e.hash()] = e
-        return m
-
-    def max(self, e, extra_constraints=(), signed=False, exact=None):
-        cached = []
-        if e.hash() in self._eval_exhausted or e.hash() in self._max_exhausted:
-            cached = self._get_solutions(e, extra_constraints=extra_constraints, allow_unconstrained=False)
-
-        if len(cached) > 0:
-
-            def signed_key(v):
-                return v if v < 2 ** (len(e) - 1) else v - 2 ** len(e)
-
-            return max(cached, key=signed_key if signed else lambda v: v)
-
-        m = super().max(e, extra_constraints=extra_constraints, signed=signed, exact=exact)
-        if len(extra_constraints) == 0:
-            (self._max_signed_exhausted if signed else self._max_exhausted)[e.hash()] = e
         return m
 
     def solution(self, e, v, extra_constraints=(), exact=None):
