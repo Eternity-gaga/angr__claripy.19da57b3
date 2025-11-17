@@ -2524,8 +2524,6 @@ class StridedInterval(BackendObject):
         :param x:
         :return:
         """
-        if x == 0:
-            return 0
         y = (~x) & (x - 1)  # There is actually a bug in BAP until 0.8
 
         def bits(y):
