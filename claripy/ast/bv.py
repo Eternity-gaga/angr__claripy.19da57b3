@@ -143,10 +143,26 @@ class BV(Bits):
         return BVV(value)
 
     @staticmethod
-    def _from_str(like, value):  # pylint:disable=unused-argument
-        log.warning("BVV value is being coerced from a unicode string, encoding as utf-8")
-        value = value.encode("utf-8")
-        return BVV(value)
+    def _from_str(like, value):
+        """TODO: Implement this function"""
+        if not isinstance(value, str):
+            raise TypeError("value must be a string")
+    
+        # Encode the string as UTF-8 bytes
+        encoded = value.encode('utf-8')
+    
+        # Create a BVV from the bytes
+        bvv = BVV(encoded, len(encoded) * 8)
+    
+        # Adjust the size to match the 'like' parameter
+        if bvv.size() < like.length:
+            # Zero-extend if too small
+            return bvv.zero_extend(like.length - bvv.size())
+        elif bvv.size() > like.length:
+            # Truncate if too large (keep least significant bits)
+            return bvv[bvv.size()-1 : bvv.size()-like.length]
+        else:
+            return bvv
 
     @staticmethod
     def _from_BVV(like, value):  # pylint:disable=unused-argument
