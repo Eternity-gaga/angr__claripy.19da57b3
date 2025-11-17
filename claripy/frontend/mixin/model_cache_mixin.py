@@ -226,8 +226,6 @@ class ModelCacheMixin:
         if any(len(o._models) == 0 for o in others) or len(self._models) == 0:
             # this would need a solve anyways, so screw it
             return combined
-
-        vars_count = len(self.variables) + sum(len(s.variables) for s in others)
         all_vars = self.variables.union(*[s.variables for s in others])
         if vars_count != len(all_vars):
             # this is the case where there are variables missing from the models.
