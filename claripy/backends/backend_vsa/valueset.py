@@ -577,11 +577,6 @@ class ValueSet(BackendObject):
             vs._si = vs._si.intersection(b._si)
 
         else:
-            for region in self._regions:
-                vs.regions[region] = vs.regions[region].intersection(b)
-
-                if vs.regions[region].is_empty:
-                    del vs.regions[region]
 
             vs._si = vs._si.intersection(b)
 
