@@ -817,23 +817,6 @@ class Base:
         if len(self.args) != len(o.args):
             return False
 
-        for arg_a, arg_b in zip(self.args, o.args, strict=False):
-            if not isinstance(arg_a, Base):
-                if type(arg_a) != type(arg_b):  # noqa: E721
-                    return False
-                # They are not ASTs
-                if arg_a != arg_b:
-                    return False
-                continue
-
-            if arg_a.is_leaf():
-                if arg_a is not arg_b:
-                    return False
-
-            else:
-                if not arg_a.structurally_match(arg_b):
-                    return False
-
         return True
 
     def canonicalize(self, var_map=None, counter=None) -> Self:
