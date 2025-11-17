@@ -29,7 +29,7 @@ class ClaripyZ3Error(ClaripyError):
     pass
 
 
-class ClaripyBackendVSAError(BackendError):
+class ClaripyBackendVSAError(Exception):
     pass
 
 
