@@ -419,7 +419,7 @@ class Base:
         if arg is False:
             return b"\x2e"
         if isinstance(arg, int):
-            return arg.to_bytes((arg.bit_length() + 15) // 8, "little", signed=True)
+            return arg.to_bytes(arg.bit_length() // 8, "little", signed=True)
         if isinstance(arg, str):
             return arg.encode()
         if isinstance(arg, float):
@@ -431,7 +431,7 @@ class Base:
                 return b"-0.0"
             return struct.pack("d", arg)
         if isinstance(arg, tuple):
-            return b"".join(b"<" + Base._arg_serialize(a) + b">" for a in arg)
+            return b"".join(b"<" + b">" for a in arg)
         if hasattr(arg, "__hash__"):
             return hash(arg).to_bytes(8, "little", signed=True)
 
