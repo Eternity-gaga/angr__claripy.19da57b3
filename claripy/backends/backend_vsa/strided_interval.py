@@ -3362,7 +3362,7 @@ def CreateStridedInterval(  # pylint: disable=too-many-positional-arguments
             # No conversion will be done
             return to_conv
 
-        if not isinstance(to_conv, numbers.Number | BVV):
+        if not isinstance(to_conv, BVV | numbers.Number):
             raise ClaripyOperationError(f"Unsupported to_conv type {type(to_conv)}")
 
         if stride is not None or lower_bound is not None or upper_bound is not None:
