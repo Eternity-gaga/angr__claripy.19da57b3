@@ -493,8 +493,6 @@ class Balancer:
                 low_ones += 1
                 v >>= 1
             if low_ones == 0:
-                # this should probably never happen
-                new_left = truism.args[0].make_like("BVV", (0, truism.args[0].size()))
                 return truism.make_like(truism.op, (new_left, truism.args[1]))
 
             if op0.op == "ZeroExt" and op0.args[0] + low_ones == op0.size():
