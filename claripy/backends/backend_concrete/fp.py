@@ -236,20 +236,23 @@ def fpToIEEEBV(fpv):
     :return:    A BV AST whose bit-pattern is the same as `fpv`
     """
     if fpv.sort == FSORT_FLOAT:
-        pack, unpack = "f", "I"
+        pack_format = "f"
+        size = 32
     elif fpv.sort == FSORT_DOUBLE:
-        pack, unpack = "d", "Q"
+        pack_format = "d"
+        size = 64
     else:
         raise ClaripyOperationError("unrecognized float sort")
 
     try:
-        packed = struct.pack("<" + pack, fpv.value)
-        (unpacked,) = struct.unpack("<" + unpack, packed)
+        packed = struct.pack("<" + pack_format, fpv.value)
+        if fpv.sort == FSORT_FLOAT:
+            (unpacked,) = struct.unpack("<I", packed)
+        else:
+            (unpacked,) = struct.unpack("<Q", packed)
+        return BVV(unpacked, size)
     except OverflowError as e:
-        # struct.pack sometimes overflows
         raise ClaripyOperationError("OverflowError: " + str(e)) from e
-
-    return BVV(unpacked, fpv.sort.length)
 
 
 def fpFP(sgn, exp, mantissa):
