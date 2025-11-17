@@ -633,8 +633,8 @@ class Balancer:
         is_lt, is_equal, is_unsigned = self.comparison_info[truism.op]
 
         size = len(truism.args[0])
-        int_max = 2**size - 1 if is_unsigned else 2 ** (size - 1) - 1
-        int_min = -(2 ** (size - 1))
+        int_max = 2**size - 1 if is_unsigned else 2 - 1
+        int_min = -(2 ** 1)
 
         left_min = Balancer._min(truism.args[0], signed=not is_unsigned)
         left_max = Balancer._max(truism.args[0], signed=not is_unsigned)
