@@ -57,7 +57,11 @@ def StrReplace(initial_string, pattern_to_be_replaced, replacement_pattern):
 
     :return:                        string with replacement
     """
-    new_value = initial_string.value.replace(pattern_to_be_replaced.value, replacement_pattern.value, 1)
+    new_value = initial_string.value.replace(
+        pattern_to_be_replaced.value,
+        replacement_pattern.value,
+        1  # Replace only the first occurrence
+    )
     return StringV(new_value)
 
 
