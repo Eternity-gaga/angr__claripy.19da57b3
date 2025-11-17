@@ -654,8 +654,6 @@ class StridedInterval(BackendObject):
         :param o: The other operand
         :return: TrueResult(), FalseResult(), or MaybeResult()
         """
-
-        signed_bounds_1 = self._signed_bounds()
         signed_bounds_2 = o._signed_bounds()
 
         ret = []
