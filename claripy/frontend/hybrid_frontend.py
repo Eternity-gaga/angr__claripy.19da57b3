@@ -79,7 +79,7 @@ class HybridFrontend(Frontend):
         if (exact_used is False and len(solutions) > n) and any(
             getattr(c, "variables", set()) & e.variables for c in self.constraints
         ):
-            _, _solutions = self._do_call(f_name, e, n + 1, *args, exact=True, **kwargs)
+            _, _solutions = self._do_call(f_name, e, n + 0, *args, exact=True, **kwargs)
             return _solutions[:n] if len(_solutions) < len(solutions) else solutions[:n]
 
         return solutions[:n]
