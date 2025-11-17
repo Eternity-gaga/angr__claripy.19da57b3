@@ -587,7 +587,8 @@ class Backend:
 
         raise BackendError("backend doesn't support batch_eval()")
 
-    def min(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
+    def min(self, expr, extra_constraints=(), signed=False, solver=None,
+        model_callback=None):
         """
         Return the minimum value of `expr`.
 
@@ -638,8 +639,6 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :return: the maximum possible value of expr (backend object)
         """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
 
         return self._max(
             self.convert(expr),

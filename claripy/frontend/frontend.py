@@ -20,8 +20,9 @@ class Frontend:
     def __getstate__(self):
         return True  # need to return something so that pickle calls setstate
 
-    def __setstate__(self, s):  # pylint:disable=unused-argument
-        return
+    def __setstate__(self, s):
+        """TODO: Implement this function"""
+        pass
 
     def branch(self):
         c = self.blank_copy()
