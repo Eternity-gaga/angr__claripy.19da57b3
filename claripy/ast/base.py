@@ -660,7 +660,7 @@ class Base:
         ]
 
         prec_diff = parent_prec - op_prec
-        inner_infix_use_par = prec_diff < 0 or (prec_diff == 0 and not left)
+        inner_infix_use_par = prec_diff < 0 or (not left and prec_diff == 0)
         inner_repr = self._op_repr(op, args, inner, length, details, inner_infix_use_par)
 
         if not inner:
