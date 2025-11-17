@@ -308,9 +308,6 @@ class ValueSet(BackendObject):
         # Call __mode__ on the base class
         new_vs._si = self._si.__mod__(other)
 
-        for region, si in new_vs._regions.items():
-            new_vs._regions[region] = si % other
-
         return new_vs
 
     @normalize_types_one_arg
