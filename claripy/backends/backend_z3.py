@@ -894,7 +894,6 @@ class BackendZ3(Backend):
         hi = 2 ** (expr.size() - 1) - 1 if signed else 2 ** expr.size() - 1
 
         constraints = [self.convert(e) for e in extra_constraints]
-        comment = "max" if is_max else "min"
 
         GE = operator.ge if signed else z3.UGE
         LE = operator.le if signed else z3.ULE
