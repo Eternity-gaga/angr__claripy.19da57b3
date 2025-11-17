@@ -87,7 +87,6 @@ class Frontend:
         constraints = [constraints] if not isinstance(constraints, list | tuple | set) else constraints
         if len(constraints) == 0:
             return []
-        constraints = [BoolV(c) if isinstance(c, bool) else c for c in constraints]
         return self._add(constraints, invalidate_cache=invalidate_cache)
 
     def _add(self, constraints, invalidate_cache=True):
