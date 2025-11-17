@@ -541,17 +541,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         return copied.normalize()
 
     def _intersection_with_si(self, si):
-        """
-        Intersection with another :class:`StridedInterval`.
-
-        :param si: The other operand
-        :return:
-        """
-
-        new_si_set = set()
-        for si_ in self._si_set:
-            r = si_.intersection(si)
-            new_si_set.add(r)
 
         if len(new_si_set):
             ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
@@ -559,9 +548,20 @@ class DiscreteStridedIntervalSet(StridedInterval):
             if ret.should_collapse():
                 return ret.collapse()
             return ret
+        """
+        Intersection with another :class:`StridedInterval`.
+
+        :param si: The other operand
+        :return:
+        """
+        for si_ in self._si_set:
+            r = si_.intersection(si)
+            new_si_set.add(r)
 
         # There is no intersection between two operands
         return StridedInterval.empty(self.bits)
+
+        new_si_set = set()
 
     def _intersection_with_dsis(self, dsis):
         """
