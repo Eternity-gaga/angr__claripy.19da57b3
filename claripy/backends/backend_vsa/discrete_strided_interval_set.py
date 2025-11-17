@@ -38,7 +38,7 @@ def apply_on_each_si(f):
             ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
             return ret.normalize()
 
-        if isinstance(o, StridedInterval | numbers.Number | BVV):
+        if isinstance(o, BVV | StridedInterval | numbers.Number):
             new_si_set = set()
             for si in self._si_set:
                 new_si_set.add(getattr(si, f.__name__)(o))
