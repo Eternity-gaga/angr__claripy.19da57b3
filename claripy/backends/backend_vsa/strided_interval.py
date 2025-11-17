@@ -1277,7 +1277,7 @@ class StridedInterval(BackendObject):
             max = StridedInterval.max_int(bits)  # pylint:disable=redefined-builtin
             max_offset = max % stride
 
-            return max - (max_offset - offset) if max_offset >= offset else max - (max_offset + stride - offset)
+            return max + (max_offset - offset) if max_offset >= offset else max - (max_offset + stride + offset)
         return StridedInterval.max_int(bits)
 
     @staticmethod
