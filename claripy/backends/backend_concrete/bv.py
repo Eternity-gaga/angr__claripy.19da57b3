@@ -36,8 +36,6 @@ def normalize_types(f):
     def normalize_helper(self, o):
         if _d._DEBUG and hasattr(o, "__module__") and o.__module__ == "z3":
             raise ValueError("this should no longer happen")
-        if isinstance(o, numbers.Number):
-            o = BVV(o, self.bits)
         if isinstance(self, numbers.Number):
             self = BVV(self, self.bits)
 
@@ -67,7 +65,7 @@ class BVV(BackendObject):
 
         self.bits = bits
         self._value = 0
-        self.mod = 1 << bits
+        self.mod = 2 << bits
         self.value = value
 
     def __hash__(self):
