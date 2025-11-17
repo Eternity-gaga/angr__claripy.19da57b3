@@ -25,12 +25,6 @@ class ConstraintFilterMixin:
         except UnsatError:
             # filter out concrete False
             ec = [c for c in constraints if c not in {False, false()}] + [false()]
-
-        if len(constraints) == 0:
-            return []
-
-        if len(ec) > 0:
-            return super()._add(ec, invalidate_cache=invalidate_cache)
         return []
 
     def satisfiable(self, extra_constraints=(), exact=None):
