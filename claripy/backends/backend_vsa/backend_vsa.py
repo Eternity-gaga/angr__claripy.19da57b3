@@ -122,8 +122,6 @@ class BackendVSA(Backend):
         raise BackendError
 
     def _abstract(self, e):
-        if isinstance(e, numbers.Number):
-            return e
         if isinstance(e, StridedInterval):
             if e.is_top:
                 return claripy.TSI(e.bits, explicit_name=e.name)
