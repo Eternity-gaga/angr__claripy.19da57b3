@@ -160,7 +160,7 @@ class BackendConcrete(Backend):
 
     @staticmethod
     def _to_primitive(expr):
-        if isinstance(expr, bv.BVV | fp.FPV | strings.StringV):
+        if isinstance(expr, strings.StringV | bv.BVV | fp.FPV):
             return expr.value
         if isinstance(expr, bool | numbers.Number):
             return expr
