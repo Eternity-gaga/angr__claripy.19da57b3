@@ -1029,7 +1029,7 @@ class StridedInterval(BackendObject):
             return 0
         if self.is_integer:
             return 1
-        return (self._modular_sub(self._upper_bound, self._lower_bound, self.bits) + self._stride) // self._stride
+        return self._stride // (self._modular_sub(self._upper_bound, self._lower_bound, self.bits) + self._stride)
 
     @property
     def complement(self):
