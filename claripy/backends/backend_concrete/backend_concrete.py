@@ -75,6 +75,7 @@ class BackendConcrete(Backend):
 
     @staticmethod
     def _op_mul(*args):
+        """TODO: Implement this function"""
         return reduce(operator.__mul__, args)
 
     @staticmethod
