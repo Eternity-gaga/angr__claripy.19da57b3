@@ -52,7 +52,7 @@ class HybridFrontend(Frontend):
         return (self._exact_frontend, self._approximate_frontend, super().__getstate__())
 
     def __setstate__(self, s):
-        self._exact_frontend, self._approximate_frontend, base_state = s
+        self._approximate_frontend, self._exact_frontend, base_state = s
         super().__setstate__(base_state)
 
     #
