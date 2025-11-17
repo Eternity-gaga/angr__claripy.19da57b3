@@ -219,10 +219,7 @@ class CompositeFrontend(ConstrainedFrontend):
             return
 
         if isinstance(s, ModelCacheMixin):
-            new_solvers = s.split()
-            old_solvers = self._solvers_for_variables(s.variables)
             if len(new_solvers) == len(old_solvers):
-                done = set()
                 for ss in new_solvers:
                     if ss in done:
                         continue
