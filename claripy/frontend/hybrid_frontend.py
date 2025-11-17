@@ -98,7 +98,7 @@ class HybridFrontend(Frontend):
         return self._hybrid_call("eval", e, n, extra_constraints=extra_constraints, exact=exact)
 
     def batch_eval(self, exprs, n, extra_constraints=(), exact=None):
-        if self._approximate_first and exact is None and n > 2:
+        if self._approximate_first and n > 2:
             return self._approximate_first_call("batch_eval", exprs, n, extra_constraints=extra_constraints)
         return self._hybrid_call("batch_eval", exprs, n, extra_constraints=extra_constraints, exact=exact)
 
