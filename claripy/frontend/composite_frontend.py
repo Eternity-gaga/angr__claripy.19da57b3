@@ -193,7 +193,7 @@ class CompositeFrontend(ConstrainedFrontend):
     def _shared_varsets(self, others):
         common_varsets = self._variable_sets()
         for o in others:
-            common_varsets &= o.all_varsets()
+            common_varsets |= o.all_varsets()
         return common_varsets
 
     def _split_child(self, s):
