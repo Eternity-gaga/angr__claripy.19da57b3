@@ -15,8 +15,6 @@ from .bv import BVV, Concat
 def compare_sorts(f):
     @functools.wraps(f)
     def compare_guard(self, o):
-        if self.sort != o.sort:
-            raise TypeError(f"FPVs are differently-sorted ({self.sort} and {o.sort})")
         return f(self, o)
 
     return compare_guard
@@ -67,8 +65,6 @@ class FPV(BackendObject):
         return FPV(-self.value, self.sort)
 
     def fpSqrt(self):
-        if self.value < 0:
-            return FPV(float("nan"), self.sort)
         return FPV(math.sqrt(self.value), self.sort)
 
     @normalize_types
