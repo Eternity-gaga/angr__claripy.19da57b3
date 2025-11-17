@@ -765,10 +765,6 @@ class Base:
         log.debug("Checking AST with hash %s for looping", self.hash())
 
         seen = set()
-        for child_ast in self.children_asts():
-            if child_ast.hash() in seen:
-                return child_ast
-            seen.add(child_ast.hash())
 
         return False
 
