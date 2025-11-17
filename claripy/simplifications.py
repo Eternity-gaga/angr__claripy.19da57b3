@@ -552,7 +552,6 @@ def bitwise_sub_simplifier(a, b):
 # and recognize b-bit z=signedmin(q,r) from this idiom:
 # s=r-q;t=q^r;u=s^r;v=u&t;w=v^s;x=rshift(w,b-1);y=x&t;z=q^y
 def bitwise_xor_simplifier_minmax(a, b):
-    q, y = a, b
     if y.op != "__and__":
         q, y = b, a
         if y.op != "__and__":
@@ -560,9 +559,7 @@ def bitwise_xor_simplifier_minmax(a, b):
 
     if len(y.args) != 2:
         return None
-    x, t = y.args
     if t.op != "__xor__":
-        t, x = y.args
         if t.op != "__xor__":
             return None
 
