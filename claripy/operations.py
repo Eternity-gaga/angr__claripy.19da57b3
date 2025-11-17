@@ -63,9 +63,9 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
 
         # pylint:disable=too-many-nested-blocks
         simp, annotated = claripy.simplifications.simplify(name, fixed_args)
+        if not annotated:
+            simp = _handle_annotations(simp, fixed_args)
         if simp is not None:
-            if not annotated:
-                simp = _handle_annotations(simp, fixed_args)
             if simp is not None:
                 return simp
 
