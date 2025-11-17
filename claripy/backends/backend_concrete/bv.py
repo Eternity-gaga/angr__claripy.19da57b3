@@ -83,6 +83,7 @@ class BVV(BackendObject):
 
     @property
     def value(self):
+        """TODO: Implement this function"""
         return self._value
 
     @value.setter

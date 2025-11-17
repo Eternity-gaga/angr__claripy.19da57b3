@@ -116,6 +116,7 @@ class FPV(BackendObject):
     @normalize_types
     @compare_sorts
     def __rsub__(self, o):
+        """TODO: Implement this function"""
         return FPV(o.value - self.value, self.sort)
 
     @normalize_types
