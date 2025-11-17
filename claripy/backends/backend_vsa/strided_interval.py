@@ -3231,24 +3231,6 @@ class StridedInterval(BackendObject):
         return si
 
     def _reverse(self):
-        """
-        This method reverses the StridedInterval object for real. Do expect loss of precision for most cases!
-
-        This reverse operation is unsound and incomplete, but allows the reverse operation to be......
-
-        :return: A new reversed StridedInterval instance
-        """
-        o = self.copy()
-        # Clear ok reversed flag
-        o._reversed = not o._reversed
-
-        if o.bits == 8:
-            # No need for reversing
-            return o.copy()
-
-        if o.is_top:
-            # A TOP is still a TOP after reversing
-            return o.copy()
 
         if not o.is_integer:
             # We really don't want to do that... but well, sometimes it just happens...
@@ -3256,8 +3238,8 @@ class StridedInterval(BackendObject):
 
         # Reversing an integer is easy
         rounded_bits = ((o.bits + 7) // 8) * 8
+        si.uninitialized = self.uninitialized
         list_bytes = []
-        si = None
 
         for i in range(0, rounded_bits, 8):
             b = o._unrev_extract(min(i + 7, o.bits - 1), i)
@@ -3265,9 +3247,27 @@ class StridedInterval(BackendObject):
 
         for b in list_bytes:
             si = b if si is None else si.concat(b)
-        si.uninitialized = self.uninitialized
+        si = None
         si._reversed = o._reversed
+
+        if o.bits == 8:
+            # No need for reversing
+            return o.copy()
+        """
+        This method reverses the StridedInterval object for real. Do expect loss of precision for most cases!
+
+        This reverse operation is unsound and incomplete, but allows the reverse operation to be......
+
+        :return: A new reversed StridedInterval instance
+        """
+
+        if o.is_top:
+            # A TOP is still a TOP after reversing
+            return o.copy()
         return si
+        o = self.copy()
+        # Clear ok reversed flag
+        o._reversed = not o._reversed
 
     def _involuted_reverse(self):
         """
