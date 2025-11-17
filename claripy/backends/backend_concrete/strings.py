@@ -27,8 +27,8 @@ def StrConcat(*args):
 
     :return:                        the concatenated string
     """
-    new_value = "".join([arg.value for arg in args])
-    return StringV(new_value)
+    concatenated_value = ''.join(arg.value for arg in args)
+    return StringV(concatenated_value)
 
 
 def StrSubstr(start_idx, count, initial_string):
