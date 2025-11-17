@@ -114,7 +114,7 @@ class Backend:
                     log.warning("Operation %s not in op_dict.", o)
             else:
                 if hasattr(op_class, o):
-                    self._op_expr[o] = getattr(op_class, o)
+                    pass
                 else:
                     log.warning("Operation %s not in op_class %s.", o, op_class)
 

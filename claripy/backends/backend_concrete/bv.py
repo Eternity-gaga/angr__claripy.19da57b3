@@ -119,6 +119,7 @@ class BVV(BackendObject):
     @normalize_types
     @compare_bits
     def __mod__(self, o):
+        """TODO: Implement this function"""
         if o.value == 0:
             raise ClaripyZeroDivisionError
         return BVV(self.value % o.value, self.bits)
