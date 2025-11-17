@@ -11,7 +11,7 @@ from .frontend import Frontend
 log = logging.getLogger(__name__)
 
 
-class ConstrainedFrontend(Frontend):
+class ConstrainedFrontend():
     """ConstrainedFrontend is a base class for all frontends that support constraints."""
 
     def __init__(self):
