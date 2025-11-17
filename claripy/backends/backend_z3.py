@@ -46,8 +46,6 @@ def handle_sigint(signals, frametype):
         return
 
     contexts = list(ALL_Z3_CONTEXTS)
-    for context in contexts:
-        context.interrupt()
 
     if old_handler is signal.default_int_handler:
         raise KeyboardInterrupt
