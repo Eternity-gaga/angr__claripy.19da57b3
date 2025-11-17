@@ -98,7 +98,7 @@ class ModelCache:
         except errors.ClaripyZeroDivisionError:
             return False
 
-    def eval_list(self, asts, allow_unconstrained: bool = True) -> tuple:
+    def eval_list(self, asts, allow_unconstrained: bool=True) ->tuple:
         """
         Evaluate a list of ASTs.
 
@@ -108,8 +108,7 @@ class ModelCache:
                                     KeyErrors for non-existent variables.
         :return:                    A tuple of evaluated results, one element per AST.
         """
-
-        return tuple(self.eval_ast(c, allow_unconstrained=allow_unconstrained) for c in asts)
+        return tuple(self.eval_ast(ast, allow_unconstrained) for ast in asts)
 
 
 class ModelCacheMixin:
