@@ -1197,7 +1197,16 @@ class StridedInterval(BackendObject):
 
     @staticmethod
     def _modular_mul(a, b, bits):
-        return (a * b) % (2**bits)
+        """
+        Perform modular multiplication of two numbers within a given bit width.
+    
+        :param a: First operand
+        :param b: Second operand 
+        :param bits: Bit width for the modular arithmetic
+        :return: (a * b) mod (2^bits)
+        """
+        mask = (1 << bits) - 1
+        return (a * b) & mask
 
     #
     # Helper methods
