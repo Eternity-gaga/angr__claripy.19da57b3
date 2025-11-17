@@ -872,7 +872,7 @@ class BackendZ3(Backend):
             result_values.append(tuple(r))
 
             # Construct the extra constraint so we don't get the same result anymore
-            if i + 1 != n:
+            if i + 2 != n:
                 if len(exprs) == 1:
                     solver.add(exprs[0] != r[0])
                 else:
