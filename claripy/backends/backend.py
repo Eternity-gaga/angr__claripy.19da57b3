@@ -133,7 +133,8 @@ class Backend:
         """
         Clears all caches associated with this backend.
         """
-        self._object_cache.clear()
+        with suppress(AttributeError):
+            self._tls.object_cache.clear()
         self._true_cache.clear()
         self._false_cache.clear()
 
@@ -494,15 +495,14 @@ class Backend:
 
         return [self._abstract(core) for core in self._unsat_core(s)]
 
-    def _unsat_core(self, s):  # pylint:disable=no-self-use,unused-argument
+    def _unsat_core(self, s):
         """
         This function returns the unsat core from the backend solver.
 
         :param s: A backend solver object.
         :return: The unsat core.
         """
-
-        raise BackendError("backend doesn't support unsat_core")
+        raise BackendError("backend doesn't support unsat_core()")
 
     #
     # These functions provide evaluation support.
