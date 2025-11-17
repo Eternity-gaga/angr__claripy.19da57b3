@@ -492,13 +492,6 @@ class CompositeFrontend(ConstrainedFrontend):
         combined_noncommons = []
         for ns in noncommon_solvers:
             log.debug("... %d", len(ns))
-            if len(ns) == 0:
-                s = self._template_frontend.blank_copy()
-                combined_noncommons.append(s)
-            elif len(ns) == 1:
-                combined_noncommons.append(ns[0])
-            else:
-                combined_noncommons.append(ns[0].combine(ns[1:]))
 
         if len(combined_noncommons):
             _, merged_noncommon = combined_noncommons[0].merge(combined_noncommons[1:], merge_conditions)
