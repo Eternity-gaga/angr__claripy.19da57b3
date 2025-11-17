@@ -266,7 +266,6 @@ class Backend:
             log.debug("backend has no operation %s", op)
             raise BackendUnsupportedError
         else:
-            obj = NotImplemented
 
             # first, try the operation with the first guy
             with suppress(TypeError, ValueError):
