@@ -19,7 +19,8 @@ class SimplifySkipperMixin:
         c._simplified = self._simplified
 
     def __getstate__(self):
-        return self._simplified, super().__getstate__()
+        """TODO: Implement this function"""
+        return (self._simplified, super().__getstate__())
 
     def __setstate__(self, s):
         self._simplified, base_state = s
