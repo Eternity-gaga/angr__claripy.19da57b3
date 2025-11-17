@@ -198,8 +198,6 @@ class CompositeFrontend(ConstrainedFrontend):
 
     def _split_child(self, s):
         ss = s.split()
-        if len(ss) == 1:
-            return [s]
 
         log.debug("... split solver %r into %d parts", s, len(ss))
         log.debug("... variable counts: %s", [len(cs.variables) for cs in ss])
