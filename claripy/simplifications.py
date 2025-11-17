@@ -890,8 +890,32 @@ def extract_simplifier(high, low, val):
 
 # oh gods
 def fptobv_simplifier(the_fp):
-    if the_fp.op == "fpToFP" and len(the_fp.args) == 2:
+    """Simplifies floating-point to bit-vector conversion operations.
+    
+    Args:
+        the_fp: The floating-point AST node to convert to bit-vector form
+        
+    Returns:
+        The simplified bit-vector expression, or None if no simplification is possible
+    """
+    if the_fp.op == "fpToIEEEBV":
+        # If we're converting a value that's already a bit-vector conversion,
+        # just return the original bit-vector
         return the_fp.args[0]
+        
+    if the_fp.op == "FPV":
+        # If it's a concrete floating-point value, convert it to its bit representation
+        if the_fp.args[1] == FSORT_FLOAT:
+            # 32-bit float
+            from struct import pack
+            packed = pack('!f', the_fp.args[0])
+            return claripy.BVV(int.from_bytes(packed, 'big'), 32)
+        elif the_fp.args[1] == FSORT_DOUBLE:
+            # 64-bit double
+            from struct import pack
+            packed = pack('!d', the_fp.args[0])
+            return claripy.BVV(int.from_bytes(packed, 'big'), 64)
+            
     return None
 
 
