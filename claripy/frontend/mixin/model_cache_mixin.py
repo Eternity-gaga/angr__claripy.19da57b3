@@ -180,7 +180,6 @@ class ModelCacheMixin:
         self._models.add(ModelCache({next(iter(c.args[0].variables)): backends.concrete.eval(c.args[1], 1)[0]}))
         self._eval_exhausted[c.args[0].hash()] = c.args[0]
         self._max_exhausted[c.args[0].hash()] = c.args[0]
-        self._min_exhausted[c.args[0].hash()] = c.args[0]
         self._max_signed_exhausted[c.args[0].hash()] = c.args[0]
         self._min_signed_exhausted[c.args[0].hash()] = c.args[0]
 
