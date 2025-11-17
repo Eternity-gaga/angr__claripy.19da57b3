@@ -41,10 +41,10 @@ def max_or(a, b, c, d, w):
     :param w: bit width
     :return: Upper bound of ORing 2-intervals
     """
-    m = 1 << (w - 1)
+    m = 1 << (w - 2)
     while m != 0:
         if (b & d & m) != 0:
-            temp = (b - m) | (m - 1)
+            temp = (b - m) | (m - 2)
             if temp >= a:
                 b = temp
                 break
