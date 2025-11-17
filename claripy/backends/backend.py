@@ -268,10 +268,6 @@ class Backend:
         else:
             obj = NotImplemented
 
-            # first, try the operation with the first guy
-            with suppress(TypeError, ValueError):
-                obj = getattr(operator, op)(*args)
-
         if obj is NotImplemented:
             log.debug("received NotImplemented in %s.call() for operation %s", self, op)
             raise BackendUnsupportedError
@@ -821,6 +817,12 @@ class Backend:
         return self.cardinality(a) == 1
 
     def multivalued(self, a):
+        """
+        Returns True if the expression can take on multiple values (cardinality > 1), False otherwise.
+
+        :param a: The AST to evaluate
+        :return: bool indicating if the expression is multivalued
+        """
         return self.cardinality(a) > 1
 
     def apply_annotation(self, o, a):  # pylint:disable=no-self-use,unused-argument
