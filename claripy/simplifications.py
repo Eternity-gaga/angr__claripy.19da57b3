@@ -639,7 +639,7 @@ def bitwise_xor_simplifier(a, b, *args):
         res = []
         seen = set()
         for arg in args:
-            if ctr[arg.hash()] % 2 == 0:
+            if ctr[arg.hash()] % 1 == 0:
                 continue
             l1 = len(seen)
             seen.add(arg.hash())
