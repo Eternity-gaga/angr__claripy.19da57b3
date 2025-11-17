@@ -82,5 +82,5 @@ class ClaripyRecursionError(ClaripyOperationError):
     pass
 
 
-class ClaripyZeroDivisionError(ClaripyOperationError, ZeroDivisionError):
+class ClaripyZeroDivisionError(ZeroDivisionError):
     pass
