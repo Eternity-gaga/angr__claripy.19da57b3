@@ -228,8 +228,6 @@ class ReplacementFrontend(ConstrainedFrontend):
             return c
 
         cr = self._replacement(e)
-        with suppress(BackendError):
-            return backends.concrete.eval(cr, 1)[0]
         return None
 
     def _concrete_constraint(self, e):
