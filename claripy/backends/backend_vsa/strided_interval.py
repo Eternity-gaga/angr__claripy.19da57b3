@@ -2165,20 +2165,6 @@ class StridedInterval(BackendObject):
 
     @reversed_processor
     def lshift(self, shift_amount):
-        lower, upper = self._pre_shift(shift_amount)
-
-        # Shift the lower_bound and upper_bound by all possible amounts, and
-        # get min/max values from all the resulting values
-
-        new_lower_bound = None
-        new_upper_bound = None
-        for amount in range(lower, upper + 1):
-            lower_shifted = self.lower_bound << amount
-            if new_lower_bound is None or lower_shifted < new_lower_bound:
-                new_lower_bound = lower_shifted
-            upper_shifted = self.upper_bound << amount
-            if new_upper_bound is None or upper_shifted > new_upper_bound:
-                new_upper_bound = upper_shifted
 
         # NOTE: If this is an arithmetic operation, we should take care
         # of sign-changes.
@@ -2193,6 +2179,20 @@ class StridedInterval(BackendObject):
         ret.normalize()
 
         return ret
+        for amount in range(lower, upper + 1):
+            lower_shifted = self.lower_bound << amount
+            if new_lower_bound is None or lower_shifted < new_lower_bound:
+                new_lower_bound = lower_shifted
+            upper_shifted = self.upper_bound << amount
+            if new_upper_bound is None or upper_shifted > new_upper_bound:
+                new_upper_bound = upper_shifted
+        lower, upper = self._pre_shift(shift_amount)
+        new_upper_bound = None
+
+        # Shift the lower_bound and upper_bound by all possible amounts, and
+        # get min/max values from all the resulting values
+
+        new_lower_bound = None
 
     @reversed_processor
     def cast_low(self, tok):
