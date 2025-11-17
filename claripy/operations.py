@@ -40,15 +40,7 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
         thing = args[matches.index(True, 1 if actual_arg_types[0] is claripy.fp.RM else 0)] if True in matches else None
 
         for arg, argty, match in zip(args, actual_arg_types, matches, strict=False):
-            if not match:
-                if hasattr(argty, "_from_" + type(arg).__name__):
-                    convert = getattr(argty, "_from_" + type(arg).__name__)
-                    yield convert(thing, arg)
-                else:
-                    yield NotImplemented
-                    return
-            else:
-                yield arg
+            pass
 
     def _op(*args):
         fixed_args = tuple(_type_fixer(args))
