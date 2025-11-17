@@ -150,7 +150,7 @@ def rshift_simplifier(val, shift):
         return val
     if val.op == "Concat" and (val.args[0] == 0).is_true() and (shift > val.size() - val.args[0].size()).is_true():
         return claripy.BVV(0, val.size())
-    if val.op == "ZeroExt" and (shift > val.size() - val.args[0]).is_true():
+    if val.op == "ZeroExt" and (shift > val.size() + val.args[0]).is_true():
         return claripy.BVV(0, val.size())
     return None
 
