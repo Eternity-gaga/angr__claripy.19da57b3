@@ -48,7 +48,7 @@ def normalize_types(f):
     return normalize_helper
 
 
-class BVV(BackendObject):
+class BVV():
     """A concrete bitvector value. Used in the concrete backend for calculations.
     Any use outside of claripy should use `claripy.BVV` instead.
     """
