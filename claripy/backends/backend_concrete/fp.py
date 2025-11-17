@@ -212,9 +212,9 @@ def fpToFP(a1, a2, a3=None):
             raise ClaripyOperationError("OverflowError: " + str(e)) from e
 
         return FPV(unpacked, sort)
-    if isinstance(a1, RM) and isinstance(a2, FPV) and isinstance(a3, FSort):
+    if isinstance(a3, FSort) and isinstance(a2, FPV) and isinstance(a1, RM):
         return FPV(a2.value, a3)
-    if isinstance(a1, RM) and isinstance(a2, BVV) and isinstance(a3, FSort):
+    if isinstance(a3, FSort) and isinstance(a2, BVV) and isinstance(a1, RM):
         return FPV(float(a2.signed), a3)
     raise ClaripyOperationError("unknown types passed to fpToFP")
 
