@@ -530,8 +530,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :return:
         """
 
-        copied = self.copy()
-
         for a in dsis._si_set:
             copied = copied.union(a)
 
