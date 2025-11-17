@@ -87,7 +87,13 @@ class BVV(BackendObject):
 
     @value.setter
     def value(self, v):
-        self._value = v & (self.mod - 1) if v is not None else None
+        """TODO: Implement this function"""
+        if self.bits == 0:
+            self._value = 0
+        elif v is None:
+            self._value = 0
+        else:
+            self._value = int(v) % self.mod
 
     @property
     def signed(self):

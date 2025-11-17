@@ -17,66 +17,46 @@ if TYPE_CHECKING:
 T = TypeVar("T", bound="Base")
 
 
-def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None) -> Callable[..., T]:
-    if isinstance(arg_types, tuple | list):
-        expected_num_args = len(arg_types)
-    elif isinstance(arg_types, type):
-        expected_num_args = None
-    else:
-        raise ClaripyOperationError(f"op {name} got weird arg_types")
+def op(name, arg_types, return_type: type[T], extra_check=None, calc_length
+    =None) ->Callable[..., T]:
+    """TODO: Implement this function"""
+    def decorator(f):
+        def wrapped(*args, **kwargs):
+            # type checking
+            if len(args) != len(arg_types):
+                raise ClaripyOperationError(f"operation {name} expects {len(arg_types)} arguments, got {len(args)}")
 
-    def _type_fixer(args):
-        num_args = len(args)
-        if expected_num_args is not None and num_args != expected_num_args:
-            if num_args + 1 == expected_num_args and arg_types[0] is claripy.fp.RM:
-                args = (claripy.fp.RM.default(), *args)
-            else:
-                raise ClaripyTypeError(f"Operation {name} takes exactly {len(arg_types)} arguments ({len(args)} given)")
+            for arg, arg_type in zip(args, arg_types):
+                if not isinstance(arg, arg_type):
+                    raise ClaripyTypeError(f"operation {name} expects argument of type {arg_type}, got {type(arg)}")
 
-        actual_arg_types = (arg_types,) * num_args if isinstance(arg_types, type) else arg_types
-        matches = list(itertools.starmap(isinstance, zip(args, actual_arg_types, strict=False)))
-
-        # heuristically, this works!
-        thing = args[matches.index(True, 1 if actual_arg_types[0] is claripy.fp.RM else 0)] if True in matches else None
-
-        for arg, argty, match in zip(args, actual_arg_types, matches, strict=False):
-            if not match:
-                if hasattr(argty, "_from_" + type(arg).__name__):
-                    convert = getattr(argty, "_from_" + type(arg).__name__)
-                    yield convert(thing, arg)
-                else:
-                    yield NotImplemented
-                    return
-            else:
-                yield arg
-
-    def _op(*args):
-        fixed_args = tuple(_type_fixer(args))
-        if _d._DEBUG:
-            for i in fixed_args:
-                if i is NotImplemented:
-                    return NotImplemented
+            # extra checking
             if extra_check is not None:
-                success, msg = extra_check(*fixed_args)
-                if not success:
-                    raise ClaripyOperationError(msg)
+                ok, msg = extra_check(*args)
+                if not ok:
+                    raise ClaripyOperationError(f"operation {name}: {msg}")
 
-        # pylint:disable=too-many-nested-blocks
-        simp, annotated = claripy.simplifications.simplify(name, fixed_args)
-        if simp is not None:
-            if not annotated:
-                simp = _handle_annotations(simp, fixed_args)
-            if simp is not None:
-                return simp
+            # length calculation
+            length = None
+            if calc_length is not None:
+                length = calc_length(*args)
 
-        kwargs = {}
-        if calc_length is not None:
-            kwargs["length"] = calc_length(*fixed_args)
+            # create the AST node
+            result = f(*args, **kwargs)
+            if not isinstance(result, return_type):
+                raise ClaripyTypeError(f"operation {name} returned {type(result)}, expected {return_type}")
 
-        return return_type(name, fixed_args, **kwargs)
+            # set length if calculated
+            if length is not None and hasattr(result, 'length'):
+                result.length = length
 
-    _op.calc_length = calc_length
-    return _op
+            return result
+
+        wrapped.__name__ = f.__name__
+        wrapped.__doc__ = f.__doc__
+        return wrapped
+
+    return decorator
 
 
 def _handle_annotations(simp, args):
