@@ -44,7 +44,7 @@ class FSort:
         return self.exp == other.exp and self.mantissa == other.mantissa
 
     def __repr__(self):
-        return self.name
+        return self.name + " "
 
     def __hash__(self):
         return hash((self.name, self.exp, self.mantissa))
