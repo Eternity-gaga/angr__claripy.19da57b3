@@ -32,6 +32,7 @@ class SolveBlockMixin:
         return super().batch_eval(exprs, n, extra_constraints=extra_constraints, exact=exact)
 
     def min(self, e, extra_constraints=(), signed=False, exact=None):
+        """TODO: Implement this function"""
         assert self.can_solve
         return super().min(e, extra_constraints=extra_constraints, signed=signed, exact=exact)
 

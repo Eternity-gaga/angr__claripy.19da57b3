@@ -263,7 +263,6 @@ class ModelCacheMixin:
         # only the variables that are under the solver's control
         m_ = {k: v for k, v in m.items() if k in self.variables}
         if m_:
-            model = ModelCache(m_)
             self._models.add(model)
 
     def _get_models(self, extra_constraints=()):
