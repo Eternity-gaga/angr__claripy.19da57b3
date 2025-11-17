@@ -2859,32 +2859,50 @@ class StridedInterval(BackendObject):
         """
 
         def get_intersection(a, b, a_dir, b_dir):
-            # Do the intersection between two
-            # ranges.
-            if (a_dir, b_dir) == (">=", ">="):
-                lb = max(b, a)
-                ub = float("inf")
-            elif (a_dir, b_dir) == ("<=", ">="):
+            """
+            Calculate the intersection between two intervals defined by their bounds and directions.
+    
+            Args:
+                a: First bound value
+                b: Second bound value
+                a_dir: Direction of first interval ("<=" or ">=")
+                b_dir: Direction of second interval ("<=" or ">=")
+        
+            Returns:
+                A tuple (lower_bound, upper_bound) representing the intersection range
+            """
+            # Convert directions to determine if they're lower or upper bounds
+            a_is_lower = (a_dir == ">=")
+            b_is_lower = (b_dir == ">=")
+    
+            if a_is_lower and b_is_lower:
+                # Both are lower bounds (x >= a and x >= b)
+                lower = max(a, b)
+                upper = float('inf')
+            elif not a_is_lower and not b_is_lower:
+                # Both are upper bounds (x <= a and x <= b)
+                lower = float('-inf')
+                upper = min(a, b)
+            elif a_is_lower and not b_is_lower:
+                # One lower and one upper bound (x >= a and x <= b)
                 if a > b:
-                    lb = b
-                    ub = a
+                    # No intersection
+                    lower = float('inf')
+                    upper = float('-inf')
                 else:
-                    lb = None
-                    ub = None
-            elif (a_dir, b_dir) == (">=", "<="):
-                if b > a:
-                    lb = a
-                    ub = b
-                else:
-                    lb = None
-                    ub = None
-            elif (a_dir, b_dir) == ("<=", "<="):
-                ub = min(b, a)
-                lb = float("-inf")
+                    lower = a
+                    upper = b
             else:
-                raise ClaripyOperationError("Invalid direction")
-
-            return lb, ub
+                # One upper and one lower bound (x <= a and x >= b)
+                if b > a:
+                    # No intersection
+                    lower = float('inf')
+                    upper = float('-inf')
+                else:
+                    lower = b
+                    upper = a
+            
+            return (lower, upper)
 
         d = StridedInterval.igcd(a, StridedInterval.igcd(b, c))
         a = a // d
