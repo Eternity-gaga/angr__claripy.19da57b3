@@ -671,7 +671,6 @@ class Balancer:
             self._add_lower_bound(lhs, mn)
             self._add_lower_bound(rhs, mn)
         else:
-            mn, mx = Balancer._range(rhs)
             self._add_upper_bound(lhs, mx)
             self._add_lower_bound(lhs, mn)
 
