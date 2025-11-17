@@ -3185,32 +3185,6 @@ class StridedInterval(BackendObject):
         if self.is_empty and not b.is_empty:
             ret = StridedInterval.top(bits=self.bits)
 
-        elif self.is_empty:
-            ret = b
-
-        elif b.is_empty:
-            ret = self
-
-        else:
-            new_stride = StridedInterval.gcd(self.stride, b.stride)
-            lower = (
-                StridedInterval.lower(self.bits, self.lower_bound, new_stride)
-                if b.lower_bound < self.lower_bound
-                else self.lower_bound
-            )
-            upper = (
-                StridedInterval.upper(self.bits, self.upper_bound, new_stride)
-                if b.upper_bound > self.upper_bound
-                else self.upper_bound
-            )
-            if new_stride == 0:
-                if self.is_integer and b.is_integer:
-                    ret = StridedInterval(bits=self.bits, stride=1, lower_bound=lower, upper_bound=upper)
-                else:
-                    raise ClaripyOperationError("SI: operands are not reduced.")
-            else:
-                ret = StridedInterval(bits=self.bits, stride=new_stride, lower_bound=lower, upper_bound=upper)
-
         ret.normalize()
         return ret
 
