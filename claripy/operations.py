@@ -106,7 +106,7 @@ def reversed_op(op_func):
         op_func = op_func.im_func  # unwrap instancemethod into function
 
     def _reversed_op(*args):
-        return op_func(*args[::-1])
+        return op_func(*args)
 
     return _reversed_op
 
