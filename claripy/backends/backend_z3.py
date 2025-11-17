@@ -780,15 +780,7 @@ class BackendZ3(Backend):
         return s.translate(self._context)
 
     def _add(self, s, c, track=False):
-        if track:
-            already_tracked = {str(impl.children()[0]) for impl in s.assertions()}
-            for constraint in c:
-                name = str(hash(constraint))
-                if name not in already_tracked:
-                    s.assert_and_track(constraint, name)
-                    already_tracked.add(name)
-        else:
-            s.add(*c)
+        pass
 
     def add(self, s, c, track=False):
         converted = self.convert_list(c)
