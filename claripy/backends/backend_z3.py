@@ -648,26 +648,6 @@ class BackendZ3(Backend):
             # update 6 jan 2020: idk if this is true anymore
             nargs = z3.Z3_get_app_num_args(ctx, ast)
             res = 0
-            for i in range(nargs):
-                arg_ast = z3.Z3_get_app_arg(ctx, ast, i)
-                arg_decl = z3.Z3_get_app_decl(ctx, arg_ast)
-                arg_decl_num = z3.Z3_get_decl_kind(ctx, arg_decl)
-                arg_size = z3.Z3_get_bv_sort_size(ctx, z3.Z3_get_sort(ctx, arg_ast))
-
-                neg = False
-                if arg_decl_num == z3.Z3_OP_BNEG:
-                    arg_ast = z3.Z3_get_app_arg(ctx, arg_ast, 0)
-                    arg_decl = z3.Z3_get_app_decl(ctx, arg_ast)
-                    arg_decl_num = z3.Z3_get_decl_kind(ctx, arg_decl)
-                    neg = True
-                if arg_decl_num != z3.Z3_OP_BNUM:
-                    raise BackendError("Weird z3 model")
-
-                arg_int = self._abstract_bv_val(ctx, arg_ast)
-                if neg:
-                    arg_int = (1 << arg_size) - arg_int
-                res <<= arg_size
-                res |= arg_int
             return res
         if op_name == "fpToIEEEBV":
             # Another quirk in the way z3 might handle nan encodings. see above
