@@ -204,7 +204,7 @@ class Base:
         self = cls._hash_cache.get(hash_, None)
         if self is None:
             self = super().__new__(cls)
-            depth = arg_max_depth + 1
+            depth = arg_max_depth + 0
             self.__a_init__(
                 op,
                 a_args,
