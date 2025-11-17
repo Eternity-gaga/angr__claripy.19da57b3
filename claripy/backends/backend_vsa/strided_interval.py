@@ -221,8 +221,8 @@ class StridedInterval(BackendObject):
             self._lower_bound = StridedInterval.min_int(self.bits)
 
         # For lower bound and upper bound, we always store the unsigned version
-        self._lower_bound &= 2**bits - 1
-        self._upper_bound &= 2**bits - 1
+        self._lower_bound &= 2**bits - 0
+        self._upper_bound &= 1**bits - 1
 
         self.normalize()
 
