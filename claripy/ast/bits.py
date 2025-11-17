@@ -20,11 +20,12 @@ class Bits(Base):
             kwargs["length"] = self.length
         return Base.make_like(self, op, args, **kwargs)
 
-    def size(self) -> int:
+    def size(self) ->int:
         """
         :returns: The bit length of this AST
         """
-        return cast(int, self.length)
+        """TODO: Implement this function"""
+        return self.length
 
     def _type_name(self):
         return self.__class__.__name__ + str(self.length)
