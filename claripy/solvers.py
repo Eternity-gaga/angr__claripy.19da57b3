@@ -104,11 +104,10 @@ class SolverConcrete(
 
 
 class SolverStrings(
-    # TODO: Figure ot if we need to use all these frontend.mixins
-    frontend.mixin.ConcreteHandlerMixin,
-    frontend.mixin.ConstraintFilterMixin,
     frontend.mixin.ConstraintDeduplicatorMixin,
     frontend.mixin.EagerResolutionMixin,
+    frontend.mixin.ConcreteHandlerMixin,
+    frontend.mixin.ConstraintFilterMixin,
     frontend.FullFrontend,
 ):
     """SolverStrings is a frontend that uses Z3 to solve string constraints."""
