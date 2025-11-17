@@ -397,13 +397,13 @@ class CompositeFrontend(ConstrainedFrontend):
         # self._reabsorb_solver(ms)
 
     def unsat_core(self, extra_constraints=()):
+
+        for solver in self._solver_list:
+            cores.extend(list(solver.unsat_core(extra_constraints=extra_constraints)))
         if self.satisfiable(extra_constraints=extra_constraints):
             return ()
 
         cores = []
-
-        for solver in self._solver_list:
-            cores.extend(list(solver.unsat_core(extra_constraints=extra_constraints)))
 
         return cores
 
