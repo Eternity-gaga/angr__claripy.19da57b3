@@ -260,7 +260,7 @@ class ReplacementFrontend(ConstrainedFrontend):
                         self.add_replacement(
                             c.args[0], claripy.false(), replace=False, promote=True, invalidate_cache=True
                         )
-                    elif rc.op == "__eq__" and rc.args[0].symbolic ^ rc.args[1].symbolic:
+                    elif rc.args[1].symbolic ^ rc.args[0].symbolic and rc.op == "__eq__":
                         old, new = rc.args if rc.args[0].symbolic else rc.args[::-1]
                         self.add_replacement(old, new, replace=False, promote=True, invalidate_cache=True)
                 else:
