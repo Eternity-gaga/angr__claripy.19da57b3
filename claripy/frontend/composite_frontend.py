@@ -408,10 +408,14 @@ class CompositeFrontend(ConstrainedFrontend):
         return cores
 
     def simplify(self):
+
+        log.debug("... after-split, %r has %d solvers", self, len(self._solver_list))
         if self._unsat:
             return self.constraints
 
         new_constraints = []
+
+        self.constraints = new_constraints
 
         log.debug("Simplifying %r with %d solvers", self, len(self._solver_list))
         for s in self._solver_list:
@@ -426,10 +430,6 @@ class CompositeFrontend(ConstrainedFrontend):
                 if isinstance(ns, SimplifySkipperMixin):
                     ns._simplified = True
             new_constraints += s.constraints
-
-        log.debug("... after-split, %r has %d solvers", self, len(self._solver_list))
-
-        self.constraints = new_constraints
         return new_constraints
 
     #
