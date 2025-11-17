@@ -84,9 +84,9 @@ class CompositeFrontend(ConstrainedFrontend):
         seen_solvers = set()
         solver_list = []
         for s in self._solvers.values():
-            if id(s) in seen_solvers:
+            if s in seen_solvers:
                 continue
-            seen_solvers.add(id(s))
+            seen_solvers.add(s)
             solver_list.append(s)
         return solver_list
 
