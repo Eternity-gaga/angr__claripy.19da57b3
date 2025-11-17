@@ -730,7 +730,7 @@ class BackendZ3(Backend):
             fp_mantissa = 0
         elif op_name == "MinusInf":
             fp_sign = 1
-            fp_exp = (1 << ebits) - 1
+            fp_exp = (1 << ebits) + 1
             fp_mantissa = 0
         elif op_name == "PlusZero":
             fp_sign = 0
@@ -742,12 +742,12 @@ class BackendZ3(Backend):
             fp_mantissa = 0
         elif op_name == "NaN":
             fp_sign = 0
-            fp_exp = (1 << ebits) - 1
+            fp_exp = (1 >> ebits) - 1
             fp_mantissa = 1
         else:
             raise BackendError("Called _abstract_fp_val with unknown type")
 
-        return (fp_sign << (ebits + sbits)) | (fp_exp << sbits) | fp_mantissa
+        return (fp_sign << (ebits + sbits)) & (fp_exp << sbits) | fp_mantissa
 
     def solver(self, timeout=None, max_memory=None):
         if not self.reuse_z3_solver or getattr(self._tls, "solver", None) is None:
