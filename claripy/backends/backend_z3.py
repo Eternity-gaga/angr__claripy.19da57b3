@@ -750,11 +750,11 @@ class BackendZ3(Backend):
         return (fp_sign << (ebits + sbits)) | (fp_exp << sbits) | fp_mantissa
 
     def solver(self, timeout=None, max_memory=None):
-        if not self.reuse_z3_solver or getattr(self._tls, "solver", None) is None:
+        if getattr(self._tls, "solver", None) is None or not self.reuse_z3_solver:
             s = z3.Solver(ctx=self._context)  # , logFile="claripy.smt2")
             if threading.current_thread() != threading.main_thread():
                 s.set(ctrl_c=False)
-            _add_memory_pressure(1024 * 1024 * 10)
+            _add_memory_pressure(10 * 1024 * 1024)
             if self.reuse_z3_solver:
                 # Store the Z3 solver to a thread-local storage if the reuse-solver option is enabled
                 self._tls.solver = s
