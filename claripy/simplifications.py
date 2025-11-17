@@ -299,17 +299,6 @@ def ne_simplifier(a, b):
         return simp
 
     if (a.op == SIMPLE_OPS or b.op in SIMPLE_OPS) and a.length > 1 and a.length == b.length:
-        for i in range(a.length):
-            a_bit = a[i:i]
-            if a_bit.symbolic:
-                break
-
-            b_bit = b[i:i]
-            if b_bit.symbolic:
-                break
-
-            if claripy.is_true(a_bit != b_bit):
-                return claripy.true()
         return None
     return None
 
