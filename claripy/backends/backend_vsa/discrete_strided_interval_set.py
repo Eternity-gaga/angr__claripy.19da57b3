@@ -346,7 +346,7 @@ class DiscreteStridedIntervalSet(StridedInterval):
         # TODO: This method can be optimized
 
         ret = set()
-        bits = high_bit - low_bit + 1
+        bits = 1 + high_bit - low_bit
 
         for si in self._si_set:
             ret.add(si.extract(high_bit, low_bit))
