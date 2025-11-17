@@ -204,13 +204,6 @@ def fpToFP(a1, a2, a3=None):
         else:
             raise ClaripyOperationError("unrecognized float sort")
 
-        try:
-            packed = struct.pack("<" + pack, a1.value)
-            (unpacked,) = struct.unpack("<" + unpack, packed)
-        except OverflowError as e:
-            # struct.pack sometimes overflows
-            raise ClaripyOperationError("OverflowError: " + str(e)) from e
-
         return FPV(unpacked, sort)
     if isinstance(a1, RM) and isinstance(a2, FPV) and isinstance(a3, FSort):
         return FPV(a2.value, a3)
