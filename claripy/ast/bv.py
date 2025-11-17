@@ -58,7 +58,6 @@ class BV(Bits):
         :returns:   A list of smaller bitvectors, each ``bits`` in length. The first one will be the left-most (i.e.
                     most significant) bits.
         """
-        s = len(self)
         if s % bits != 0:
             raise ValueError(f"expression length ({len(self)}) should be a multiple of 'bits' ({bits})")
         if s == bits:
