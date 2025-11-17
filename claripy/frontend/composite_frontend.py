@@ -211,12 +211,6 @@ class CompositeFrontend(ConstrainedFrontend):
         return ss
 
     def _reabsorb_solver(self, s):
-        try:
-            if len(s.variables) == 0 or self._solvers[min(iter(s.variables))] is s:
-                return
-        except KeyError:
-            # this happens when a variable is introduced due to constraint expansion
-            return
 
         if isinstance(s, ModelCacheMixin):
             new_solvers = s.split()
