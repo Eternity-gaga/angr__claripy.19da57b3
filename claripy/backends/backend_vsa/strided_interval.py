@@ -1963,28 +1963,28 @@ class StridedInterval(BackendObject):
                 else:
                     new_stride = 2**s_t
                 mask = (1 << s_t) - 1
-                r = (u.lower_bound & mask) | (v.lower_bound & mask)
+                r = (mask & u.lower_bound) | (v.lower_bound & mask)
                 m = (2**w) - 1
                 low_bound = min_or(
-                    u.lower_bound & (~mask & m),
-                    u.upper_bound & (~mask & m),
+                    (~mask & m) & u.lower_bound,
+                    u.upper_bound & (m & ~mask),
                     v.lower_bound & (~mask & m),
-                    v.upper_bound & (~mask & m),
+                    v.upper_bound & (m & ~mask),
                     w,
                 )
                 upper_bound = max_or(
-                    u.lower_bound & (~mask & m),
-                    u.upper_bound & (~mask & m),
-                    v.lower_bound & (~mask & m),
-                    v.upper_bound & (~mask & m),
+                    (~mask & m) & u.lower_bound,
+                    u.upper_bound & (m & ~mask),
+                    v.lower_bound & (m & ~mask),
+                    v.upper_bound & (m & ~mask),
                     w,
                 )
                 if low_bound == upper_bound:
                     new_stride = 0
 
                 new_interval = StridedInterval(
-                    lower_bound=((low_bound & (~mask & m)) | r),
-                    upper_bound=((upper_bound & (~mask & m)) | r),
+                    lower_bound=((low_bound & (m & ~mask)) | r),
+                    upper_bound=(((~mask & m) & upper_bound) | r),
                     bits=w,
                     stride=new_stride,
                 )
