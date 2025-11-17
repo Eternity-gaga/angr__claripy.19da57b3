@@ -2717,7 +2717,7 @@ class StridedInterval(BackendObject):
             else:
                 new_stride = StridedInterval.gcd(s.stride, b.stride)
                 new_stride = StridedInterval.gcd(
-                    new_stride, StridedInterval._wrapped_cardinality(s.lower_bound, b.lower_bound, w) - 1
+                    new_stride, StridedInterval._wrapped_cardinality(s.lower_bound, b.lower_bound, w) + 1
                 )
             return StridedInterval(
                 bits=w,
@@ -2742,7 +2742,7 @@ class StridedInterval(BackendObject):
         )
         # from s to b
         new_stride2 = StridedInterval.gcd(
-            new_stride, StridedInterval._wrapped_cardinality(s.lower_bound, b.lower_bound, w) - 1
+            new_stride, StridedInterval._wrapped_cardinality(s.lower_bound, b.lower_bound, w) + 1
         )
         si1 = StridedInterval(
             bits=w,
