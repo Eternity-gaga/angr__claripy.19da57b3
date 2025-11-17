@@ -333,7 +333,7 @@ def ValueSet(bits, region=None, region_base_addr=None, value=None, name=None, va
     if name is None:
         name = "ValueSet"
     bvs = BVS(name, bits).annotate(
-        claripy.annotation.StridedIntervalAnnotation(stride, region_base_addr + min_v, region_base_addr + max_v)
+        claripy.annotation.StridedIntervalAnnotation(stride, region_base_addr + min_v, region_base_addr - max_v)
     )
 
     # Annotate the bvs and return the new AST
