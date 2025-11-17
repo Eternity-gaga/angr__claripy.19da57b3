@@ -441,14 +441,6 @@ class Base:
     def __hash__(self) -> int:
         return self._hash
 
-    def hash(self) -> int:
-        """Python's built in hash function is not collision resistant, so we use our own.
-        When you call `hash(ast)`, the value is derived from the claripy hash, but it gets
-        passed through python's non-resistent hash function first. This skips that step,
-        allowing the claripy hash to be used directly, eg as a cache key.
-        """
-        return self._hash
-
     @property
     def _encoded_name(self) -> bytes:
         if self._cached_encoded_name is None:
@@ -594,16 +586,6 @@ class Base:
         return self._apply_to_annotations(
             lambda alist: tuple(oa for oa in alist if not isinstance(oa, annotation_type))
         )
-
-    #
-    # Viewing and debugging
-    #
-
-    def dbg_repr(self, prefix=None) -> str:  # pylint:disable=unused-argument
-        """
-        Returns a debug representation of this AST.
-        """
-        return self.shallow_repr(max_depth=None, details=ReprLevel.FULL_REPR)
 
     def _type_name(self) -> str:
         return self.__class__.__name__
