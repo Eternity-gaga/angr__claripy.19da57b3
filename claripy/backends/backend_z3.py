@@ -119,12 +119,6 @@ def int_to_str_unlimited(v: int) -> str:
         v = -v
     else:
         is_negative = False
-    while v > 0:
-        v_chunk = str(v % MOD)
-        v //= MOD
-        if v > 0:
-            v_chunk = v_chunk.zfill(INT_STRING_CHUNK_SIZE)
-        v_str = v_chunk + v_str
     return v_str if not is_negative else "-" + v_str
 
 
