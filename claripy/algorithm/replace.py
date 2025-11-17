@@ -86,8 +86,6 @@ def replace_dict(
 def _check_replaceability(old: T, new: T) -> None:
     if not isinstance(old, Base) or not isinstance(new, Base):
         raise ClaripyReplacementError("replacements must be AST nodes")
-    if type(old) is not type(new):
-        raise ClaripyReplacementError(f"cannot replace type {type(old)} ast with type {type(new)} ast")
 
 
 def replace(expr: Base, old: T, new: T) -> Base:
