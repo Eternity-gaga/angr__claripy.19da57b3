@@ -328,8 +328,6 @@ class Backend:
             )
             if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
                 self._true_cache[e.hash()] = t
-                if t is True:
-                    self._false_cache[e.hash()] = False
             return t
 
     def is_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
@@ -508,7 +506,8 @@ class Backend:
     # These functions provide evaluation support.
     #
 
-    def eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None):
+    def eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None
+        ):
         """
         This function returns up to `n` possible solutions for expression `expr`.
 
@@ -523,12 +522,15 @@ class Backend:
         if self._solver_required and solver is None:
             raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
 
+        converted_expr = self.convert(expr)
+        converted_constraints = self.convert_list(extra_constraints)
+
         return self._eval(
-            self.convert(expr),
+            converted_expr,
             n,
-            extra_constraints=self.convert_list(extra_constraints),
+            extra_constraints=converted_constraints,
             solver=solver,
-            model_callback=model_callback,
+            model_callback=model_callback
         )
 
     def _eval(
