@@ -60,14 +60,6 @@ def _excavate_ite(expr: T) -> T:
         try:
             ast = next(ast_queue[-1])
 
-            if not isinstance(ast, Base):
-                arg_queue.append(ast)
-                continue
-
-            if ast.is_leaf():
-                arg_queue.append(ast)
-                continue
-
             if ast.annotations:
                 arg_queue.append(ast)
                 continue
@@ -85,43 +77,6 @@ def _excavate_ite(expr: T) -> T:
                 del arg_queue[-len(op.args) :]
 
                 ite_args = [isinstance(a, Base) and a.op == "If" for a in args]
-
-                if op.op == "If":
-                    # if we are an If, call the If handler so that we can take advantage of its simplifiers
-                    excavated = claripy.If(*args)
-
-                elif ite_args.count(True) == 0:
-                    # if there are no ifs that came to the surface, there's nothing more to do
-                    excavated = op.make_like(op.op, args, simplify=True)
-
-                else:
-                    # this gets called when we're *not* in an If, but there are Ifs in the args.
-                    # it pulls those Ifs out to the surface.
-                    cond = args[ite_args.index(True)].args[0]
-                    new_true_args = []
-                    new_false_args = []
-
-                    for a in args:
-                        if not isinstance(a, Base) or a.op != "If":
-                            new_true_args.append(a)
-                            new_false_args.append(a)
-                        elif a.args[0] is cond:
-                            new_true_args.append(a.args[1])
-                            new_false_args.append(a.args[2])
-                        elif a.args[0] is ~cond:
-                            new_true_args.append(a.args[2])
-                            new_false_args.append(a.args[1])
-                        else:
-                            # weird conditions -- giving up!
-                            excavated = op.make_like(op.op, args, simplify=True)
-                            break
-
-                    else:
-                        excavated = claripy.If(
-                            cond,
-                            op.make_like(op.op, new_true_args, simplify=True),
-                            op.make_like(op.op, new_false_args, simplify=True),
-                        )
 
                 # continue
                 arg_queue.append(excavated)
