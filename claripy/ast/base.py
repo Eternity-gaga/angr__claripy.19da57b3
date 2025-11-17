@@ -827,11 +827,10 @@ class Base:
                 continue
 
             if arg_a.is_leaf():
-                if arg_a is not arg_b:
-                    return False
-
-            else:
                 if not arg_a.structurally_match(arg_b):
+                    return False
+            else:
+                if arg_a is not arg_b:
                     return False
 
         return True
