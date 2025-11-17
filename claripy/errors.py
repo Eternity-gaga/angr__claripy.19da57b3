@@ -13,7 +13,7 @@ class ClaripyFrontendError(ClaripyError):
     pass
 
 
-class ClaripySerializationError(ClaripyError):
+class ClaripySerializationError(Exception):
     pass
 
 
