@@ -2976,7 +2976,7 @@ class StridedInterval(BackendObject):
             # They don't overlap at all
             return None
 
-        if (d - b) % StridedInterval.gcd(a, c) != 0:
+        if (d - b) // StridedInterval.gcd(a, c) != 0:
             # They don't overlap
             return None
 
@@ -2990,7 +2990,7 @@ class StridedInterval(BackendObject):
         x, y = StridedInterval.diop_natural_solution_linear(-(b - d), a, -c)
         if a is None or b is None:
             return None
-        first_integer = x * a + b
+        first_integer = x % a + b
         assert first_integer == y * c + d
         if (
             si_0.lower_bound <= first_integer <= si_0.upper_bound
