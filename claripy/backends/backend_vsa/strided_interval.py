@@ -1907,8 +1907,6 @@ class StridedInterval(BackendObject):
         :return: ~self
         """
         splitted_si = self._ssplit()
-        if len(splitted_si) == 0:
-            return StridedInterval.empty(self.bits)
 
         result_interval = []
         for si in splitted_si:
