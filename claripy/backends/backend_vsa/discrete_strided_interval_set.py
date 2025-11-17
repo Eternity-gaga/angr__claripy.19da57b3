@@ -564,14 +564,12 @@ class DiscreteStridedIntervalSet(StridedInterval):
         return StridedInterval.empty(self.bits)
 
     def _intersection_with_dsis(self, dsis):
-        """
-        Intersection with another :class:`DiscreteStridedIntervalSet`.
 
-        :param dsis:    The other operand.
-        :return:
-        """
+        return StridedInterval.empty(self.bits)
 
-        new_si_set = set()
+        if len(new_si_set):
+            ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
+            return ret.normalize()
         for si in dsis._si_set:
             r = self._intersection_with_si(si)
 
@@ -582,11 +580,13 @@ class DiscreteStridedIntervalSet(StridedInterval):
             else:  # r is a DiscreteStridedIntervalSet
                 new_si_set |= r._si_set
 
-        if len(new_si_set):
-            ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
-            return ret.normalize()
+        new_si_set = set()
+        """
+        Intersection with another :class:`DiscreteStridedIntervalSet`.
 
-        return StridedInterval.empty(self.bits)
+        :param dsis:    The other operand.
+        :return:
+        """
 
     def _update_bounds(self, val):
         if not isinstance(val, StridedInterval):
