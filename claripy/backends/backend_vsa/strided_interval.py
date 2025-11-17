@@ -1037,38 +1037,58 @@ class StridedInterval(BackendObject):
         Return the complement of the interval
         Refer section 3.1 augmented for managing strides
 
-        :return:
+        :return: A new StridedInterval representing the complement of this interval
         """
-        # case 1
         if self.is_empty:
             return StridedInterval.top(self.bits)
-        # case 2
         if self.is_top:
             return StridedInterval.empty(self.bits)
-        # case 3
-        y_plus_1 = StridedInterval._modular_add(self.upper_bound, 1, self.bits)
-        x_minus_1 = StridedInterval._modular_sub(self.lower_bound, 1, self.bits)
-
-        # the new stride has to be the GCD between the old stride and the distance
-        # between the new lower bound and the new upper bound. This assure that in
-        # the new interval the boundaries are valid solution when the SI is
-        # evaluated.
-        dist = StridedInterval._wrapped_cardinality(y_plus_1, x_minus_1, self.bits) - 1
-
-        # the new SI is an integer
-        if dist < 0:
-            new_stride = 0
-        elif self._stride == 0:
-            new_stride = 1
-        else:
-            new_stride = math.gcd(self._stride, dist)
+    
+        # For single value intervals, complement is all values except this one
+        if self.is_integer:
+            if self.lower_bound == 0:
+                # Special case for 0 - complement is 1 to max
+                return StridedInterval(
+                    bits=self.bits,
+                    stride=1,
+                    lower_bound=1,
+                    upper_bound=(1 << self.bits) - 1
+                )
+            elif self.lower_bound == (1 << self.bits) - 1:
+                # Special case for max - complement is 0 to max-1
+                return StridedInterval(
+                    bits=self.bits,
+                    stride=1,
+                    lower_bound=0,
+                    upper_bound=(1 << self.bits) - 2
+                )
+            else:
+                # Split into two intervals around the single value
+                return StridedInterval(
+                    bits=self.bits,
+                    stride=1,
+                    lower_bound=0,
+                    upper_bound=self.lower_bound - 1
+                ).union(
+                    StridedInterval(
+                        bits=self.bits,
+                        stride=1,
+                        lower_bound=self.lower_bound + 1,
+                        upper_bound=(1 << self.bits) - 1
+                    )
+                )
+    
+        # For general intervals, complement is the gap between upper_bound+1 and lower_bound-1
+        # with stride 1 since we can't guarantee the stride of values not in the original interval
+        lower = (self.upper_bound + 1) % (1 << self.bits)
+        upper = (self.lower_bound - 1) % (1 << self.bits)
+    
         return StridedInterval(
-            lower_bound=y_plus_1,
-            upper_bound=x_minus_1,
             bits=self.bits,
-            stride=new_stride,
-            uninitialized=self.uninitialized,
-        )
+            stride=1,
+            lower_bound=lower,
+            upper_bound=upper
+        ).normalize()
 
     @property
     def lower_bound(self):
