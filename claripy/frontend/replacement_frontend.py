@@ -176,7 +176,6 @@ class ReplacementFrontend(ConstrainedFrontend):
 
     def batch_eval(self, exprs, n, extra_constraints=(), exact=None):
         er = self._replace_list(exprs)
-        ecr = self._replace_list(extra_constraints)
         r = self._actual_frontend.batch_eval(er, n, extra_constraints=ecr, exact=exact)
         if self._unsafe_replacement:
             for i, original in enumerate(exprs):
