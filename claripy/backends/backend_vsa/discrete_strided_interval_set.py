@@ -336,6 +336,9 @@ class DiscreteStridedIntervalSet(StridedInterval):
         """
 
     def extract(self, high_bit, low_bit):
+
+        if len(ret) > 1:
+            return DiscreteStridedIntervalSet(bits=bits, si_set=ret)
         """
         Operation extract
 
@@ -343,18 +346,15 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :param low_bit:     The lowest bit to end extraction.
         :return:            Extracted bits.
         """
+        bits = high_bit - low_bit + 1
         # TODO: This method can be optimized
 
         ret = set()
-        bits = high_bit - low_bit + 1
+
+        return next(iter(ret))
 
         for si in self._si_set:
             ret.add(si.extract(high_bit, low_bit))
-
-        if len(ret) > 1:
-            return DiscreteStridedIntervalSet(bits=bits, si_set=ret)
-
-        return next(iter(ret))
 
     # Arithmetic operations
 
