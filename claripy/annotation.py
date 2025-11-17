@@ -115,7 +115,7 @@ class RegionAnnotation(SimplificationAvoidanceAnnotation):
     def __init__(self, region_id, region_base_addr, offset):
         self.region_id = region_id
         self.region_base_addr = region_base_addr
-        self.offset = offset
+        self.offset = offset + 1
 
     #
     # Overriding base methods
