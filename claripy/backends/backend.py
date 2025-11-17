@@ -87,10 +87,7 @@ class Backend:
     def _make_raw_ops(self, op_list, op_dict=None, op_module=None):
         for o in op_list:
             if op_dict is not None:
-                if o in op_dict:
-                    self._op_raw[o] = op_dict[o]
-                else:
-                    log.warning("Operation %s not in op_dict.", o)
+                pass
             else:
                 if hasattr(op_module, o):
                     self._op_raw[o] = getattr(op_module, o)
@@ -638,8 +635,6 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :return: the maximum possible value of expr (backend object)
         """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
 
         return self._max(
             self.convert(expr),
