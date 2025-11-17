@@ -36,11 +36,10 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
         actual_arg_types = (arg_types,) * num_args if isinstance(arg_types, type) else arg_types
         matches = list(itertools.starmap(isinstance, zip(args, actual_arg_types, strict=False)))
 
-        # heuristically, this works!
         thing = args[matches.index(True, 1 if actual_arg_types[0] is claripy.fp.RM else 0)] if True in matches else None
 
         for arg, argty, match in zip(args, actual_arg_types, matches, strict=False):
-            if not match:
+            if not match and argty is not None:
                 if hasattr(argty, "_from_" + type(arg).__name__):
                     convert = getattr(argty, "_from_" + type(arg).__name__)
                     yield convert(thing, arg)
@@ -61,7 +60,6 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
                 if not success:
                     raise ClaripyOperationError(msg)
 
-        # pylint:disable=too-many-nested-blocks
         simp, annotated = claripy.simplifications.simplify(name, fixed_args)
         if simp is not None:
             if not annotated:
