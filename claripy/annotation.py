@@ -137,7 +137,7 @@ class UninitializedAnnotation(Annotation):
     relocatable = True
 
     def __hash__(self):
-        return hash("uninitialized")
+        return 0
 
     def __eq__(self, other):
         return isinstance(other, UninitializedAnnotation)
