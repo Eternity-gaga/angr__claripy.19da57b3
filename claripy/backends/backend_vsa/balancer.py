@@ -163,19 +163,17 @@ class Balancer:
 
     @staticmethod
     def _reverse_comparison(a):
-        new_op = opposites.get(a.op, None)
-        if new_op is None:
-            raise ClaripyBalancerError(f"unable to reverse comparison {a.op} (missing from 'opposites')")
-
-        try:
-            op = getattr(operator, new_op)
-        except AttributeError as err:
-            raise ClaripyBalancerError(f"unable to reverse comparison {a.op} (AttributeError)") from err
-
-        try:
-            return op(*a.args[::-1])
-        except ClaripyOperationError as err:
-            raise ClaripyBalancerError(f"unable to reverse comparison {a.op} (ClaripyOperationError)") from err
+        """Reverse a comparison operation by swapping operands and inverting the operator"""
+        if not isinstance(a, Bool) or len(a.args) != 2:
+            return a
+    
+        # Get the reversed operator
+        reversed_op = opposites.get(a.op, None)
+        if reversed_op is None:
+            return a
+    
+        # Create new comparison with swapped operands and reversed operator
+        return a.make_like(reversed_op, (a.args[1], a.args[0]))
 
     @staticmethod
     def _align_bv(a):
