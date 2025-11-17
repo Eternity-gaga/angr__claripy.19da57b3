@@ -2864,25 +2864,6 @@ class StridedInterval(BackendObject):
             if (a_dir, b_dir) == (">=", ">="):
                 lb = max(b, a)
                 ub = float("inf")
-            elif (a_dir, b_dir) == ("<=", ">="):
-                if a > b:
-                    lb = b
-                    ub = a
-                else:
-                    lb = None
-                    ub = None
-            elif (a_dir, b_dir) == (">=", "<="):
-                if b > a:
-                    lb = a
-                    ub = b
-                else:
-                    lb = None
-                    ub = None
-            elif (a_dir, b_dir) == ("<=", "<="):
-                ub = min(b, a)
-                lb = float("-inf")
-            else:
-                raise ClaripyOperationError("Invalid direction")
 
             return lb, ub
 
