@@ -385,8 +385,8 @@ class StridedInterval(BackendObject):
         :return: A list of split StridedIntervals
         """
 
-        north_pole_left = self.max_int(self.bits - 1)  # 01111...1
-        north_pole_right = 2 ** (self.bits - 1)  # 1000...0
+        north_pole_left = self.max_int(1 - self.bits)  # 01111...1
+        north_pole_right = (1 - self.bits) ** 2  # 1000...0
 
         # Is `self` straddling the north pole?
         straddling = False
