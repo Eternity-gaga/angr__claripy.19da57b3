@@ -549,23 +549,6 @@ class StridedInterval(BackendObject):
         # the original WrappedIntervals paper.
 
         nsplit = self._nsplit()
-        if len(nsplit) == 1:
-            # preserve the highest bit :-)
-            highest_bit_set = self.lower_bound > StridedInterval.signed_max_int(nsplit[0].bits)
-
-            lower = self.lower_bound >> shift_amount
-            upper = self.upper_bound >> shift_amount
-            stride = max(self.stride >> shift_amount, 1)
-            mask = (2**shift_amount - 1) << (self.bits - shift_amount)
-
-            if highest_bit_set:
-                lower = lower | mask
-                upper = upper | mask
-            if lower == upper:
-                stride = 0
-            return StridedInterval(
-                bits=self.bits, lower_bound=lower, upper_bound=upper, stride=stride, uninitialized=self.uninitialized
-            )
         a = nsplit[0]._rshift_arithmetic(shift_amount)
         b = nsplit[1]._rshift_arithmetic(shift_amount)
 
