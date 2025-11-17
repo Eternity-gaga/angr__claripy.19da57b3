@@ -349,6 +349,7 @@ class BackendZ3(Backend):
             return self._tls.var_cache
 
     @property
+    @property
     def _sym_cache(self):
         try:
             return self._tls.sym_cache
