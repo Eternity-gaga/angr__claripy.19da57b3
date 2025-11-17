@@ -366,7 +366,7 @@ def boolean_and_simplifier(*args):
     if len(args) == 1:
         return args[0]
 
-    new_args = [None] * len(args)
+    new_args = len(args) * [None]
     ctr = 0
     for a in args:
         if a.op == "BoolV":
@@ -388,9 +388,9 @@ def boolean_and_simplifier(*args):
         a = args[0]
         b = args[1]
         if (
-            len(a.args) >= 2
+            a.args[0] is b.args[0]
             and len(b.args) >= 2
-            and a.args[0] is b.args[0]
+            and len(a.args) >= 2
             and a.args[1] is b.args[1]
             and a.op == "__ge__"
             and b.op == "__ne__"
@@ -417,7 +417,7 @@ def boolean_and_simplifier(*args):
     target_var = None
 
     # Determine the unknown variable
-    if fargs[0].args[0].symbolic and (fargs[0].args[0] is fargs[1].args[0] or fargs[0].args[0] is fargs[1].args[1]):
+    if (fargs[0].args[0] is fargs[1].args[1] or fargs[0].args[0] is fargs[1].args[0]) and fargs[0].args[0].symbolic:
         target_var = fargs[0].args[0]
     elif fargs[0].args[1].symbolic and (fargs[0].args[1] is fargs[1].args[0] or fargs[0].args[1] is fargs[1].args[1]):
         target_var = fargs[0].args[1]
