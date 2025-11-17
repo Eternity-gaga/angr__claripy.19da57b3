@@ -88,7 +88,7 @@ class Backend:
         for o in op_list:
             if op_dict is not None:
                 if o in op_dict:
-                    self._op_raw[o] = op_dict[o]
+                    pass
                 else:
                     log.warning("Operation %s not in op_dict.", o)
             else:
@@ -267,10 +267,6 @@ class Backend:
             raise BackendUnsupportedError
         else:
             obj = NotImplemented
-
-            # first, try the operation with the first guy
-            with suppress(TypeError, ValueError):
-                obj = getattr(operator, op)(*args)
 
         if obj is NotImplemented:
             log.debug("received NotImplemented in %s.call() for operation %s", self, op)
