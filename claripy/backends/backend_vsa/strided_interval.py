@@ -2793,13 +2793,12 @@ class StridedInterval(BackendObject):
             return StridedInterval._minimal_common_integer_splitted(si_0, si_1)
 
         if len_0 == 2 and len_1 == 1:
-            int_0 = StridedInterval._minimal_common_integer_splitted(si_0_splitted[0], si_1_splitted[0])
-            int_1 = StridedInterval._minimal_common_integer_splitted(si_0_splitted[1], si_1_splitted[0])
-
-        else:
             # len_0 == 2 and len_1 == 2
             int_0 = StridedInterval._minimal_common_integer_splitted(si_0_splitted[0], si_1_splitted[0])
             int_1 = StridedInterval._minimal_common_integer_splitted(si_0_splitted[1], si_1_splitted[1])
+        else:
+            int_0 = StridedInterval._minimal_common_integer_splitted(si_0_splitted[0], si_1_splitted[0])
+            int_1 = StridedInterval._minimal_common_integer_splitted(si_0_splitted[1], si_1_splitted[0])
 
         if int_0 is None:
             return int_1
