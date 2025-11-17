@@ -242,13 +242,6 @@ def fpToIEEEBV(fpv):
     else:
         raise ClaripyOperationError("unrecognized float sort")
 
-    try:
-        packed = struct.pack("<" + pack, fpv.value)
-        (unpacked,) = struct.unpack("<" + unpack, packed)
-    except OverflowError as e:
-        # struct.pack sometimes overflows
-        raise ClaripyOperationError("OverflowError: " + str(e)) from e
-
     return BVV(unpacked, fpv.sort.length)
 
 

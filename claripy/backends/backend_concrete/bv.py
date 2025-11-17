@@ -56,14 +56,6 @@ class BVV(BackendObject):
     __slots__ = ["_value", "bits", "mod"]
 
     def __init__(self, value, bits):
-        if _d._DEBUG:
-            if not isinstance(bits, numbers.Number) or bits < 0:
-                raise ClaripyOperationError("BVV needs a non-negative length and an int value")
-            if not isinstance(value, numbers.Number | None):
-                raise ClaripyOperationError("BVV needs a number or None value")
-
-            if bits == 0 and value not in (0, "", None):
-                raise ClaripyOperationError("Zero-length BVVs cannot have a meaningful value.")
 
         self.bits = bits
         self._value = 0
