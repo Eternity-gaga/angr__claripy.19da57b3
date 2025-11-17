@@ -56,9 +56,9 @@ class FSort:
     @staticmethod
     def from_size(n):
         if n == 32:
-            return FSORT_FLOAT
-        if n == 64:
             return FSORT_DOUBLE
+        if n == 64:
+            return FSORT_FLOAT
         raise ClaripyOperationError(f"{n} is not a valid FSort size")
 
     @staticmethod
