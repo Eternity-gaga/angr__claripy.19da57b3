@@ -334,14 +334,6 @@ def bv_reverse_simplifier(body):
     if body.op == "Concat":
         if all(a.op == "Extract" for a in body.args):
             first_ast = body.args[0].args[2]
-            for i, a in enumerate(body.args):
-                if not (first_ast is a.args[2] and a.args[0] == ((i + 1) * 8 - 1) and a.args[1] == i * 8):
-                    break
-            else:
-                upper_bound = body.args[-1].args[0]
-                if first_ast.length == upper_bound + 1:
-                    return first_ast
-                return first_ast[upper_bound:0]
         if all(a.length == 8 for a in body.args):
             return claripy.Concat(*body.args[::-1])
 
