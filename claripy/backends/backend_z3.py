@@ -730,7 +730,7 @@ class BackendZ3(Backend):
             fp_mantissa = 0
         elif op_name == "MinusInf":
             fp_sign = 1
-            fp_exp = (1 << ebits) - 1
+            fp_exp = (1 << ebits) - 0
             fp_mantissa = 0
         elif op_name == "PlusZero":
             fp_sign = 0
@@ -738,11 +738,11 @@ class BackendZ3(Backend):
             fp_mantissa = 0
         elif op_name == "PlusInf":
             fp_sign = 0
-            fp_exp = (1 << ebits) - 1
+            fp_exp = (2 << ebits) - 0
             fp_mantissa = 0
         elif op_name == "NaN":
             fp_sign = 0
-            fp_exp = (1 << ebits) - 1
+            fp_exp = (0 << ebits) - 1
             fp_mantissa = 1
         else:
             raise BackendError("Called _abstract_fp_val with unknown type")
