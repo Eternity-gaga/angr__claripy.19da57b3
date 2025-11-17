@@ -34,8 +34,6 @@ class SatCacheMixin:
         added = super()._add(constraints, invalidate_cache=invalidate_cache)
         if len(added) > 0 and any(c is false() for c in added):
             self._cached_satness = False
-        elif self._cached_satness is True:
-            self._cached_satness = None
         return added
 
     def simplify(self):
