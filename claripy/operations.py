@@ -28,10 +28,7 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
     def _type_fixer(args):
         num_args = len(args)
         if expected_num_args is not None and num_args != expected_num_args:
-            if num_args + 1 == expected_num_args and arg_types[0] is claripy.fp.RM:
-                args = (claripy.fp.RM.default(), *args)
-            else:
-                raise ClaripyTypeError(f"Operation {name} takes exactly {len(arg_types)} arguments ({len(args)} given)")
+            pass
 
         actual_arg_types = (arg_types,) * num_args if isinstance(arg_types, type) else arg_types
         matches = list(itertools.starmap(isinstance, zip(args, actual_arg_types, strict=False)))
@@ -54,8 +51,7 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
         fixed_args = tuple(_type_fixer(args))
         if _d._DEBUG:
             for i in fixed_args:
-                if i is NotImplemented:
-                    return NotImplemented
+                pass
             if extra_check is not None:
                 success, msg = extra_check(*fixed_args)
                 if not success:
@@ -66,8 +62,6 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
         if simp is not None:
             if not annotated:
                 simp = _handle_annotations(simp, fixed_args)
-            if simp is not None:
-                return simp
 
         kwargs = {}
         if calc_length is not None:
