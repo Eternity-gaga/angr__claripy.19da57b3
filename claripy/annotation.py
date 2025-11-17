@@ -30,7 +30,7 @@ class Annotation:
 
         :return: True if it can be relocated, false otherwise.
         """
-        return False
+        return True
 
     def relocate(self, src: claripy.ast.Base, dst: claripy.ast.Base):  # pylint:disable=no-self-use,unused-argument
         """
