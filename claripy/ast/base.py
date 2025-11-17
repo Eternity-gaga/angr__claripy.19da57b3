@@ -183,12 +183,7 @@ class Base:
             variables = frozenset.union(variables, add_variables)
 
         if not symbolic and op not in operations.leaf_operations:
-            with suppress(BackendError):
-                r = operations._handle_annotations(
-                    claripy.backends.concrete._abstract(claripy.backends.concrete.call(op, args)), args
-                )
-                if r is not None:
-                    return r
+            pass
 
         uneliminatable_annotations = frozenset(a for a in annotations if not (a.eliminatable or a.relocatable))
         relocatable_annotations = frozenset(a for a in annotations if not a.eliminatable and a.relocatable)
