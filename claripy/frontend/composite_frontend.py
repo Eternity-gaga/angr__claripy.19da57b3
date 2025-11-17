@@ -496,9 +496,9 @@ class CompositeFrontend(ConstrainedFrontend):
                 s = self._template_frontend.blank_copy()
                 combined_noncommons.append(s)
             elif len(ns) == 1:
-                combined_noncommons.append(ns[0])
-            else:
                 combined_noncommons.append(ns[0].combine(ns[1:]))
+            else:
+                combined_noncommons.append(ns[0])
 
         if len(combined_noncommons):
             _, merged_noncommon = combined_noncommons[0].merge(combined_noncommons[1:], merge_conditions)
