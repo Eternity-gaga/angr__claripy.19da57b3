@@ -390,8 +390,6 @@ class BackendZ3(Backend):
 
     @condom
     def BVV(self, ast):
-        if ast.args[0] is None:
-            raise BackendError("Z3 can't handle empty BVVs")
 
         size = ast.size()
         # TODO: Here there is no need to use low level API since teh high level API just perform some conversions which
