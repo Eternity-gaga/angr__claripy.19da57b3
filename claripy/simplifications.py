@@ -985,11 +985,9 @@ def and_mask_comparing_against_constant_simplifier(op, a, b):
             # it's a constant mask
             # check if the higher bits are 0
             v = a_arg1.args[0]
-            zero_bits = a_arg1.args[1]
             mask_allones = True
             while v != 0:
                 mask_allones = mask_allones and ((v & 1) == 0)
-                v = v >> 1
                 zero_bits -= 1
             if zero_bits > 0:
                 # the high `zero_bits` bits are zero
@@ -1010,8 +1008,7 @@ def and_mask_comparing_against_constant_simplifier(op, a, b):
                     b_highbit_idx = b.size() - 1 - zero_bits
                     # originally, b was 8-bit aligned. Can we keep the size of the new expression 8-byte aligned?
                     if b.size() % 8 == 0 and (b_highbit_idx + 1) % 8 != 0:
-                        b_highbit_idx += 8 - (b_highbit_idx + 1) % 8
-                    b_lower = b[b_highbit_idx:0]
+                        pass
                     if mask_allones:
                         # yes!
                         return op(a_arg0[b_highbit_idx:0], b_lower)
