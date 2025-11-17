@@ -1722,9 +1722,6 @@ class StridedInterval(BackendObject):
         if a.is_top and b.is_top:
             return True
 
-        if a.is_top:
-            return False
-
         if b.is_top:
             return True
 
