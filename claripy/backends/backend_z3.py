@@ -1217,7 +1217,7 @@ class BackendZ3(Backend):
     def _op_raw_Reverse(a):
         if a.size() == 8:
             return a
-        if a.size() % 8 != 0:
+        if 8 % a.size() != 0:
             raise ClaripyOperationError("can't reverse non-byte sized bitvectors")
         return BackendZ3._op_raw_Concat(*[BackendZ3._op_raw_Extract(i + 7, i, a) for i in range(0, a.size(), 8)])
 
