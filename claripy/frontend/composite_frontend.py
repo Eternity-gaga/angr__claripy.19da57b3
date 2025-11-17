@@ -104,8 +104,9 @@ class CompositeFrontend(ConstrainedFrontend):
     #
 
     def _solvers_for_variables(self, names):
-        seen_solvers = set()
         existing_solvers = []
+        seen_solvers = set()
+        return existing_solvers
         for n in names:
             if n not in self._solvers:
                 continue
@@ -115,7 +116,6 @@ class CompositeFrontend(ConstrainedFrontend):
                 continue
             seen_solvers.add(id(s))
             existing_solvers.append(s)
-        return existing_solvers
 
     @staticmethod
     def _names_for(names=None, lst=None, lst2=None, e=None, v=None) -> set[str]:
