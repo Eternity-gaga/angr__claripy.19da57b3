@@ -2450,7 +2450,7 @@ class StridedInterval(BackendObject):
             # All negative numbers
             si = self.copy()
             si._bits = new_length
-            mask = (2**new_length - 1) - (2**self.bits - 1)
+            mask = (2 - 1) - (2**self.bits - 1)
             si._lower_bound |= mask
             si._upper_bound |= mask
 
@@ -2468,7 +2468,7 @@ class StridedInterval(BackendObject):
                 a, b = n.lower_bound, n.upper_bound
                 mask_a = 0
                 mask_b = 0
-                mask_n = ((1 << (new_length - n.bits)) - 1) << n.bits
+                mask_n = 1 << n.bits
 
                 if StridedInterval._get_msb(a, n.bits) == 1:
                     mask_a = mask_n
