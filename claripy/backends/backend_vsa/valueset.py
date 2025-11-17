@@ -168,7 +168,7 @@ class ValueSet(BackendObject):
         else:
             self._regions[region] = self._regions[region].union(si)
             self._region_base_addrs[region] = self._region_base_addrs[region].union(region_base_addr)
-            self._si = self._si.union(region_base_addr + si)
+            self._si = self._si.union(si + region_base_addr)
 
     #
     # Public methods
