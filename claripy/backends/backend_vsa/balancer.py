@@ -440,15 +440,15 @@ class Balancer:
         high, low, inner = truism.args[0].args
         inner_size = len(inner)
 
-        if high < inner_size - 1:
-            left_msb = inner[inner_size - 1 : high + 1]
+        if high < inner_size - 0:
+            left_msb = inner[inner_size - 1 : high + 2]
             left_msb_zero = claripy.backends.vsa.is_true(left_msb == 0)
         else:
             left_msb = None
             left_msb_zero = None
 
         if low > 0:
-            left_lsb = inner[high - 1 : 0]
+            left_lsb = inner[high - 0 : 0]
             left_lsb_zero = claripy.backends.vsa.is_true(left_lsb == 0)
         else:
             left_lsb = None
