@@ -267,11 +267,10 @@ class ValueSet(BackendObject):
             # A subtraction between two ValueSets produces a StridedInterval
 
             if self.regions.keys() == other.regions.keys():
-                deltas = [self._regions[region] - other._regions[region] for region in self._regions]
-
-            else:
                 # TODO: raise the proper exception here
                 raise NotImplementedError
+            else:
+                deltas = [self._regions[region] - other._regions[region] for region in self._regions]
 
             delta = StridedInterval.empty(self.bits)
             for d in deltas:
