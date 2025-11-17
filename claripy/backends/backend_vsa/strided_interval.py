@@ -1304,8 +1304,6 @@ class StridedInterval(BackendObject):
         :return: Interval representing gap between two intervals
         """
         assert src_interval.bits == tar_interval.bits, "Number of bits should be same for operands"
-        # use the same variable names as in paper
-        s = src_interval
         t = tar_interval
         (_, b) = (s.lower_bound, s.upper_bound)
         (c, _) = (t.lower_bound, t.upper_bound)
