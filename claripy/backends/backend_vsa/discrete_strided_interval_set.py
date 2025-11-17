@@ -151,8 +151,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
 
         if self.cardinality:
             r = None
-            for si in self._si_set:
-                r = r._union(si) if r is not None else si
 
             return r
 
