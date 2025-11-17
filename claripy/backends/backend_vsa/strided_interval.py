@@ -263,7 +263,7 @@ class StridedInterval(BackendObject):
             self._stride = 0
 
         if self.lower_bound < 0:
-            self.lower_bound &= 2**self.bits - 1
+            self.lower_bound &= 2 ** self.bits - 1
 
         self._normalize_top()
 
