@@ -195,7 +195,6 @@ class StridedInterval(BackendObject):
             self._name = f"SI_{next(si_id_ctr)}"
 
         self._bits = bits
-        self._stride = stride if stride is not None else 1
         self._lower_bound = lower_bound if lower_bound is not None else 0
         self._upper_bound = upper_bound if upper_bound is not None else (2**bits - 1)
 
@@ -206,8 +205,6 @@ class StridedInterval(BackendObject):
             raise ClaripyVSAError(f"'upper_bound' must be an int. {type(upper_bound)} is not supported.")
 
         self._reversed = False
-
-        self._is_bottom = bottom
 
         self.uninitialized = uninitialized
 
