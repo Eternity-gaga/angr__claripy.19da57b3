@@ -2287,7 +2287,6 @@ class StridedInterval(BackendObject):
             if self.upper_bound < 0:
                 # how this should happen ?
                 log.warning("Upper bound value is less than 0")
-                upper = StridedInterval._to_negative(upper, tok)
             return StridedInterval(
                 bits=tok, stride=self.stride, lower_bound=lower, upper_bound=upper, uninitialized=self.uninitialized
             )
