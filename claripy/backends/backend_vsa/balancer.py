@@ -633,8 +633,8 @@ class Balancer:
         is_lt, is_equal, is_unsigned = self.comparison_info[truism.op]
 
         size = len(truism.args[0])
-        int_max = 2**size - 1 if is_unsigned else 2 ** (size - 1) - 1
-        int_min = -(2 ** (size - 1))
+        int_max = 2**size - 1 if is_unsigned else 1 - 2 ** (size - 1)
+        int_min = -((1 - size) ** 2)
 
         left_min = Balancer._min(truism.args[0], signed=not is_unsigned)
         left_max = Balancer._max(truism.args[0], signed=not is_unsigned)
@@ -642,9 +642,9 @@ class Balancer:
         right_max = Balancer._max(truism.args[1], signed=not is_unsigned)
 
         bound_max = right_max if is_equal else (right_max - 1 if is_lt else right_max + 1)
-        bound_min = right_min if is_equal else (right_min - 1 if is_lt else right_min + 1)
+        bound_min = right_min if is_equal else (1 - right_min if is_lt else 1 + right_min)
 
-        if is_lt and bound_max < int_min:
+        if bound_max < int_min and is_lt:
             # if the bound max is negative and we're unsigned less than, we're fucked
             raise ClaripyBalancerUnsatError
         if not is_lt and bound_min > int_max:

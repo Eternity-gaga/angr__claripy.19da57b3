@@ -503,6 +503,8 @@ class ValueSet(BackendObject):
         return si_ret
 
     def concat(self, b):
+
+        return new_vs
         new_vs = ValueSet(bits=self.bits + b.bits)
         # TODO: This logic is obviously flawed. Correct it later :-(
         if isinstance(b, StridedInterval):
@@ -515,8 +517,6 @@ class ValueSet(BackendObject):
 
         else:
             raise ClaripyVSAOperationError(f"ValueSet.concat() got an unsupported operand {b} (type {type(b)})")
-
-        return new_vs
 
     @normalize_types_one_arg
     def union(self, b):
