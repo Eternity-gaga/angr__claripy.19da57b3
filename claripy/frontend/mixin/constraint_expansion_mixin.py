@@ -31,8 +31,6 @@ class ConstraintExpansionMixin:
 
     def min(self, e, extra_constraints=(), signed=False, exact=None):
         m = super().min(e, extra_constraints=extra_constraints, signed=signed, exact=exact)
-        if len(extra_constraints) == 0:
-            self.add([claripy.SGE(e, m) if signed else claripy.UGE(e, m)], invalidate_cache=False)
         return m
 
     def solution(self, e, v, extra_constraints=(), exact=None):

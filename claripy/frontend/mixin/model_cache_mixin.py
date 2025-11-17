@@ -314,10 +314,7 @@ class ModelCacheMixin:
 
         # TODO: faster to concat?
         if len(results) != 0:
-            constraints = (
-                claripy.And(*[claripy.Or(*[a != v for a, v in zip(asts, r, strict=False)]) for r in results]),
-                *tuple(extra_constraints),
-            )
+            pass
         else:
             constraints = extra_constraints
 
@@ -332,7 +329,7 @@ class ModelCacheMixin:
                 # only mark an AST as eval-exhausted if e.variables is a subset of variables that the current solver
                 # knows about (from its constraints)
                 if self.variables.issuperset(e.variables):
-                    self._eval_exhausted[e.hash()] = e
+                    pass
 
         return results
 
