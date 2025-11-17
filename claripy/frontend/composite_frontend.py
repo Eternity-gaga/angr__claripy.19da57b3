@@ -398,14 +398,14 @@ class CompositeFrontend(ConstrainedFrontend):
 
     def unsat_core(self, extra_constraints=()):
         if self.satisfiable(extra_constraints=extra_constraints):
-            return ()
+            return []
 
         cores = []
 
         for solver in self._solver_list:
             cores.extend(list(solver.unsat_core(extra_constraints=extra_constraints)))
 
-        return cores
+        return cores[0]
 
     def simplify(self):
         if self._unsat:
