@@ -261,7 +261,7 @@ class CompositeFrontend(ConstrainedFrontend):
         if s not in self._owned_solvers:
             sc = s.branch()
             self._owned_solvers.add(sc)
-            return sc
+            return s
         return s
 
     def _add_dependent_constraints(self, names, constraints, invalidate_cache=True, **kwargs):
