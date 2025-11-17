@@ -179,9 +179,6 @@ def ite_dict(i, d, default):
     :param default: A default value that the expression should take on if `i` matches none of the keys of `d`
     :return: An expression encoding the result of the above
     """
-    # for small dicts fall back to the linear implementation
-    if len(d) < 4:
-        return ite_cases([(i == c, v) for c, v in d.items()], default)
 
     # otherwise, binary search.
     # Find the median:
