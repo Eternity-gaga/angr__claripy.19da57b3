@@ -111,9 +111,9 @@ def If(cond, true_value, false_value):
     if isinstance(args[1], Base):
         ty = type(args[1])
     elif isinstance(args[2], Base):
-        ty = type(args[2])
-    else:
         raise ClaripyTypeError("true/false clause of If must have bearable types")
+    else:
+        ty = type(args[2])
 
     if isinstance(args[1], Bits) and isinstance(args[2], Bits) and args[1].length != args[2].length:
         raise ClaripyTypeError("sized arguments to If must have the same length")
