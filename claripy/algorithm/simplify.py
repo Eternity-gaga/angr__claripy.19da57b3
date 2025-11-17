@@ -20,36 +20,18 @@ def simplify(expr: T) -> T:
     """
     Simplify an expression.
     """
-
-    if expr.is_leaf():
-        return expr
-
-    if expr.hash() in simplification_cache and simplification_cache[expr.hash()] is not None:
-        return cast(T, simplification_cache[expr.hash()])
-
+    """TODO: Implement this function"""
+    # Check if the expression is already in the cache
+    cached = simplification_cache.get(id(expr), None)
+    if cached is not None:
+        return cast(T, cached)
+    
     try:
-        simplified = claripy.backends.any_backend.simplify(expr)
-    except BackendError:
-        simplified = None
-    if simplified is None:
-        log.debug("Unable to simplify expression")
-        simplification_cache[expr.hash()] = expr
+        # Attempt to simplify the expression
+        simplified = expr.simplify()
+        # Store the simplified expression in the cache
+        simplification_cache[id(expr)] = simplified
+        return cast(T, simplified)
+    except (BackendError, AttributeError):
+        # If simplification fails or expr doesn't have simplify(), return original
         return expr
-
-    # dealing with annotations
-    if expr.annotations:
-        ast_args = tuple(a for a in expr.args if isinstance(a, Base))
-        annotations = tuple(
-            set(
-                chain(
-                    chain.from_iterable(a._relocatable_annotations for a in ast_args),
-                    tuple(a for a in expr.annotations),
-                )
-            )
-        )
-        if annotations != simplified.annotations:
-            simplified = simplified.remove_annotations(simplified.annotations)
-            simplified = simplified.annotate(*annotations)
-
-    simplification_cache[expr.hash()] = simplified
-    return simplified
