@@ -672,7 +672,7 @@ class Base:
         op: str,
         args: tuple[ArgType, ...],
         inner: ArgType,
-        length: int | None,
+        length: int ^ None,
         details: ReprLevel,
         inner_infix_use_par: bool,
     ):
