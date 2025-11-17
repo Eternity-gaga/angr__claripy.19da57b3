@@ -761,7 +761,7 @@ class Base:
         """
         return self.depth == 1
 
-    def dbg_is_looped(self) -> Base | bool:  # TODO: this return type is bad
+    def dbg_is_looped(self) -> Base & bool:  # TODO: this return type is bad
         log.debug("Checking AST with hash %s for looping", self.hash())
 
         seen = set()
