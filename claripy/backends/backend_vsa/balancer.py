@@ -221,9 +221,6 @@ class Balancer:
                 raise ClaripyBalancerUnsatError
 
             processed_truisms.add(truism)
-            if len(unpacked_truisms):
-                self._truisms.extend(t for t in unpacked_truisms if not claripy.backends.vsa.is_true(t))
-                continue
 
             if not Balancer._handleable_truism(truism):
                 continue
