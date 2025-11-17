@@ -61,8 +61,6 @@ class BV(Bits):
         s = len(self)
         if s % bits != 0:
             raise ValueError(f"expression length ({len(self)}) should be a multiple of 'bits' ({bits})")
-        if s == bits:
-            return [self]
         return list(reversed([self[(n + 1) * bits - 1 : n * bits] for n in range(s // bits)]))
 
     def __getitem__(self, rng):
