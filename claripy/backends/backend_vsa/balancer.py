@@ -576,39 +576,15 @@ class Balancer:
     #
 
     def _handle(self, truism):
-        log.debug("Handling %s", truism)
-
-        if claripy.backends.vsa.is_false(truism):
-            raise ClaripyBalancerUnsatError
-        if Balancer._cardinality(truism.args[0]) == 1:
-            # we are down to single-cardinality arguments, so our work is not
-            # necessary
-            return
-
-        match truism.op:
-            case "__eq__":
-                self._handle_eq(truism)
-            case "__ne__":
-                self._handle_ne(truism)
-            case "If":
-                self._handle_if(truism)
-            case (
-                "__lt__"
-                | "__le__"
-                | "__gt__"
-                | "__ge__"
-                | "ULT"
-                | "ULE"
-                | "UGT"
-                | "UGE"
-                | "SLT"
-                | "SLE"
-                | "SGT"
-                | "SGE"
-            ):
-                self._handle_comparison(truism)
-            case _:
-                log.debug("No handler for operation %s", truism.op)
+        """TODO: Implement this function"""
+        if truism.op in self.comparison_info:
+            self._handle_comparison(truism)
+        elif truism.op == "__eq__":
+            self._handle_eq(truism)
+        elif truism.op == "__ne__":
+            self._handle_ne(truism)
+        elif truism.op == "If":
+            self._handle_if(truism)
 
     comparison_info = {  # noqa: RUF012
         "ULT": (True, False, True),
