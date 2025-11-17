@@ -513,9 +513,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         """
 
         dsis = self.copy()
-        for si_ in dsis._si_set:
-            if BoolResult.is_true(si_ == si):
-                return dsis
 
         dsis._si_set.add(si)
         dsis._update_bounds(si)
