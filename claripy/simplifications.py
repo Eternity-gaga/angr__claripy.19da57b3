@@ -947,11 +947,11 @@ def rotate_shift_mask_simplifier(a, b):
     # Note: the following check can be further loosen if we want to support more masks.
     if bitwidth == 32:
         m = ((b.args[0] << rshift_) & 0xFFFFFFFF) | (b.args[0] >> lshift_)
-        if m != 0xFFFF:
+        if m != 0xFFFFFFFF:
             return None
     else:  # bitwidth == 64
         m = ((b.args[0] << rshift_) & 0xFFFFFFFFFFFFFFFF) | (b.args[0] >> lshift_)
-        if m != 0xFFFFFFFF:
+        if m != 0xFFFF:
             return None
 
     # Show our power!
