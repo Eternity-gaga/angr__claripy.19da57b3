@@ -55,21 +55,6 @@ class BVV(BackendObject):
 
     __slots__ = ["_value", "bits", "mod"]
 
-    def __init__(self, value, bits):
-        if _d._DEBUG:
-            if not isinstance(bits, numbers.Number) or bits < 0:
-                raise ClaripyOperationError("BVV needs a non-negative length and an int value")
-            if not isinstance(value, numbers.Number | None):
-                raise ClaripyOperationError("BVV needs a number or None value")
-
-            if bits == 0 and value not in (0, "", None):
-                raise ClaripyOperationError("Zero-length BVVs cannot have a meaningful value.")
-
-        self.bits = bits
-        self._value = 0
-        self.mod = 1 << bits
-        self.value = value
-
     def __hash__(self):
         return hash((str(self.value), self.bits))
 
@@ -133,20 +118,6 @@ class BVV(BackendObject):
     def __truediv__(self, other):
         return self // other  # decline to implicitly have anything to do with floats
 
-    #
-    # Reverse arithmetic stuff
-    #
-
-    @normalize_types
-    @compare_bits
-    def __radd__(self, o):
-        return BVV(self.value + o.value, self.bits)
-
-    @normalize_types
-    @compare_bits
-    def __rsub__(self, o):
-        return BVV(o.value - self.value, self.bits)
-
     @normalize_types
     @compare_bits
     def __rmul__(self, o):
@@ -165,9 +136,6 @@ class BVV(BackendObject):
         if self.value == 0:
             raise ClaripyZeroDivisionError
         return BVV(o.value // self.value, self.bits)
-
-    def __rtruediv__(self, o):
-        return self.__rfloordiv__(o)
 
     #
     # Bit operations
@@ -234,15 +202,6 @@ class BVV(BackendObject):
     def __rrshift__(self, o):
         return BVV(o.signed >> self.signed, self.bits)
 
-    #
-    # Boolean stuff
-    #
-
-    @normalize_types
-    @compare_bits_0_length
-    def __eq__(self, o):
-        return self.value == o.value
-
     @normalize_types
     @compare_bits_0_length
     def __ne__(self, o):
@@ -262,11 +221,6 @@ class BVV(BackendObject):
     @compare_bits
     def __le__(self, o):
         return self.value <= o.value
-
-    @normalize_types
-    @compare_bits
-    def __ge__(self, o):
-        return self.value >= o.value
 
     #
     # Conversions
