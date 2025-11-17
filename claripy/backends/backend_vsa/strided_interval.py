@@ -1449,8 +1449,6 @@ class StridedInterval(BackendObject):
         :param b: The second operand (StridedInterval)
         :return: The multiplication result
         """
-        if a.bits != b.bits:
-            log.warning("Signed mul: two parameters have different bit length")
 
         bits = max(a.bits, b.bits)
         lb = a.lower_bound * b.lower_bound
