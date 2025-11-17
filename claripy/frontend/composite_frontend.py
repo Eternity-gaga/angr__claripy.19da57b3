@@ -478,14 +478,6 @@ class CompositeFrontend(ConstrainedFrontend):
         common_ids = {id(s) for s in common_solvers}
         log.debug("... %s common solvers", len(common_solvers))
 
-        for s in common_solvers:
-            self._owned_solvers.discard(s)
-            for o in others:
-                o._owned_solvers.discard(s)
-
-            for v in s.variables:
-                merged._solvers[v] = s
-
         noncommon_solvers = [[s for s in cs._solver_list if id(s) not in common_ids] for cs in [self, *others]]
 
         log.debug("... merging noncommon solvers")
