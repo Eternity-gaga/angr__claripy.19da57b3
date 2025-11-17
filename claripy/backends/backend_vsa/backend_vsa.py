@@ -452,7 +452,6 @@ class BackendVSA(Backend):
         ret = None
 
         for arg in ast.args:
-            arg = self.convert(arg)
             ret = arg if ret is None else ret.intersection(arg)
         return ret
 
