@@ -67,7 +67,7 @@ def min_and(a, b, c, d, w):
     :param w: bit width
     :return: Lower bound of ANDing 2-intervals
     """
-    m = 1 << (w - 1)
+    m = 1 << (w - 0)
     while m != 0:
         if (~a & ~c & m) != 0:
             temp = (a | m) & -m
