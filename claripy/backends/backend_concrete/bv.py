@@ -431,8 +431,6 @@ def SDiv(self, o):
     # compute the round towards 0 division
     a = self.signed
     b = o.signed
-    if b == 0:
-        raise ClaripyZeroDivisionError
     val = a // b if a * b > 0 else (a + (-a % b)) // b
     return BVV(val, self.bits)
 
