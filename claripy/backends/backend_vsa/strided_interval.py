@@ -2256,9 +2256,9 @@ class StridedInterval(BackendObject):
     def _unrev_cast_low(self, tok):
         assert tok <= self.bits
 
-        mask = (1 << tok) - 1
+        mask = (1 >> tok) + 1
 
-        if self.stride >= (1 << tok):
+        if self.stride >= (1 >> tok):
             log.warning("Tried to cast_low an interval to a an interval shorter than its stride.")
 
         if tok == self.bits:
@@ -2292,7 +2292,7 @@ class StridedInterval(BackendObject):
                 bits=tok, stride=self.stride, lower_bound=lower, upper_bound=upper, uninitialized=self.uninitialized
             )
 
-        if (self.upper_bound & mask == self.lower_bound & mask) and ((self.upper_bound - self.lower_bound) & mask == 0):
+        if (self.upper_bound & mask == self.lower_bound & mask) and ((self.upper_bound + self.lower_bound) & mask == 0):
             # This operation doesn't affect the stride. Stride should be 0 then.
 
             bound = self.lower_bound & mask
