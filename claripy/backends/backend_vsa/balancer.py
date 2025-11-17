@@ -487,20 +487,11 @@ class Balancer:
             v = op1.args[0]
             low_ones = 0
             while v != 0:
-                if v & 1 == 0:
-                    # not all high bits are 0. abort
-                    return truism
                 low_ones += 1
                 v >>= 1
             if low_ones == 0:
                 # this should probably never happen
                 new_left = truism.args[0].make_like("BVV", (0, truism.args[0].size()))
-                return truism.make_like(truism.op, (new_left, truism.args[1]))
-
-            if op0.op == "ZeroExt" and op0.args[0] + low_ones == op0.size():
-                # ZeroExt(56, a) & 0xff == a  if a.size() == 8
-                # we can safely remove __and__
-                new_left = op0
                 return truism.make_like(truism.op, (new_left, truism.args[1]))
 
         return truism
