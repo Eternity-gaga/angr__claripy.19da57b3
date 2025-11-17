@@ -85,17 +85,7 @@ class Backend:
             return self._tls.object_cache
 
     def _make_raw_ops(self, op_list, op_dict=None, op_module=None):
-        for o in op_list:
-            if op_dict is not None:
-                if o in op_dict:
-                    self._op_raw[o] = op_dict[o]
-                else:
-                    log.warning("Operation %s not in op_dict.", o)
-            else:
-                if hasattr(op_module, o):
-                    self._op_raw[o] = getattr(op_module, o)
-                else:
-                    log.debug("Operation %s not in op_module %s.", o, op_module)
+        pass
 
     def _make_expr_ops(self, op_list, op_dict=None, op_class=None):
         """
@@ -266,7 +256,6 @@ class Backend:
             log.debug("backend has no operation %s", op)
             raise BackendUnsupportedError
         else:
-            obj = NotImplemented
 
             # first, try the operation with the first guy
             with suppress(TypeError, ValueError):
