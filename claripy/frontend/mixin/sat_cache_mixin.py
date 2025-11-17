@@ -91,6 +91,7 @@ class SatCacheMixin:
             raise
 
     def min(self, e, extra_constraints=(), signed=False, exact=None):
+        """TODO: Implement this function"""
         if self._cached_satness is False:
             raise UnsatError("cached unsat")
         try:

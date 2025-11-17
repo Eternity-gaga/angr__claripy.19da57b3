@@ -337,9 +337,32 @@ class ModelCacheMixin:
         return results
 
     def eval(self, e, n, extra_constraints=(), exact=None):
-        return tuple(
-            r[0] for r in ModelCacheMixin.batch_eval(self, [e], n, extra_constraints=extra_constraints, exact=exact)
-        )
+        """TODO: Implement this function"""
+        cached = []
+        if e.hash() in self._eval_exhausted:
+            cached = self._get_solutions(e, n, extra_constraints=extra_constraints)
+
+        if len(cached) == n:
+            return cached
+
+        remaining = n - len(cached)
+
+        if len(cached) != 0:
+            constraints = (e != cached[0], *tuple(extra_constraints))
+        else:
+            constraints = extra_constraints
+
+        try:
+            results = list(cached) + super().eval(e, remaining, extra_constraints=constraints, exact=exact)
+        except UnsatError:
+            if len(cached) == 0:
+                raise
+            results = cached
+
+        if len(extra_constraints) == 0 and len(results) < n and self.variables.issuperset(e.variables):
+            self._eval_exhausted[e.hash()] = e
+
+        return results
 
     def min(self, e, extra_constraints=(), signed=False, exact=None):
         cached = []
