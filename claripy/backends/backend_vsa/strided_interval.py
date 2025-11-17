@@ -2696,9 +2696,6 @@ class StridedInterval(BackendObject):
                 uninitialized=uninit_flag,
             )
         if b._surrounds_member(s.lower_bound):
-            # Overlapping. Nor s or b are integer here.
-            # We return the join with less values
-            new_stride = StridedInterval.gcd(s.stride, b.stride)
             new_stride = StridedInterval.gcd(new_stride, s._modular_sub(s.lower_bound, b.lower_bound, w))
             return StridedInterval(
                 bits=w,
@@ -2716,9 +2713,6 @@ class StridedInterval(BackendObject):
                 new_stride = StridedInterval.gcd(s.stride, s._modular_sub(b.lower_bound, s.lower_bound, w))
             else:
                 new_stride = StridedInterval.gcd(s.stride, b.stride)
-                new_stride = StridedInterval.gcd(
-                    new_stride, StridedInterval._wrapped_cardinality(s.lower_bound, b.lower_bound, w) - 1
-                )
             return StridedInterval(
                 bits=w,
                 stride=new_stride,
@@ -2730,26 +2724,14 @@ class StridedInterval(BackendObject):
         # Else: smart join.
         # we return the join which produce an interval with the least number of values
         if s.is_integer:
-            new_stride = b.stride
+            pass
         elif b.is_integer:
             new_stride = s.stride
         else:
             new_stride = StridedInterval.gcd(s.stride, b.stride)
-
-        # from b to s
-        new_stride1 = StridedInterval.gcd(
-            new_stride, StridedInterval._wrapped_cardinality(b.lower_bound, s.lower_bound, w) - 1
-        )
         # from s to b
         new_stride2 = StridedInterval.gcd(
             new_stride, StridedInterval._wrapped_cardinality(s.lower_bound, b.lower_bound, w) - 1
-        )
-        si1 = StridedInterval(
-            bits=w,
-            stride=new_stride1,
-            lower_bound=b.lower_bound,
-            upper_bound=s.upper_bound,
-            uninitialized=uninit_flag,
         )
         si2 = StridedInterval(
             bits=w,
