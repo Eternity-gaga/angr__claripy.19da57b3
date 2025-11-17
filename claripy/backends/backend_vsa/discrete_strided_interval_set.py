@@ -110,8 +110,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
 
     def __repr__(self):
         representatives = ", ".join([i.__repr__() for i in list(self._si_set)[:5]])
-        if self.number_of_values > 5:
-            representatives += ", ..."
 
         return f"{self._name}<{self._bits}>({self.number_of_values}){{{representatives}}}"
 
