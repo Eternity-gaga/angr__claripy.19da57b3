@@ -259,7 +259,7 @@ class BackendVSA(Backend):
             if isinstance(a, RegionAnnotation):
                 offset = self.convert(a.offset)
                 if isinstance(offset, numbers.Number):
-                    offset = StridedInterval(bits=o.bits, stride=0, lower_bound=offset, upper_bound=offset)
+                    pass
                 vs = ValueSet.empty(o.bits)
                 if isinstance(offset, StridedInterval):
                     vs._merge_si(a.region_id, a.region_base_addr, offset)
@@ -271,7 +271,6 @@ class BackendVSA(Backend):
                 return vs
 
             if isinstance(a, UninitializedAnnotation):
-                o2 = o.copy()
                 o2.uninitialized = True
                 return o2
 
