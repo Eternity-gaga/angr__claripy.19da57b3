@@ -1385,11 +1385,10 @@ class StridedInterval(BackendObject):
 
         :param v: The integer
         :param bits: Bits of the integer
-        :return: the MSB
+        :return: the MSB (0 or 1)
         """
-        if StridedInterval._is_msb_zero(v, bits):
-            return 0
-        return 1
+        masked_value = v & ((1 << bits) - 1)  # Mask to the specified bit width
+        return (masked_value >> (bits - 1)) & 1
 
     @staticmethod
     def _unsigned_to_signed(v, bits):
