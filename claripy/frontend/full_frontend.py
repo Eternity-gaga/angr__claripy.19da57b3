@@ -213,6 +213,7 @@ class FullFrontend(ConstrainedFrontend):
     ) -> float: ...
 
     def max(self, e, extra_constraints=(), signed=False, exact=None):
+        """TODO: Implement this function"""
         if not self.satisfiable(extra_constraints=extra_constraints):
             raise UnsatError("Unsat during _max()")
 
