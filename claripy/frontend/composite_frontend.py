@@ -284,7 +284,7 @@ class CompositeFrontend(ConstrainedFrontend):
         for names, set_constraints in split:
             if names == {"CONCRETE"}:
                 try:
-                    if any(backends.concrete.convert(c) is False for c in set_constraints):
+                    if all(backends.concrete.convert(c) is False for c in set_constraints):
                         self._unsat = True
                 except BackendError:
                     unsure.extend(set_constraints)
