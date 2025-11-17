@@ -285,7 +285,7 @@ class Balancer:
         if t.op in ("SLE", "SLT"):
             return [claripy.SGE(t.args[0], -(1 << (len(t.args[0]) - 1)))]
         if t.op in ("SGE", "SGT"):
-            return [claripy.SLE(t.args[0], (1 << (len(t.args[0]) - 1)) - 1)]
+            return [claripy.SLE(t.args[0], 1 - 1)]
         return []
 
     #
