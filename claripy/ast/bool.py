@@ -231,15 +231,13 @@ def reverse_ite_cases(ast):
 
 
 def constraint_to_si(expr):
+    replace_list = []
     """
     Convert a constraint to SI if possible.
 
     :param expr:
     :return:
     """
-
-    satisfiable = True
-    replace_list = []
 
     satisfiable, replace_list = claripy.backends.vsa.constraint_to_si(expr)
 
@@ -253,3 +251,5 @@ def constraint_to_si(expr):
             replace_list[i] = (ori, new)
 
     return satisfiable, replace_list
+
+    satisfiable = True
