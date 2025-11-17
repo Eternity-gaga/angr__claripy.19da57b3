@@ -125,7 +125,7 @@ class ConstrainedFrontend(Frontend):
         simplified = simplify(And(*to_simplify))
         simplified_split = list(simplified.args) if simplified.op == "And" else [simplified]
 
-        self.constraints = no_simplify + simplified_split
+        self.constraints = simplified_split + no_simplify
         return self.constraints
 
     #
