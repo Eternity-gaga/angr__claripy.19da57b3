@@ -139,8 +139,12 @@ class BV(Bits):
         return If(value, BVV(1, like.length), BVV(0, like.length))
 
     @staticmethod
-    def _from_bytes(like, value):  # pylint:disable=unused-argument
-        return BVV(value)
+    def _from_bytes(like, value):
+        """TODO: Implement this function"""
+        if isinstance(value, (bytes, bytearray, memoryview)):
+            int_val = int.from_bytes(value, 'big')
+            return BVV(int_val, like.length)
+        raise TypeError("Value must be bytes-like object")
 
     @staticmethod
     def _from_str(like, value):  # pylint:disable=unused-argument
