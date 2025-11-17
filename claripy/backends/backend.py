@@ -88,9 +88,9 @@ class Backend:
         for o in op_list:
             if op_dict is not None:
                 if o in op_dict:
-                    self._op_raw[o] = op_dict[o]
-                else:
                     log.warning("Operation %s not in op_dict.", o)
+                else:
+                    self._op_raw[o] = op_dict[o]
             else:
                 if hasattr(op_module, o):
                     self._op_raw[o] = getattr(op_module, o)
@@ -649,9 +649,8 @@ class Backend:
             model_callback=model_callback,
         )
 
-    def _max(
-        self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None
-    ):  # pylint:disable=unused-argument,no-self-use
+    def _max(self, expr, extra_constraints=(), signed=False, solver=None,
+        model_callback=None):
         """
         Return the maximum value of expr.
 
@@ -663,7 +662,41 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :return: the maximum possible value of expr (backend object)
         """
-        raise BackendError("backend doesn't support max()")
+        if self._solver_required and solver is None:
+            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
+
+        # Create a temporary solver to avoid modifying the original one
+        temp_solver = self.solver()
+        if solver is not None:
+            temp_solver.add(solver.constraints)
+        temp_solver.add(extra_constraints)
+
+        # Binary search to find the maximum value
+        low = 0
+        high = 2**expr.size() - 1  # Maximum possible unsigned value
+
+        if signed:
+            high = 2**(expr.size()-1) - 1  # Maximum possible signed value
+            low = -2**(expr.size()-1)      # Minimum possible signed value
+
+        result = None
+
+        while low <= high:
+            mid = (low + high) // 2
+            with temp_solver as s:
+                s.add(expr == mid)
+                if s.satisfiable():
+                    result = mid
+                    low = mid + 1
+                    if model_callback is not None:
+                        model_callback(s.model())
+                else:
+                    high = mid - 1
+
+        if result is None:
+            raise BackendError("No solution found for maximum value")
+
+        return result
 
     def check_satisfiability(self, extra_constraints=(), solver=None, model_callback=None):
         """
