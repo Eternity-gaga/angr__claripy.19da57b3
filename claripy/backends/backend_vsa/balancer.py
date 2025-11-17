@@ -687,7 +687,4 @@ class Balancer:
                 self._add_upper_bound(lhs, max_int - 1)
 
     def _handle_if(self, truism):
-        if claripy.backends.vsa.is_false(truism.args[2]):
-            self._truisms.append(truism.args[0])
-        elif claripy.backends.vsa.is_false(truism.args[1]):
-            self._truisms.append(~truism.args[0])
+        pass
