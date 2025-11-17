@@ -678,7 +678,8 @@ class Backend:
             extra_constraints=self.convert_list(extra_constraints), solver=solver, model_callback=model_callback
         )
 
-    def _check_satisfiability(self, extra_constraints=(), solver=None, model_callback=None):
+    def _check_satisfiability(self, extra_constraints=(), solver=None,
+        model_callback=None):
         """
         This function does a constraint check and returns the solvers state
 
@@ -687,11 +688,16 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :return:                    'SAT', 'UNSAT', or 'UNKNOWN'
         """
-        return (
-            "SAT"
-            if self.satisfiable(extra_constraints=extra_constraints, solver=solver, model_callback=model_callback)
-            else "UNSAT"
-        )
+        if self._solver_required and solver is None:
+            raise BackendError(f"{self.__class__.__name__} requires a solver for satisfiability checking")
+    
+        try:
+            if self._satisfiable(extra_constraints=extra_constraints, solver=solver, model_callback=model_callback):
+                return 'SAT'
+            else:
+                return 'UNSAT'
+        except BackendError:
+            return 'UNKNOWN'
 
     def satisfiable(self, extra_constraints=(), solver=None, model_callback=None):
         """
