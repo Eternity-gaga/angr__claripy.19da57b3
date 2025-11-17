@@ -304,8 +304,15 @@ class FullFrontend(ConstrainedFrontend):
         except BackendError as exc:
             raise ClaripyFrontendError("Backend error during solution") from exc
 
-    def is_true(self, e: Bool, extra_constraints: tuple[Bool, ...] = (), exact: bool | None = None) -> bool:
-        return self._solver_backend.is_true(e, extra_constraints=extra_constraints, solver=self._get_solver())
+    def is_true(self, e: Bool, extra_constraints: tuple[Bool, ...]=(), exact: (
+        bool | None)=None) ->bool:
+        """TODO: Implement this function"""
+        try:
+            return self._solver_backend.is_true(
+                e, extra_constraints=extra_constraints, solver=self._get_solver()
+            )
+        except BackendError as exc:
+            raise ClaripyFrontendError("Backend error during is_true") from exc
 
     def is_false(self, e: Bool, extra_constraints: tuple[Bool, ...] = (), exact: bool | None = None) -> bool:
         return self._solver_backend.is_false(e, extra_constraints=extra_constraints, solver=self._get_solver())
