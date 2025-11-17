@@ -679,7 +679,6 @@ class Balancer:
         lhs, rhs = truism.args
         if rhs.cardinality == 1:
             val = claripy.backends.vsa.eval(rhs, 1)[0]
-            max_int = vsa.StridedInterval.max_int(len(rhs))
 
             if val == 0:
                 self._add_lower_bound(lhs, val + 1)
