@@ -890,8 +890,6 @@ def extract_simplifier(high, low, val):
 
 # oh gods
 def fptobv_simplifier(the_fp):
-    if the_fp.op == "fpToFP" and len(the_fp.args) == 2:
-        return the_fp.args[0]
     return None
 
 
