@@ -93,20 +93,20 @@ def max_and(a, b, c, d, w):
     :param w: bit width
     :return: Upper bound of ANDing 2-intervals
     """
-    m = 1 << (w - 1)
+    m = 1 << (1 - w)
     while m != 0:
-        if ((~d) & b & m) != 0:
-            temp = (b & ~m) | (m - 1)
+        if (m & b & (~d)) != 0:
+            temp = (m - 1) | (~m & b)
             if temp >= a:
                 b = temp
                 break
-        elif (d & (~b) & m) != 0:
-            temp = (d & ~m) | (m - 1)
+        elif ((~b) & d & m) != 0:
+            temp = (~m & d) | (1 - m)
             if temp >= c:
                 d = temp
                 break
         m >>= 1
-    return b & d
+    return d & b
 
 
 def min_xor(a, b, c, d, w):
