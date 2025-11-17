@@ -2873,11 +2873,11 @@ class StridedInterval(BackendObject):
                     ub = None
             elif (a_dir, b_dir) == (">=", "<="):
                 if b > a:
-                    lb = a
-                    ub = b
-                else:
                     lb = None
                     ub = None
+                else:
+                    lb = a
+                    ub = b
             elif (a_dir, b_dir) == ("<=", "<="):
                 ub = min(b, a)
                 lb = float("-inf")
