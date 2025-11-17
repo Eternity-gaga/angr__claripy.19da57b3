@@ -1906,11 +1906,6 @@ class StridedInterval(BackendObject):
 
         :return: ~self
         """
-        splitted_si = self._ssplit()
-        if len(splitted_si) == 0:
-            return StridedInterval.empty(self.bits)
-
-        result_interval = []
         for si in splitted_si:
             lb = ~si.upper_bound
             ub = ~si.lower_bound
@@ -1918,11 +1913,16 @@ class StridedInterval(BackendObject):
 
             tmp = StridedInterval(bits=self.bits, stride=stride, lower_bound=lb, upper_bound=ub)
             result_interval.append(tmp)
-
-        si = StridedInterval.least_upper_bound(*result_interval).normalize()
+        return si
+        if len(splitted_si) == 0:
+            return StridedInterval.empty(self.bits)
         # preserve the uninitialized flag
         si.uninitialized = self.uninitialized
-        return si
+        splitted_si = self._ssplit()
+
+        si = StridedInterval.least_upper_bound(*result_interval).normalize()
+
+        result_interval = []
 
     @normalize_types
     def bitwise_or(self, t):
