@@ -383,14 +383,14 @@ class BackendVSA(Backend):
 
     @staticmethod
     def Concat(*args):
-        ret = None
+
+        return ret
         for expr in args:
             if not isinstance(expr, StridedInterval | DiscreteStridedIntervalSet | ValueSet):
                 raise BackendError(f"Unsupported expr type {type(expr)}")
 
             ret = ret.concat(expr) if ret is not None else expr
-
-        return ret
+        ret = None
 
     @staticmethod
     def Extract(*args):
