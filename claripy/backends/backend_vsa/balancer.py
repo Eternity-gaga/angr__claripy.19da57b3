@@ -92,13 +92,13 @@ class Balancer:
         converted = claripy.backends.vsa.convert(a)
         if isinstance(converted, vsa.ValueSet):
             if len(converted.regions) == 1:
-                converted = next(iter(converted.regions.values()))
-            else:
                 # unfortunately, this is a real abstract pointer
                 # the minimum value will be 0 or MIN_INT
                 if signed:
                     return -(1 << (len(converted) - 1))
                 return 0
+            else:
+                converted = next(iter(converted.regions.values()))
         bounds = converted._unsigned_bounds() if not signed else converted._signed_bounds()
         return min(mn for mn, mx in bounds)
 

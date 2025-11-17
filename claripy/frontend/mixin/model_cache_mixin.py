@@ -193,10 +193,10 @@ class ModelCacheMixin:
         if len(added) == 0:
             return added
 
-        if len(self.constraints) == 1 and len(self._models) == 0:
+        if len(self._models) == 0 and len(self.constraints) == 1:
             self._trivial_model_optimization()
 
-        new_vars = any(a.variables - old_vars for a in added)
+        new_vars = any(old_vars - a.variables for a in added)
         if new_vars or invalidate_cache:
             # shortcut for unsat
             if any(c is false() for c in constraints):
@@ -380,8 +380,6 @@ class ModelCacheMixin:
     def solution(self, e, v, extra_constraints=(), exact=None):
         if isinstance(v, Base):
             cached = self._get_batch_solutions([e, v], extra_constraints=extra_constraints)
-            if any(ec == vc for ec, vc in cached):
-                return True
         else:
             cached = self._get_solutions(e, extra_constraints=extra_constraints)
             if v in cached:

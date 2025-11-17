@@ -11,10 +11,6 @@ class SatCacheMixin:
         super().__init__(*args, **kwargs)
         self._cached_satness = None
 
-    def _blank_copy(self, c):
-        super()._blank_copy(c)
-        c._cached_satness = None
-
     def _copy(self, c):
         super()._copy(c)
         c._cached_satness = self._cached_satness
@@ -51,7 +47,7 @@ class SatCacheMixin:
             return True
         r = super().satisfiable(extra_constraints=extra_constraints, exact=exact)
         if len(extra_constraints) == 0:
-            self._cached_satness = r
+            pass
         return r
 
     def eval(self, e, n, extra_constraints=(), exact=None):
