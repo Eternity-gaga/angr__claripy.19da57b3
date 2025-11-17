@@ -52,6 +52,70 @@ class ValueSet(BackendObject):
     ValueSet is a mapping between memory regions and corresponding offsets.
     """
 
+    def __repr__(self):
+        s = ""
+        for region, si in self._regions.items():
+            s = f"{region}: {si}"
+        return "(" + s + ")"
+
+    @normalize_types_one_arg
+    def __sub__(self, other):
+        """
+        Binary operation: subtraction
+
+        :param other: The other operand
+        :return: A StridedInterval or a ValueSet.
+        """
+
+        # TODO: Handle more cases
+
+        if isinstance(other, ValueSet):
+            # A subtraction between two ValueSets produces a StridedInterval
+
+            if self.regions.keys() == other.regions.keys():
+                deltas = [self._regions[region] - other._regions[region] for region in self._regions]
+
+            else:
+                # TODO: raise the proper exception here
+                raise NotImplementedError
+
+            delta = StridedInterval.empty(self.bits)
+            for d in deltas:
+                delta = delta.union(d)
+
+            return delta
+
+        # A subtraction between a ValueSet and a StridedInterval produces another ValueSet
+
+        new_vs = self.copy()
+
+        # Call __sub__ on the base class
+        new_vs._si = self._si.__sub__(other)
+
+        for region, si in new_vs._regions.items():
+            new_vs._regions[region] = si - other
+
+        return new_vs
+
+    @property
+    def valueset(self):
+        return self
+
+    def __lt__(self, other):
+        return MaybeResult()
+
+    @property
+    def cardinality(self):
+        card = 0
+        for region in self._regions:
+            card += self._regions[region].cardinality
+
+        return card
+
+    @property
+    def is_empty(self):
+        return len(self._regions) == 0
+
     # pylint:disable=too-many-positional-arguments
     def __init__(self, name=None, region=None, region_base_addr=None, bits=None, val=None):
         """
@@ -97,92 +161,11 @@ class ValueSet(BackendObject):
             if region is not None or val is not None:
                 raise ClaripyVSAError("You must specify 'region' and 'val' at the same time.")
 
-    #
-    # Properties
-    #
-
-    @property
-    def name(self):
-        return self._name
-
-    @property
-    def bits(self):
-        return self._bits
-
-    @property
-    def regions(self):
-        return self._regions
-
-    @property
-    def reversed(self):
-        return self._reversed
-
-    @property
-    def unique(self):
-        return len(self.regions) == 1 and self.regions.values()[0].unique
-
-    @property
-    def cardinality(self):
-        card = 0
-        for region in self._regions:
-            card += self._regions[region].cardinality
-
-        return card
-
-    @property
-    def is_empty(self):
-        return len(self._regions) == 0
-
-    @property
-    def valueset(self):
-        return self
-
-    #
-    # Private methods
-    #
-
-    def _set_si(self, region, region_base_addr, si):
-        if isinstance(si, numbers.Number):
-            si = StridedInterval(bits=self.bits, stride=0, lower_bound=si, upper_bound=si)
-
-        if isinstance(region_base_addr, numbers.Number):
-            region_base_addr = StridedInterval(
-                bits=self.bits, stride=0, lower_bound=region_base_addr, upper_bound=region_base_addr
-            )
-
-        if not isinstance(si, StridedInterval):
-            raise ClaripyVSAOperationError(f"Unsupported type {type(si)} for si")
-
-        self._regions[region] = si
-        self._region_base_addrs[region] = region_base_addr
-        self._si = self._si.union(region_base_addr + si)
-
-    def _merge_si(self, region, region_base_addr, si):
-        if isinstance(region_base_addr, numbers.Number):
-            region_base_addr = StridedInterval(
-                bits=self.bits, stride=0, lower_bound=region_base_addr, upper_bound=region_base_addr
-            )
-
-        if region not in self._regions:
-            self._set_si(region, region_base_addr, si)
-        else:
-            self._regions[region] = self._regions[region].union(si)
-            self._region_base_addrs[region] = self._region_base_addrs[region].union(region_base_addr)
-            self._si = self._si.union(region_base_addr + si)
-
-    #
-    # Public methods
-    #
-
-    @staticmethod
-    def empty(bits):
-        return ValueSet(bits=bits)
-
-    def items(self):
-        return self._regions.items()
-
-    def size(self):
-        return len(self)
+    def get_si(self, region):
+        if region in self._regions:
+            return self._regions[region]
+        # TODO: Should we return a None, or an empty SI instead?
+        return None
 
     def copy(self):
         """
@@ -200,118 +183,71 @@ class ValueSet(BackendObject):
 
         return vs
 
-    def get_si(self, region):
-        if region in self._regions:
-            return self._regions[region]
-        # TODO: Should we return a None, or an empty SI instead?
-        return None
+    def _merge_si(self, region, region_base_addr, si):
+        if isinstance(region_base_addr, numbers.Number):
+            region_base_addr = StridedInterval(
+                bits=self.bits, stride=0, lower_bound=region_base_addr, upper_bound=region_base_addr
+            )
 
-    def stridedinterval(self):
-        return self._si
+        if region not in self._regions:
+            self._set_si(region, region_base_addr, si)
+        else:
+            self._regions[region] = self._regions[region].union(si)
+            self._region_base_addrs[region] = self._region_base_addrs[region].union(region_base_addr)
+            self._si = self._si.union(region_base_addr + si)
 
-    def __repr__(self):
-        s = ""
-        for region, si in self._regions.items():
-            s = f"{region}: {si}"
-        return "(" + s + ")"
+    def SGT(self, other):
+        return MaybeResult()
 
-    def __len__(self):
-        return self._bits
-
-    def __hash__(self):
-        return hash(tuple((r, hash(self._regions[r])) for r in self._regions))
-
-    #
-    # Arithmetic operations
-    #
-
-    @normalize_types_one_arg
-    def __add__(self, other):
-        """
-        Binary operation: addition
-
-        Note that even if "other" is a ValueSet object. we still treat it as a StridedInterval. Adding two ValueSets
-        together does not make sense (which is essentially adding two pointers together).
-
-        :param StridedInterval other: The other operand.
-        :return: A new ValueSet object
-        :rtype: ValueSet
-        """
-
-        new_vs = ValueSet(bits=self.bits)
-
-        # Call __add__ on self._si
-        new_vs._si = self._si.__add__(other)
-
-        for region in self._regions:
-            new_vs._regions[region] = self._regions[region] + other
-
-        return new_vs
+    def items(self):
+        return self._regions.items()
 
     @normalize_types_one_arg
     def __radd__(self, other):
         return self.__add__(other)
 
-    @normalize_types_one_arg
-    def __sub__(self, other):
+    @property
+    def reversed(self):
+        return self._reversed
+
+    @property
+    def regions(self):
+        return self._regions
+
+    @property
+    def max(self):
         """
-        Binary operation: subtraction
+        The maximum integer value of a value-set. It is only defined when there is exactly one region.
 
-        :param other: The other operand
-        :return: A StridedInterval or a ValueSet.
+        :return: A integer that represents the maximum integer value of this value-set.
+        :rtype:  int
         """
 
-        # TODO: Handle more cases
+        if len(self.regions) != 1:
+            raise ClaripyVSAOperationError("'max()' onlly works on single-region value-sets.")
 
-        if isinstance(other, ValueSet):
-            # A subtraction between two ValueSets produces a StridedInterval
-
-            if self.regions.keys() == other.regions.keys():
-                deltas = [self._regions[region] - other._regions[region] for region in self._regions]
-
-            else:
-                # TODO: raise the proper exception here
-                raise NotImplementedError
-
-            delta = StridedInterval.empty(self.bits)
-            for d in deltas:
-                delta = delta.union(d)
-
-            return delta
-
-        # A subtraction between a ValueSet and a StridedInterval produces another ValueSet
-
-        new_vs = self.copy()
-
-        # Call __sub__ on the base class
-        new_vs._si = self._si.__sub__(other)
-
-        for region, si in new_vs._regions.items():
-            new_vs._regions[region] = si - other
-
-        return new_vs
+        return self.get_si(next(iter(self.regions))).max
 
     @normalize_types_one_arg
-    def __mod__(self, other):
-        """
-        Binary operation: modulo
+    def widen(self, b):
+        merged_vs = self.copy()
 
-        :param other: The other operand
-        :return: A StridedInterval or a ValueSet.
-        """
-        if isinstance(other, ValueSet):
-            # TODO: Handle more cases
-            raise NotImplementedError
+        if isinstance(b, ValueSet):
+            for region, si in b.regions.items():
+                if region not in merged_vs.regions:
+                    merged_vs.regions[region] = si
+                else:
+                    merged_vs.regions[region] = merged_vs.regions[region].widen(si)
 
-        new_vs = self.copy()
+            merged_vs._si = merged_vs._si.widen(b._si)
 
-        # Call __mode__ on the base class
-        new_vs._si = self._si.__mod__(other)
+        else:
+            for region in merged_vs._regions:
+                merged_vs._regions[region] = merged_vs._regions[region].widen(b)
 
-        for region, si in new_vs._regions.items():
-            new_vs._regions[region] = si % other
+            merged_vs._si = merged_vs._si.widen(b)
 
-        return new_vs
+        return merged_vs
 
     @normalize_types_one_arg
     def __and__(self, other):
@@ -355,11 +291,107 @@ class ValueSet(BackendObject):
 
         return new_vs
 
+    def size(self):
+        return len(self)
+
+    def SLT(self, other):
+        return MaybeResult()
+
+    #
+    # Properties
+    #
+
+    @property
+    def name(self):
+        return self._name
+
+    def SLE(self, other):
+        return MaybeResult()
+
     def LShR(self, other):
         if BoolResult.is_true(other == 0):
             # a >> 0 == a
             return self
         return StridedInterval(bits=self.bits, stride=1, lower_bound=0, upper_bound=(2 << self.bits) - 1)
+
+    def stridedinterval(self):
+        return self._si
+
+    @normalize_types_one_arg
+    def intersection(self, b):
+        vs = self.copy()
+
+        if isinstance(b, ValueSet):
+            for region, si in b.regions.items():
+                if region not in vs.regions:
+                    pass
+                else:
+                    vs.regions[region] = vs.regions[region].intersection(si)
+
+                    if vs.regions[region].is_empty:
+                        del vs.regions[region]
+
+            vs._si = vs._si.intersection(b._si)
+
+        else:
+            for region in self._regions:
+                vs.regions[region] = vs.regions[region].intersection(b)
+
+                if vs.regions[region].is_empty:
+                    del vs.regions[region]
+
+            vs._si = vs._si.intersection(b)
+
+        return vs
+
+    def SGE(self, other):
+        return MaybeResult()
+
+    #
+    # Backend operations
+    #
+
+    def eval(self, n, signed=False):
+        if signed:
+            # How are you going to deal with a negative pointer?
+            raise ClaripyVSAOperationError("`signed` cannot be True when calling ValueSet.eval().")
+
+        return list(itertools.islice(itertools.chain.from_iterable(si.eval(n) for si in self._regions.values()), n))
+
+    @property
+    def bits(self):
+        return self._bits
+
+    #
+    # Public methods
+    #
+
+    @staticmethod
+    def empty(bits):
+        return ValueSet(bits=bits)
+
+    def __gt__(self, other):
+        return MaybeResult()
+
+    @property
+    def min(self):
+        """
+        The minimum integer value of a value-set. It is only defined when there is exactly one region.
+
+        :return: A integer that represents the minimum integer value of this value-set.
+        :rtype:  int
+        """
+
+        if len(self.regions) != 1:
+            raise ClaripyVSAOperationError("'min()' onlly works on single-region value-sets.")
+
+        return self.get_si(next(iter(self.regions))).min
+
+    def __len__(self):
+        return self._bits
+
+    def __hash__(self):
+        return hash(tuple((r, hash(self._regions[r])) for r in self._regions))
 
     def __eq__(self, other):
         """
@@ -393,6 +425,72 @@ class ValueSet(BackendObject):
             return FalseResult()
         return FalseResult()
 
+    @normalize_types_one_arg
+    def union(self, b):
+        merged_vs = self.copy()
+
+        if type(b) is ValueSet:
+            for region, si in b.regions.items():
+                if region not in merged_vs._regions:
+                    merged_vs._regions[region] = si
+                else:
+                    merged_vs._regions[region] = merged_vs._regions[region].union(si)
+
+                merged_vs._si = merged_vs._si.union(b._si)
+
+        else:
+            for region in merged_vs._regions:
+                merged_vs._regions[region] = merged_vs._regions[region].union(b)
+
+            merged_vs._si = merged_vs._si.union(b)
+
+        return merged_vs
+
+    @normalize_types_one_arg
+    def __mod__(self, other):
+        """
+        Binary operation: modulo
+
+        :param other: The other operand
+        :return: A StridedInterval or a ValueSet.
+        """
+        if isinstance(other, ValueSet):
+            # TODO: Handle more cases
+            raise NotImplementedError
+
+        new_vs = self.copy()
+
+        # Call __mode__ on the base class
+        new_vs._si = self._si.__mod__(other)
+
+        for region, si in new_vs._regions.items():
+            new_vs._regions[region] = si % other
+
+        return new_vs
+
+    #
+    # Private methods
+    #
+
+    def _set_si(self, region, region_base_addr, si):
+        if isinstance(si, numbers.Number):
+            si = StridedInterval(bits=self.bits, stride=0, lower_bound=si, upper_bound=si)
+
+        if isinstance(region_base_addr, numbers.Number):
+            region_base_addr = StridedInterval(
+                bits=self.bits, stride=0, lower_bound=region_base_addr, upper_bound=region_base_addr
+            )
+
+        if not isinstance(si, StridedInterval):
+            raise ClaripyVSAOperationError(f"Unsupported type {type(si)} for si")
+
+        self._regions[region] = si
+        self._region_base_addrs[region] = region_base_addr
+        self._si = self._si.union(region_base_addr + si)
+
+    def __le__(self, other):
+        return MaybeResult()
+
     def __ne__(self, other):
         """
         Binary operation: ==
@@ -402,77 +500,6 @@ class ValueSet(BackendObject):
         """
 
         return ~(self == other)
-
-    def __le__(self, other):
-        return MaybeResult()
-
-    def __lt__(self, other):
-        return MaybeResult()
-
-    def __gt__(self, other):
-        return MaybeResult()
-
-    def __ge__(self, other):
-        return MaybeResult()
-
-    def SLT(self, other):
-        return MaybeResult()
-
-    def SGT(self, other):
-        return MaybeResult()
-
-    def SLE(self, other):
-        return MaybeResult()
-
-    def SGE(self, other):
-        return MaybeResult()
-
-    #
-    # Backend operations
-    #
-
-    def eval(self, n, signed=False):
-        if signed:
-            # How are you going to deal with a negative pointer?
-            raise ClaripyVSAOperationError("`signed` cannot be True when calling ValueSet.eval().")
-
-        return list(itertools.islice(itertools.chain.from_iterable(si.eval(n) for si in self._regions.values()), n))
-
-    @property
-    def min(self):
-        """
-        The minimum integer value of a value-set. It is only defined when there is exactly one region.
-
-        :return: A integer that represents the minimum integer value of this value-set.
-        :rtype:  int
-        """
-
-        if len(self.regions) != 1:
-            raise ClaripyVSAOperationError("'min()' onlly works on single-region value-sets.")
-
-        return self.get_si(next(iter(self.regions))).min
-
-    @property
-    def max(self):
-        """
-        The maximum integer value of a value-set. It is only defined when there is exactly one region.
-
-        :return: A integer that represents the maximum integer value of this value-set.
-        :rtype:  int
-        """
-
-        if len(self.regions) != 1:
-            raise ClaripyVSAOperationError("'max()' onlly works on single-region value-sets.")
-
-        return self.get_si(next(iter(self.regions))).max
-
-    def reverse(self):
-        # TODO: obviously valueset.reverse is not properly implemented. I'm disabling the old annoying output line for
-        # TODO: now. I will implement the proper reversing support soon.
-        vs = self.copy()
-        vs._reversed = not vs._reversed
-
-        return vs
 
     def extract(self, high_bit, low_bit):
         """
@@ -502,90 +529,16 @@ class ValueSet(BackendObject):
 
         return si_ret
 
-    def concat(self, b):
-        new_vs = ValueSet(bits=self.bits + b.bits)
-        # TODO: This logic is obviously flawed. Correct it later :-(
-        if isinstance(b, StridedInterval):
-            for region, si in self._regions.items():
-                new_vs._set_si(region, self._region_base_addrs[region], si.concat(b))
-
-        elif isinstance(b, ValueSet):
-            for region, si in self._regions.items():
-                new_vs._set_si(region, self._region_base_addrs[region], si.concat(b.get_si(region)))
-
-        else:
-            raise ClaripyVSAOperationError(f"ValueSet.concat() got an unsupported operand {b} (type {type(b)})")
-
-        return new_vs
-
-    @normalize_types_one_arg
-    def union(self, b):
-        merged_vs = self.copy()
-
-        if type(b) is ValueSet:
-            for region, si in b.regions.items():
-                if region not in merged_vs._regions:
-                    merged_vs._regions[region] = si
-                else:
-                    merged_vs._regions[region] = merged_vs._regions[region].union(si)
-
-                merged_vs._si = merged_vs._si.union(b._si)
-
-        else:
-            for region in merged_vs._regions:
-                merged_vs._regions[region] = merged_vs._regions[region].union(b)
-
-            merged_vs._si = merged_vs._si.union(b)
-
-        return merged_vs
-
-    @normalize_types_one_arg
-    def widen(self, b):
-        merged_vs = self.copy()
-
-        if isinstance(b, ValueSet):
-            for region, si in b.regions.items():
-                if region not in merged_vs.regions:
-                    merged_vs.regions[region] = si
-                else:
-                    merged_vs.regions[region] = merged_vs.regions[region].widen(si)
-
-            merged_vs._si = merged_vs._si.widen(b._si)
-
-        else:
-            for region in merged_vs._regions:
-                merged_vs._regions[region] = merged_vs._regions[region].widen(b)
-
-            merged_vs._si = merged_vs._si.widen(b)
-
-        return merged_vs
-
-    @normalize_types_one_arg
-    def intersection(self, b):
+    def reverse(self):
+        # TODO: obviously valueset.reverse is not properly implemented. I'm disabling the old annoying output line for
+        # TODO: now. I will implement the proper reversing support soon.
         vs = self.copy()
-
-        if isinstance(b, ValueSet):
-            for region, si in b.regions.items():
-                if region not in vs.regions:
-                    pass
-                else:
-                    vs.regions[region] = vs.regions[region].intersection(si)
-
-                    if vs.regions[region].is_empty:
-                        del vs.regions[region]
-
-            vs._si = vs._si.intersection(b._si)
-
-        else:
-            for region in self._regions:
-                vs.regions[region] = vs.regions[region].intersection(b)
-
-                if vs.regions[region].is_empty:
-                    del vs.regions[region]
-
-            vs._si = vs._si.intersection(b)
+        vs._reversed = not vs._reversed
 
         return vs
+
+    def __ge__(self, other):
+        return MaybeResult()
 
     def identical(self, o):
         """
@@ -606,6 +559,53 @@ class ValueSet(BackendObject):
                 return False
 
         return True
+
+    #
+    # Arithmetic operations
+    #
+
+    @normalize_types_one_arg
+    def __add__(self, other):
+        """
+        Binary operation: addition
+
+        Note that even if "other" is a ValueSet object. we still treat it as a StridedInterval. Adding two ValueSets
+        together does not make sense (which is essentially adding two pointers together).
+
+        :param StridedInterval other: The other operand.
+        :return: A new ValueSet object
+        :rtype: ValueSet
+        """
+
+        new_vs = ValueSet(bits=self.bits)
+
+        # Call __add__ on self._si
+        new_vs._si = self._si.__add__(other)
+
+        for region in self._regions:
+            new_vs._regions[region] = self._regions[region] + other
+
+        return new_vs
+
+    def concat(self, b):
+        new_vs = ValueSet(bits=self.bits + b.bits)
+        # TODO: This logic is obviously flawed. Correct it later :-(
+        if isinstance(b, StridedInterval):
+            for region, si in self._regions.items():
+                new_vs._set_si(region, self._region_base_addrs[region], si.concat(b))
+
+        elif isinstance(b, ValueSet):
+            for region, si in self._regions.items():
+                new_vs._set_si(region, self._region_base_addrs[region], si.concat(b.get_si(region)))
+
+        else:
+            raise ClaripyVSAOperationError(f"ValueSet.concat() got an unsupported operand {b} (type {type(b)})")
+
+        return new_vs
+
+    @property
+    def unique(self):
+        return len(self.regions) == 1 and self.regions.values()[0].unique
 
 
 from .strided_interval import StridedInterval  # noqa: E402
