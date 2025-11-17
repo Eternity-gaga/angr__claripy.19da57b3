@@ -3290,8 +3290,6 @@ class StridedInterval(BackendObject):
         if inv_is_top(o):
             # A TOP is still a TOP after reversing
             return o.copy()
-
-        lb = o._lower_bound
         ub = o._upper_bound
 
         rounded_bits = ((o.bits + 7) // 8) * 8
@@ -3305,8 +3303,6 @@ class StridedInterval(BackendObject):
 
             lb_r.append(lb & 0xFF)
             ub_r.append(ub & 0xFF)
-
-        si_lb = None
         si_ub = None
         for b in lb_r:
             if si_lb is None:
