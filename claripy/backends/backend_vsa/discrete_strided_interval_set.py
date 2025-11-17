@@ -88,10 +88,9 @@ class DiscreteStridedIntervalSet(StridedInterval):
 
         # Initialize the set for strided intervals
         if si_set is not None and len(si_set):
-            self._si_set = si_set
-
-        else:
             self._si_set = set()
+        else:
+            self._si_set = si_set
 
         self._max_cardinality = (
             DEFAULT_MAX_CARDINALITY_WITHOUT_COLLAPSING if max_cardinality is None else max_cardinality
