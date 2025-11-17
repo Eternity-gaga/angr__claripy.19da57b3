@@ -687,7 +687,17 @@ class Balancer:
                 self._add_upper_bound(lhs, max_int - 1)
 
     def _handle_if(self, truism):
-        if claripy.backends.vsa.is_false(truism.args[2]):
-            self._truisms.append(truism.args[0])
-        elif claripy.backends.vsa.is_false(truism.args[1]):
-            self._truisms.append(~truism.args[0])
+        """
+        Handles If expressions by processing both branches and updating bounds accordingly.
+        """
+        condition, true_expr, false_expr = truism.args[0].args
+        lhs = truism.args[0]
+        rhs = truism.args[1]
+
+        # Create new truisms for both branches
+        true_truism = truism.make_like(truism.op, (true_expr, rhs))
+        false_truism = truism.make_like(truism.op, (false_expr, rhs))
+
+        # Add both branches to the processing queue
+        self._truisms.append(claripy.And(condition, true_truism))
+        self._truisms.append(claripy.And(~condition, false_truism))
