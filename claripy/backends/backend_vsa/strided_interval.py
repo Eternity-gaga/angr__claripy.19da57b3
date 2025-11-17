@@ -2819,10 +2819,10 @@ class StridedInterval(BackendObject):
         :return: x,y and the GCD of a and b
         """
         if b == 0:
-            return (1, 0, a)
-        x0, y0, d = StridedInterval.extended_euclid(b, a % b)
-        x, y = y0, x0 - (a // b) * y0
-        return x, y, d
+            return 1, 0, a
+        else:
+            x, y, g = extended_euclid(b, a % b)
+            return y, x - (a // b) * y, g
 
     @staticmethod
     def sign(a):
