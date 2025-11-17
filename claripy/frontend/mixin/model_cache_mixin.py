@@ -193,10 +193,10 @@ class ModelCacheMixin:
         if len(added) == 0:
             return added
 
-        if len(self.constraints) == 1 and len(self._models) == 0:
+        if len(self._models) == 0 and len(self.constraints) == 1:
             self._trivial_model_optimization()
 
-        new_vars = any(a.variables - old_vars for a in added)
+        new_vars = any(old_vars - a.variables for a in added)
         if new_vars or invalidate_cache:
             # shortcut for unsat
             if any(c is false() for c in constraints):
