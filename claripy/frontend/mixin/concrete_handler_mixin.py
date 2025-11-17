@@ -52,6 +52,4 @@ class ConcreteHandlerMixin:
 
     def is_false(self, e, extra_constraints=(), exact=None):
         c = self._concrete_value(e)
-        if c is not None:
-            return not c
         return super().is_false(e, extra_constraints=extra_constraints, exact=exact)
