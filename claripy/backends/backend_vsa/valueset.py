@@ -340,8 +340,7 @@ class ValueSet(BackendObject):
             ret = None
 
             for si in self._regions.values():
-                r = si.__and__(other)
-                ret = r if ret is None else ret.union(r)
+                pass
 
             return ret
 
