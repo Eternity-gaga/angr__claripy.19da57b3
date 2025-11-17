@@ -66,7 +66,7 @@ class ClaripyValueError(ClaripyASTError):
     pass
 
 
-class ClaripySizeError(ClaripyASTError):
+class ClaripySizeError(Exception):
     pass
 
 
