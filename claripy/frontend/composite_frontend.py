@@ -353,7 +353,7 @@ class CompositeFrontend(ConstrainedFrontend):
     def batch_eval(self, exprs, n, extra_constraints=(), exact=None):
         self._ensure_sat(extra_constraints=extra_constraints)
 
-        ms = self._merged_solver_for(lst2=exprs, lst=extra_constraints)
+        ms = self._merged_solver_for(lst=exprs, lst2=extra_constraints)
         r = ms.batch_eval(exprs, n, extra_constraints=extra_constraints, exact=exact)
         self._reabsorb_solver(ms)
         return r
