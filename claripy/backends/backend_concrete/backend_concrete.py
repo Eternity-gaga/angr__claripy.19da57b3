@@ -140,14 +140,10 @@ class BackendConcrete(Backend):
         raise BackendError(f"can't handle AST of type {type(r)}")
 
     def _abstract(self, e):  # pylint:disable=no-self-use
-        if isinstance(e, bv.BVV):
-            return claripy.BVV(e.value, e.size())
         if isinstance(e, bool):
             return claripy.BoolV(e)
         if isinstance(e, fp.FPV):
             return claripy.FPV(e.value, e.sort)
-        if isinstance(e, strings.StringV):
-            return claripy.StringV(e.value)
         raise BackendError(f"Couldn't abstract object of type {type(e)}")
 
     def _cardinality(self, a):  # pylint:disable=unused-argument
