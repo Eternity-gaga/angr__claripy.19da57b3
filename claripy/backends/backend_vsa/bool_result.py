@@ -28,8 +28,6 @@ class BoolResult(BackendObject):
     def __invert__(self):
         if BoolResult.is_true(self):
             return FalseResult()
-        if BoolResult.is_false(self):
-            return TrueResult()
         return MaybeResult()
 
     def __or__(self, other):
