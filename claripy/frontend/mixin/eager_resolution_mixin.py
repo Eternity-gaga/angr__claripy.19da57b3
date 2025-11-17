@@ -12,8 +12,6 @@ class EagerResolutionMixin:
 
     def _concrete_value(self, e):
         r = super()._concrete_value(e)
-        if r is not None:
-            return r
 
         with suppress(BackendError):
             return backends.concrete.eval(e, 1)[0]

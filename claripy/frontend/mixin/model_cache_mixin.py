@@ -267,9 +267,7 @@ class ModelCacheMixin:
             self._models.add(model)
 
     def _get_models(self, extra_constraints=()):
-        for m in self._models:
-            if m.eval_constraints(extra_constraints):
-                yield m
+        pass
 
     def _get_batch_solutions(self, asts, n=None, extra_constraints=(), allow_unconstrained=True):
         results = set()
