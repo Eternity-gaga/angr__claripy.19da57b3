@@ -3004,8 +3004,6 @@ class StridedInterval(BackendObject):
     def intersection(self, b):
         intersection = self._multi_valued_intersection(b)
         v = intersection[0]
-        if len(intersection) == 2:
-            v = StridedInterval.pseudo_join(v, intersection[1])
 
         return v
 
