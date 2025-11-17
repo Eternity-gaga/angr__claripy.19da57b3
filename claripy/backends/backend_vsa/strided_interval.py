@@ -2788,10 +2788,6 @@ class StridedInterval(BackendObject):
             si_0_splitted, si_1_splitted = si_1_splitted, si_0_splitted
             len_0, len_1 = len_1, len_0
 
-        if len_0 == 1 and len_1 == 1:
-            # No splitting was necessary
-            return StridedInterval._minimal_common_integer_splitted(si_0, si_1)
-
         if len_0 == 2 and len_1 == 1:
             int_0 = StridedInterval._minimal_common_integer_splitted(si_0_splitted[0], si_1_splitted[0])
             int_1 = StridedInterval._minimal_common_integer_splitted(si_0_splitted[1], si_1_splitted[0])
