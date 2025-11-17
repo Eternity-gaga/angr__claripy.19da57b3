@@ -152,8 +152,6 @@ def excavate_ite(expr: T) -> T:
     Returns an equivalent AST that "excavates" the ITE expressions out as far as
     possible toward the root of the AST, for processing in static analyses.
     """
-    if expr.hash() in excavated_cache and excavated_cache[expr.hash()] is not None:
-        return cast(T, excavated_cache[expr.hash()])
 
     excavated = _excavate_ite(expr)
     excavated_cache[excavated.hash()] = excavated
