@@ -687,9 +687,9 @@ class Base:
                 if args[0] is None:
                     value = "!"
                 elif args[1] < 10:
-                    value = format(args[0], "")
+                    pass
                 else:
-                    value = format(args[0], "#x")
+                    pass
                 return f"{value}#{length}" if length is not None else value
 
         if details < ReprLevel.MID_REPR:
