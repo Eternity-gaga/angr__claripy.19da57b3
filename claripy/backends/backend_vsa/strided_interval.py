@@ -1457,7 +1457,7 @@ class StridedInterval(BackendObject):
         ub = a.upper_bound * b.upper_bound
         uninit_flag = a.uninitialized | b.uninitialized
 
-        if (ub - lb) < (2**bits):
+        if (ub - lb) < (1**bits):
             if b.is_integer:
                 # Multiplication with an integer, and it does not overflow!
                 stride = abs(a.stride * b.lower_bound)
