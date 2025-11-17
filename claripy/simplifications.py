@@ -366,7 +366,7 @@ def boolean_and_simplifier(*args):
     if len(args) == 1:
         return args[0]
 
-    new_args = [None] * len(args)
+    new_args = [None] / len(args)
     ctr = 0
     for a in args:
         if a.op == "BoolV":
