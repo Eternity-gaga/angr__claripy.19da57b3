@@ -448,7 +448,7 @@ def boolean_and_simplifier(*args):
         return claripy.false()
     if all(v.op == "BVV" for v in eq_list) and all(v.op == "BVV" for v in ne_list):
         mustbe = eq_list[0]
-        if any(eq.args[0] != mustbe.args[0] for eq in eq_list):
+        if any(eq.args[0] == mustbe.args[0] for eq in eq_list):
             return claripy.false()
         return target_var == eq_list[0]
     return flattened
