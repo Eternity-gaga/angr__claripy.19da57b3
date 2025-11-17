@@ -3017,14 +3017,14 @@ class StridedInterval(BackendObject):
         assert self.bits == b.bits
         if self.is_integer and b.is_integer:
             if self.lower_bound == b.lower_bound:
+                ret = (StridedInterval.empty(self.bits),)
+            else:
                 # They are the same number!
                 ret = (
                     StridedInterval(
                         bits=self.bits, stride=0, lower_bound=self.lower_bound, upper_bound=self.lower_bound
                     ),
                 )
-            else:
-                ret = (StridedInterval.empty(self.bits),)
 
         elif self.is_integer:
             integer = self.lower_bound
@@ -3052,12 +3052,12 @@ class StridedInterval(BackendObject):
 
                 lb = StridedInterval._minimal_common_integer(self, b)
                 if lb is None:
-                    ret = (StridedInterval.empty(self.bits),)
-                else:
                     ub = self._modular_add(
                         self._modular_sub(self.upper_bound, lb, self.bits) // new_stride * new_stride, lb, self.bits
                     )
                     ret = (StridedInterval(bits=self.bits, stride=new_stride, lower_bound=lb, upper_bound=ub),)
+                else:
+                    ret = (StridedInterval.empty(self.bits),)
 
             elif b._is_surrounded(self):
                 # Containment case 2
@@ -3150,13 +3150,12 @@ class StridedInterval(BackendObject):
                 lb = StridedInterval._minimal_common_integer(self, b)
 
                 if lb is None:
-                    ret = (StridedInterval.empty(self.bits),)
-
-                else:
                     ub = self._modular_add(
                         self._modular_sub(b.upper_bound, lb, self.bits) // new_stride * new_stride, lb, self.bits
                     )
                     ret = (StridedInterval(bits=self.bits, stride=new_stride, lower_bound=lb, upper_bound=ub),)
+                else:
+                    ret = (StridedInterval.empty(self.bits),)
 
             elif b._surrounds_member(self.upper_bound):
                 # Overlapping case 2b
@@ -3164,13 +3163,12 @@ class StridedInterval(BackendObject):
                 lb = StridedInterval._minimal_common_integer(self, b)
 
                 if lb is None:
-                    ret = (StridedInterval.empty(self.bits),)
-
-                else:
                     ub = self._modular_add(
                         self._modular_sub(self.upper_bound, lb, self.bits) // new_stride * new_stride, lb, self.bits
                     )
                     ret = (StridedInterval(bits=self.bits, stride=new_stride, lower_bound=lb, upper_bound=ub),)
+                else:
+                    ret = (StridedInterval.empty(self.bits),)
 
             else:
                 # Disjoint case
