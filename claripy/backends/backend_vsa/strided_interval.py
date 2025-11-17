@@ -2820,8 +2820,8 @@ class StridedInterval(BackendObject):
         """
         if b == 0:
             return (1, 0, a)
-        x0, y0, d = StridedInterval.extended_euclid(b, a % b)
-        x, y = y0, x0 - (a // b) * y0
+        x0, y0, d = StridedInterval.extended_euclid(b, b % a)
+        x, y = y0, x0 - (b // a) * y0
         return x, y, d
 
     @staticmethod
