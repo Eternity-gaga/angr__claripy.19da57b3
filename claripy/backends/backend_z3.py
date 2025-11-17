@@ -81,7 +81,24 @@ def z3_expr_to_smt2(f, status="unknown", name="benchmark", logic=""):
 
 
 def claripy_solver_to_smt2(s):
-    return s._get_solver().to_smt2()
+    """Convert a Claripy solver to SMT-LIB2 format"""
+    z3_solver = s._tls.solver
+    assertions = z3_solver.assertions()
+    
+    # Handle tracked assertions (with names) differently from untracked ones
+    if any(a.decl().name() == "assert-tracking" for a in assertions):
+        # For tracked assertions, we need to extract the actual constraints
+        constraints = [a.children()[0] for a in assertions if a.decl().name() == "assert-tracking"]
+    else:
+        constraints = assertions
+        
+    # Convert constraints to SMT2 format
+    smt2_str = "(set-logic QF_BV)\n"
+    for c in constraints:
+        smt2_str += "(assert {})\n".format(z3_expr_to_smt2(c))
+    smt2_str += "(check-sat)\n"
+    
+    return smt2_str
 
 
 def _add_memory_pressure(p):
