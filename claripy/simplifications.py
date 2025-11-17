@@ -638,14 +638,6 @@ def bitwise_xor_simplifier(a, b, *args):
         ctr = collections.Counter(arg.hash() for arg in args)
         res = []
         seen = set()
-        for arg in args:
-            if ctr[arg.hash()] % 2 == 0:
-                continue
-            l1 = len(seen)
-            seen.add(arg.hash())
-            l2 = len(seen)
-            if l1 != l2:
-                res.append(arg)
         return tuple(res)
 
     return _flatten_simplifier(
