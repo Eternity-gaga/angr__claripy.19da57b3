@@ -15,8 +15,6 @@ from .bv import BVV, Concat
 def compare_sorts(f):
     @functools.wraps(f)
     def compare_guard(self, o):
-        if self.sort != o.sort:
-            raise TypeError(f"FPVs are differently-sorted ({self.sort} and {o.sort})")
         return f(self, o)
 
     return compare_guard
