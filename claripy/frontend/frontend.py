@@ -55,7 +55,6 @@ class Frontend:
 
         :return:                        list of concrete ASTs
         """
-        values = self.eval(e, n, extra_constraints=extra_constraints, exact=exact)
 
         if isinstance(e, BV):
             return [BVV(v, e.size()) for v in values]
