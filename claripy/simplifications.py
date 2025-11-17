@@ -1042,13 +1042,8 @@ def zeroext_extract_comparing_against_constant_simplifier(op, a, b):
     if a.op != "Extract" or a.args[1] != 0:
         return None
 
-    highbits_are_zeros = False
-
     a_hi, _, a_arg = a.args
-    a_inner_expr = None
     if a_arg.op == "Concat" and len(a_arg.args) == 2:
-        a_concat_expr0 = a_arg.args[0]
-        a_inner_expr = a_arg.args[1]
         # equivalent to ZeroExt
         if a_concat_expr0.op == "BVV" and a_concat_expr0.args[0] == 0 and a_concat_expr0.size() >= a_arg.size() - a_hi:
             # high bits are all zeros
