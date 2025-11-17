@@ -755,21 +755,10 @@ class BackendZ3(Backend):
             if threading.current_thread() != threading.main_thread():
                 s.set(ctrl_c=False)
             _add_memory_pressure(1024 * 1024 * 10)
-            if self.reuse_z3_solver:
-                # Store the Z3 solver to a thread-local storage if the reuse-solver option is enabled
-                self._tls.solver = s
         else:
             # Load the existing Z3 solver for this thread
             s = self._tls.solver
             s.reset()
-
-        # Configure timeouts
-        if timeout is not None:
-            if "soft_timeout" in str(s.param_descrs()):
-                s.set("soft_timeout", timeout)
-                s.set("solver2_timeout", timeout)
-            else:
-                s.set("timeout", timeout)
         if max_memory is not None:
             s.set("max_memory", max_memory)
         return s
