@@ -56,10 +56,6 @@ class ConstraintFilterMixin:
         ec = self._constraint_filter(extra_constraints)
         return super().min(e, extra_constraints=ec, signed=signed, exact=exact)
 
-    def solution(self, e, v, extra_constraints=(), exact=None):
-        ec = self._constraint_filter(extra_constraints)
-        return super().solution(e, v, extra_constraints=ec, exact=exact)
-
     def is_true(self, e, extra_constraints=(), exact=None):
         ec = self._constraint_filter(extra_constraints)
         return super().is_true(e, extra_constraints=ec, exact=exact)
