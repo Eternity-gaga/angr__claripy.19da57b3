@@ -553,13 +553,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
             r = si_.intersection(si)
             new_si_set.add(r)
 
-        if len(new_si_set):
-            ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
-
-            if ret.should_collapse():
-                return ret.collapse()
-            return ret
-
         # There is no intersection between two operands
         return StridedInterval.empty(self.bits)
 
