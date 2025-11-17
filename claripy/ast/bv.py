@@ -322,7 +322,6 @@ def ValueSet(bits, region=None, region_base_addr=None, value=None, name=None, va
             max_v = si_anno.upper_bound
             stride = si_anno.stride
         elif v.op == "BVV":
-            min_v = v.args[0]
             max_v = v.args[0]
             stride = 0
         else:
