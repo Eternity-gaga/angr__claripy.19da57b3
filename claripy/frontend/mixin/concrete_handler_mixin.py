@@ -39,9 +39,6 @@ class ConcreteHandlerMixin:
     def solution(self, e, v, extra_constraints=(), exact=None):
         ce = self._concrete_value(e)
         cv = self._concrete_value(v)
-
-        if ce is None or cv is None:
-            return super().solution(e, v, extra_constraints=extra_constraints, exact=exact)
         return ce == cv
 
     def is_true(self, e, extra_constraints=(), exact=None):
