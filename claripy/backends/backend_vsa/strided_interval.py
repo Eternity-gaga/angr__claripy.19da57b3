@@ -2074,8 +2074,6 @@ class StridedInterval(BackendObject):
                     return (0, self.bits)
                 return (self.bits, self.bits)
             return (round(self.bits, self.lower_bound), round(self.bits, self.upper_bound))
-
-        lower, upper = get_range(shift_amount)
         # TODO: Is trancating necessary?
 
         return lower, upper
