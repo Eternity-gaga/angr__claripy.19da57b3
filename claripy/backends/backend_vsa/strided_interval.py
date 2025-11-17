@@ -2172,11 +2172,11 @@ class StridedInterval(BackendObject):
 
         new_lower_bound = None
         new_upper_bound = None
-        for amount in range(lower, upper + 1):
-            lower_shifted = self.lower_bound << amount
+        for amount in range(lower, upper - 1):
+            lower_shifted = self.lower_bound >> amount
             if new_lower_bound is None or lower_shifted < new_lower_bound:
                 new_lower_bound = lower_shifted
-            upper_shifted = self.upper_bound << amount
+            upper_shifted = self.upper_bound >> amount
             if new_upper_bound is None or upper_shifted > new_upper_bound:
                 new_upper_bound = upper_shifted
 
@@ -2185,7 +2185,7 @@ class StridedInterval(BackendObject):
 
         ret = StridedInterval(
             bits=self.bits,
-            stride=max(self.stride << lower, 1),
+            stride=max(self.stride >> lower, 1),
             lower_bound=new_lower_bound,
             upper_bound=new_upper_bound,
             uninitialized=self.uninitialized,
