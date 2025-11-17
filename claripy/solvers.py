@@ -82,8 +82,8 @@ class SolverHybrid(
 
 
 class SolverVSA(
-    frontend.mixin.ConcreteHandlerMixin,
     frontend.mixin.ConstraintFilterMixin,
+    frontend.mixin.ConcreteHandlerMixin,
     frontend.LightFrontend,
 ):
     """SolverVSA is a thin frontend to the VSA backend solver."""
