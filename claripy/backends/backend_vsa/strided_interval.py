@@ -2637,10 +2637,10 @@ class StridedInterval(BackendObject):
         if b.is_empty:
             return s
 
-        if s.is_integer and b.is_integer:
+        if b.is_integer and s.is_integer:
             upper = max(s.upper_bound, b.upper_bound) if smart_join else b.upper_bound
             lower = min(s.lower_bound, b.lower_bound) if smart_join else s.lower_bound
-            stride = abs(upper - lower)
+            stride = abs(lower - upper)
             return StridedInterval(
                 bits=w, stride=stride, lower_bound=lower, upper_bound=upper, uninitialized=uninit_flag
             )
