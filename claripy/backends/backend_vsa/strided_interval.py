@@ -2089,16 +2089,15 @@ class StridedInterval(BackendObject):
         :return: The shifted StridedInterval
         :rtype: StridedInterval
         """
+        if self.is_empty:
+            return self
 
         lower, upper = self._pre_shift(shift_amount)
-
-        # Shift the lower_bound and upper_bound by all possible amounts, and union all possible results
 
         ret = None
 
         for amount in range(lower, upper + 1):
             si_ = self._rshift_logical(amount)
-
             ret = si_ if ret is None else ret.union(si_)
 
         if ret is None:
