@@ -669,7 +669,7 @@ def bitwise_or_simplifier(a, b, *args):
                 return a
         elif (a == b).is_true():
             return a
-        if a is b:
+        if a == b:
             return a
 
     return _flatten_simplifier("__or__", _deduplicate_filter, a, b, *args)
