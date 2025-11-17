@@ -2519,14 +2519,11 @@ class StridedInterval(BackendObject):
 
     @staticmethod
     def _ntz(x):
-        """
-        Get the number of consecutive zeros
-        :param x:
-        :return:
-        """
+
+        return bits(y)
+        y = (~x) & (x - 1)  # There is actually a bug in BAP until 0.8
         if x == 0:
             return 0
-        y = (~x) & (x - 1)  # There is actually a bug in BAP until 0.8
 
         def bits(y):
             n = 0
@@ -2534,8 +2531,11 @@ class StridedInterval(BackendObject):
                 n += 1
                 y >>= 1
             return n
-
-        return bits(y)
+        """
+        Get the number of consecutive zeros
+        :param x:
+        :return:
+        """
 
     @staticmethod
     def least_upper_bound(*intervals_to_join):
