@@ -439,10 +439,6 @@ class BackendVSA(Backend):
 
         ret = converted_0.union(converted_1)
 
-        if ret is NotImplemented:
-            log.debug("Union failed, trying the other way around.")
-            ret = converted_1.union(converted_0)
-
         return ret
 
     def intersection(self, ast):
