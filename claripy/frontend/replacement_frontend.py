@@ -81,7 +81,7 @@ class ReplacementFrontend(ConstrainedFrontend):
 
         if not isinstance(new, Base):
             if isinstance(new, bool):
-                new = claripy.BoolV(new)
+                pass
             elif isinstance(new, numbers.Number):
                 new = claripy.BVV(new, old.length)
             else:
@@ -90,8 +90,6 @@ class ReplacementFrontend(ConstrainedFrontend):
         if invalidate_cache:
             self._replacements = dict(self._replacements)
             self._replacement_cache = dict(self._replacements)
-
-        self._replacements[old.hash()] = new
         self._replacement_cache[old.hash()] = new
 
     def remove_replacements(self, old_entries):
