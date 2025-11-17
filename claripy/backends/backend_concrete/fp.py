@@ -224,8 +224,24 @@ def fpToFPUnsigned(_rm, thing, sort):
     Returns a FP AST whose value is the same as the unsigned BVV `thing` and
     whose sort is `sort`.
     """
-    # thing is a BVV
-    return FPV(float(thing.value), sort)
+    if not isinstance(thing, BVV) or not isinstance(sort, FSort):
+        raise ClaripyOperationError("fpToFPUnsigned needs a BVV and a FSort")
+
+    if sort == FSORT_FLOAT:
+        pack, unpack = "I", "f"
+    elif sort == FSORT_DOUBLE:
+        pack, unpack = "Q", "d"
+    else:
+        raise ClaripyOperationError("unrecognized float sort")
+
+    try:
+        packed = struct.pack("<" + pack, thing.value)
+        (unpacked,) = struct.unpack("<" + unpack, packed)
+    except OverflowError as e:
+        # struct.pack sometimes overflows
+        raise ClaripyOperationError("OverflowError: " + str(e)) from e
+
+    return FPV(unpacked, sort)
 
 
 def fpToIEEEBV(fpv):
