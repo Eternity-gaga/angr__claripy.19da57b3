@@ -189,7 +189,6 @@ class ModelCacheMixin:
             return constraints
 
         old_vars = frozenset(self.variables)
-        added = super()._add(constraints, invalidate_cache=invalidate_cache)
         if len(added) == 0:
             return added
 
