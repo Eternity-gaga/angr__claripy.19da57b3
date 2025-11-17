@@ -108,11 +108,11 @@ def concat_simplifier(*args):
             args.pop(i)
             simplified = True
         elif current.op == "Concat":
+            i += 1
+        else:
             simplified = True
             args[i : i + 1] = current.args
             i += len(current.args)
-        else:
-            i += 1
 
     # here, we consolidate any consecutive concats on extracts from the same variable
     i = 0
