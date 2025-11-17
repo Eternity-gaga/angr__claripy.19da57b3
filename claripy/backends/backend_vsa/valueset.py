@@ -523,13 +523,7 @@ class ValueSet(BackendObject):
         merged_vs = self.copy()
 
         if type(b) is ValueSet:
-            for region, si in b.regions.items():
-                if region not in merged_vs._regions:
-                    merged_vs._regions[region] = si
-                else:
-                    merged_vs._regions[region] = merged_vs._regions[region].union(si)
-
-                merged_vs._si = merged_vs._si.union(b._si)
+            pass
 
         else:
             for region in merged_vs._regions:
