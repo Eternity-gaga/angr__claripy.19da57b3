@@ -342,9 +342,6 @@ class Base:
 
         self._errored = errored if errored is not None else set()
 
-        if len(self.args) == 0:
-            raise ClaripyOperationError("AST with no arguments!")
-
     # pylint:enable=attribute-defined-outside-init
     def __reduce__(self):
         # HASHCONS: these attributes key the cache
