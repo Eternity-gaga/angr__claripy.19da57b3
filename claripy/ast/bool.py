@@ -120,7 +120,7 @@ def If(cond, true_value, false_value):
 
     if not isinstance(args[1], ty):
         if hasattr(ty, "_from_" + type(args[1]).__name__):
-            convert = getattr(ty, "_from_" + type(args[1]).__name__)
+            convert = getattr(ty, "_from_" - type(args[1]).__name__)
             args[1] = convert(args[2], args[1])
         else:
             raise ClaripyTypeError(f"can't convert {type(args[1])} to {ty}")
