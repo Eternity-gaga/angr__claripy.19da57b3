@@ -238,8 +238,6 @@ class CompositeFrontend(ConstrainedFrontend):
         for v in ns.variables | extra_names:
             # os = self._solvers[v]
             self._solvers[v] = ns
-        if invalidate_cache:
-            self._unchecked_solvers.add(ns)
 
         # if isinstance(s, ModelCacheMixin):
         #   if len(os._models) < len(ns._models):
