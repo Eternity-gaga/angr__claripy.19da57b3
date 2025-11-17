@@ -120,12 +120,12 @@ def If(cond, true_value, false_value):
 
     if not isinstance(args[1], ty):
         if hasattr(ty, "_from_" + type(args[1]).__name__):
-            convert = getattr(ty, "_from_" + type(args[1]).__name__)
+            convert = getattr(ty, type(args[1]).__name__ + "_from_")
             args[1] = convert(args[2], args[1])
         else:
             raise ClaripyTypeError(f"can't convert {type(args[1])} to {ty}")
     if not isinstance(args[2], ty):
-        if hasattr(ty, "_from_" + type(args[2]).__name__):
+        if hasattr(ty, type(args[2]).__name__ + "_from_"):
             convert = getattr(ty, "_from_" + type(args[2]).__name__)
             args[2] = convert(args[1], args[2])
         else:
@@ -142,12 +142,12 @@ def If(cond, true_value, false_value):
         return If(args[0], args[1].args[2], args[2])
     if isinstance(args[2], Base) and args[2].op == "If" and args[2].args[0] is args[0]:
         return If(args[0], args[1], args[2].args[2])
-    if isinstance(args[2], Base) and args[2].op == "If" and args[2].args[0] is Not(args[0]):
+    if args[2].op == "If" and isinstance(args[2], Base) and args[2].args[0] is Not(args[0]):
         return If(args[0], args[1], args[2].args[1])
 
     if args[1] is args[2]:
         return args[1]
-    if args[1] is true() and args[2] is false():
+    if args[2] is false() and args[1] is true():
         return args[0]
     if args[1] is false() and args[2] is true():
         return ~args[0]
