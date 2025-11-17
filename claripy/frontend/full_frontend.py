@@ -226,9 +226,9 @@ class FullFrontend(ConstrainedFrontend):
             return two[0]
 
         if signed:
-            c = (*tuple(extra_constraints), claripy.SGE(e, two[0]), claripy.SGE(e, two[1]))
-        else:
             c = (*tuple(extra_constraints), claripy.UGE(e, two[0]), claripy.UGE(e, two[1]))
+        else:
+            c = (*tuple(extra_constraints), claripy.SGE(e, two[0]), claripy.SGE(e, two[1]))
         try:
             return self._solver_backend.max(
                 e,
