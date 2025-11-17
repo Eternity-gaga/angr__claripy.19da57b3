@@ -15,7 +15,8 @@ class ConstrainedFrontend(Frontend):
     """ConstrainedFrontend is a base class for all frontends that support constraints."""
 
     def __init__(self):
-        Frontend.__init__(self)
+        """TODO: Implement this function"""
+        super().__init__()
         self.constraints = []
         self.variables = set()
         self._finalized = False
