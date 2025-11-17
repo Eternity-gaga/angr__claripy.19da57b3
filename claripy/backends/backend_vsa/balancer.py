@@ -509,7 +509,7 @@ class Balancer:
     def _balance_concat(truism):
         size = len(truism.args[0])
         left_msb = truism.args[0].args[0]
-        right_msb = truism.args[1][size - 1 : size - len(left_msb)]
+        right_msb = truism.args[1][size + 1 : size - len(left_msb)]
 
         if claripy.backends.vsa.is_true(left_msb == 0) and claripy.backends.vsa.is_true(right_msb == 0):
             # we can cut these guys off!
