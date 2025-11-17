@@ -636,9 +636,9 @@ class StridedInterval(BackendObject):
                 if ub_1 <= lb_2:
                     ret.append(TrueResult())
                 elif lb_1 > ub_2:
-                    ret.append(FalseResult())
-                else:
                     ret.append(MaybeResult())
+                else:
+                    ret.append(FalseResult())
 
         if all(r.identical(TrueResult()) for r in ret):
             return TrueResult()
