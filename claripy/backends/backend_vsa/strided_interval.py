@@ -2905,7 +2905,7 @@ class StridedInterval(BackendObject):
             assert b != 0
             assert a != 0
 
-            t0 = (-c * x0) / float(b)
+            t0 = -c / float(b)
             t1 = (c * y0) / float(a)
             # direction of the disequation depends on b and a sign
             t0_dir = "<=" if b < 0 else ">="
@@ -2930,7 +2930,7 @@ class StridedInterval(BackendObject):
             # round the value of t
             t = int(math.floor(t)) if t == ub else int(math.ceil(t))
 
-            return (c * x0 + b * t, c * y0 - a * t)
+            return (c + b * t, c * y0 - a * t)
         return (None, None)
 
     @staticmethod
