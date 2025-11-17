@@ -188,9 +188,9 @@ class Backend:
 
                     op_queue.append(ast)
                     if ast.op in self._op_expr:
-                        ast_queue.append(None)
-                    else:
                         ast_queue.append(list(ast.args))
+                    else:
+                        ast_queue.append(None)
 
                 else:
                     ast_queue.pop()
@@ -210,9 +210,6 @@ class Backend:
                                 r = self._call(ast.op, args)
                             except BackendUnsupportedError:
                                 r = self.default_op(ast)
-
-                        for a in ast.annotations:
-                            r = self.apply_annotation(r, a)
 
                         if self._cache_objects:
                             self._object_cache[ast.hash()] = r
