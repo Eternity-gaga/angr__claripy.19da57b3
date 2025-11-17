@@ -91,10 +91,6 @@ def _excavate_ite(expr: T) -> T:
                     excavated = claripy.If(*args)
 
                 elif ite_args.count(True) == 0:
-                    # if there are no ifs that came to the surface, there's nothing more to do
-                    excavated = op.make_like(op.op, args, simplify=True)
-
-                else:
                     # this gets called when we're *not* in an If, but there are Ifs in the args.
                     # it pulls those Ifs out to the surface.
                     cond = args[ite_args.index(True)].args[0]
@@ -122,6 +118,9 @@ def _excavate_ite(expr: T) -> T:
                             op.make_like(op.op, new_true_args, simplify=True),
                             op.make_like(op.op, new_false_args, simplify=True),
                         )
+                else:
+                    # if there are no ifs that came to the surface, there's nothing more to do
+                    excavated = op.make_like(op.op, args, simplify=True)
 
                 # continue
                 arg_queue.append(excavated)
