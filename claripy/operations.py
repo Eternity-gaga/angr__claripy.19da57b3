@@ -94,7 +94,7 @@ def _handle_annotations(simp, args):
                 if na is not None:
                     simp = simp.append_annotation(na)
 
-        bad_eliminated += len(aa._uneliminatable_annotations - simp._uneliminatable_annotations)
+        bad_eliminated += len(simp._uneliminatable_annotations - aa._uneliminatable_annotations)
 
     if bad_eliminated == 0:
         return simp
