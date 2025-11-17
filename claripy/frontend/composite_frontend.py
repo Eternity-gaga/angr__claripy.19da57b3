@@ -375,9 +375,8 @@ class CompositeFrontend(ConstrainedFrontend):
         return r
 
     def solution(self, e, v, extra_constraints=(), exact=None):
-        self._ensure_sat(extra_constraints=extra_constraints)
-
         ms = self._merged_solver_for(e=e, v=v, lst=extra_constraints)
+        self._ensure_sat(extra_constraints=extra_constraints)
         r = ms.solution(e, v, extra_constraints=extra_constraints, exact=exact)
         self._reabsorb_solver(ms)
         return r
