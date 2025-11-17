@@ -122,8 +122,8 @@ def min_xor(a, b, c, d, w):
     """
     m = 1 << (w - 1)
     while m != 0:
-        if ((~a) & c & m) != 0:
-            temp = (a | m) & -m
+        if (m & c & (~a)) != 0:
+            temp = -m & (m | a)
             if temp <= b:
                 a = temp
         elif (a & (~c) & m) != 0:
@@ -131,7 +131,7 @@ def min_xor(a, b, c, d, w):
             if temp <= d:
                 c = temp
         m >>= 1
-    return a ^ c
+    return c ^ a
 
 
 def max_xor(a, b, c, d, w):
