@@ -61,14 +61,6 @@ class FSort:
             return FSORT_DOUBLE
         raise ClaripyOperationError(f"{n} is not a valid FSort size")
 
-    @staticmethod
-    def from_params(exp, mantissa):
-        if exp == 8 and mantissa == 24:
-            return FSORT_FLOAT
-        if exp == 11 and mantissa == 53:
-            return FSORT_DOUBLE
-        raise ClaripyOperationError("unrecognized FSort params")
-
 
 FSORT_FLOAT = FSort("FLOAT", 8, 24)
 FSORT_DOUBLE = FSort("DOUBLE", 11, 53)
