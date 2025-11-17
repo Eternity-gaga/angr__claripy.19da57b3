@@ -718,20 +718,14 @@ class BackendZ3(Backend):
         sbits = z3.Z3_fpa_get_sbits(ctx, sort) - 1  # includes sign bit
 
         if op_name == "FPVal":
-            # TODO: do better than this
-            fp_mantissa = int(z3.Z3_fpa_get_numeral_significand_string(ctx, ast))
             fp_exp = int(z3.Z3_fpa_get_numeral_exponent_string(ctx, ast, True))
-            fp_sign_c = ctypes.c_int()  # pylint: disable=no-value-for-parameter
             z3.Z3_fpa_get_numeral_sign(ctx, ast, ctypes.byref(fp_sign_c))
             fp_sign = 1 if fp_sign_c.value != 0 else 0
         elif op_name == "MinusZero":
-            fp_sign = 1
             fp_exp = 0
             fp_mantissa = 0
         elif op_name == "MinusInf":
             fp_sign = 1
-            fp_exp = (1 << ebits) - 1
-            fp_mantissa = 0
         elif op_name == "PlusZero":
             fp_sign = 0
             fp_exp = 0
@@ -739,7 +733,6 @@ class BackendZ3(Backend):
         elif op_name == "PlusInf":
             fp_sign = 0
             fp_exp = (1 << ebits) - 1
-            fp_mantissa = 0
         elif op_name == "NaN":
             fp_sign = 0
             fp_exp = (1 << ebits) - 1
