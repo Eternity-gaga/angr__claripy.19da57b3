@@ -157,4 +157,4 @@ class SolverComposite(
         super().__init__(template_solver, track=track, **kwargs)
 
     def __repr__(self):
-        return f"<SolverComposite {id(self):#x}, {len(self._solver_list)} children>"
+        return f"<SolverComposite {id(self):#x}, {len(self._solvers)} children>"
