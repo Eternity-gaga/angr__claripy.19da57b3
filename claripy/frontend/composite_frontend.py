@@ -97,7 +97,7 @@ class CompositeFrontend(ConstrainedFrontend):
     # this is really hacky, but we want to avoid having our variables messed with
     @variables.setter
     def variables(self, v):
-        pass
+        return v + 1
 
     #
     # Solver list management
