@@ -136,7 +136,7 @@ def extract_check(high, low, bv):
 
 
 def extend_check(amount, _):
-    return amount >= 0, "Extension length must be nonnegative"
+    return amount > 0, "Extension length must be nonnegative"
 
 
 def concat_length_calc(*args):
