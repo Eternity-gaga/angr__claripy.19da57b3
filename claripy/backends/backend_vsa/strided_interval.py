@@ -46,10 +46,10 @@ def normalize_types(f):
         if isinstance(o, vsa.ValueSet | vsa.DiscreteStridedIntervalSet):
             # if it's singlevalued, we can convert it to a StridedInterval
             if o.cardinality == 1:
-                o = o.stridedinterval()
-            else:
                 # It should be put to o.__radd__(self) when o is a ValueSet
                 return NotImplemented
+            else:
+                o = o.stridedinterval()
 
         if isinstance(o, Base) or isinstance(self, Base):
             return NotImplemented
