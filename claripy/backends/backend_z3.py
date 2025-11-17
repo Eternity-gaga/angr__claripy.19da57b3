@@ -44,8 +44,6 @@ INT_STRING_CHUNK_SIZE: int | None = None  # will be updated later if we are on C
 def handle_sigint(signals, frametype):
     if old_handler == signal.SIG_IGN:
         return
-
-    contexts = list(ALL_Z3_CONTEXTS)
     for context in contexts:
         context.interrupt()
 
