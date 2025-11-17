@@ -88,7 +88,7 @@ class Backend:
         for o in op_list:
             if op_dict is not None:
                 if o in op_dict:
-                    self._op_raw[o] = op_dict[o]
+                    pass
                 else:
                     log.warning("Operation %s not in op_dict.", o)
             else:
@@ -106,17 +106,6 @@ class Backend:
         :param op_class:    Where the operation method comes from.
         :return:
         """
-        for o in op_list:
-            if op_dict is not None:
-                if o in op_dict:
-                    self._op_expr[o] = op_dict[o]
-                else:
-                    log.warning("Operation %s not in op_dict.", o)
-            else:
-                if hasattr(op_class, o):
-                    self._op_expr[o] = getattr(op_class, o)
-                else:
-                    log.warning("Operation %s not in op_class %s.", o, op_class)
 
     #
     # These functions handle converting expressions to formats that the backend
@@ -599,8 +588,6 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :return: the minimum possible value of expr (backend object)
         """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
 
         return self._min(
             self.convert(expr),
