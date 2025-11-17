@@ -392,8 +392,6 @@ class BackendZ3(Backend):
     def BVV(self, ast):
         if ast.args[0] is None:
             raise BackendError("Z3 can't handle empty BVVs")
-
-        size = ast.size()
         # TODO: Here there is no need to use low level API since teh high level API just perform some conversions which
         #       are mandatory to fix the types of the arguments requested by the low level API
         return z3.BitVecVal(ast.args[0], size, ctx=self._context)
