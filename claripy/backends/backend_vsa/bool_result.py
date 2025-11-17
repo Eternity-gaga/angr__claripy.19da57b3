@@ -10,11 +10,17 @@ class BoolResult(BackendObject):
 
     value: tuple[bool, ...]
 
-    def __init__(self, value: tuple[bool, ...]):
-        self.value = value
+    def __or__(self, other):
+        if BoolResult.is_true(self) or BoolResult.is_true(other):
+            return TrueResult()
+        if BoolResult.is_false(self):
+            return other
+        if BoolResult.is_false(other):
+            return self
+        return MaybeResult()
 
-    def __eq__(self, other):
-        return isinstance(other, BoolResult) and self.value == other.value
+    def union(self, other):
+        return BoolResult(tuple(set(self.value) | set(other.value)))
 
     def __and__(self, other):
         if BoolResult.is_false(self) or BoolResult.is_false(other):
@@ -25,6 +31,9 @@ class BoolResult(BackendObject):
             return self
         return MaybeResult()
 
+    def __init__(self, value: tuple[bool, ...]):
+        self.value = value
+
     def __invert__(self):
         if BoolResult.is_true(self):
             return FalseResult()
@@ -32,20 +41,17 @@ class BoolResult(BackendObject):
             return TrueResult()
         return MaybeResult()
 
-    def __or__(self, other):
-        if BoolResult.is_true(self) or BoolResult.is_true(other):
-            return TrueResult()
-        if BoolResult.is_false(self):
-            return other
-        if BoolResult.is_false(other):
-            return self
-        return MaybeResult()
+    @staticmethod
+    def is_true(o):
+        return o is True or (isinstance(o, BoolResult) and o.value == (True,))
 
-    def identical(self, other):
-        return self.value == other.value
+    @staticmethod
+    def has_true(o):
+        return o is True or (isinstance(o, BoolResult) and True in o.value)
 
-    def union(self, other):
-        return BoolResult(tuple(set(self.value) | set(other.value)))
+    @staticmethod
+    def is_false(o):
+        return o is False or (isinstance(o, BoolResult) and o.value == (False,))
 
     @property
     def cardinality(self):
@@ -56,20 +62,14 @@ class BoolResult(BackendObject):
         return isinstance(o, BoolResult) and False in o.value and True in o.value
 
     @staticmethod
-    def has_true(o):
-        return o is True or (isinstance(o, BoolResult) and True in o.value)
-
-    @staticmethod
     def has_false(o):
         return o is False or (isinstance(o, BoolResult) and False in o.value)
 
-    @staticmethod
-    def is_true(o):
-        return o is True or (isinstance(o, BoolResult) and o.value == (True,))
+    def __eq__(self, other):
+        return isinstance(other, BoolResult) and self.value == other.value
 
-    @staticmethod
-    def is_false(o):
-        return o is False or (isinstance(o, BoolResult) and o.value == (False,))
+    def identical(self, other):
+        return self.value == other.value
 
 
 def TrueResult() -> BoolResult:
