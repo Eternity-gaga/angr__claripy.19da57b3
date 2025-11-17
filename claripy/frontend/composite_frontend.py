@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 symbolic_count = itertools.count()
 
 
-class CompositeFrontend(ConstrainedFrontend):
+class CompositeFrontend():
     """Composite Solver splits constraints into independent sets, allowing
     caching to be done on a per-set basis. Additionally, by allowing constraints
     to be solved independently, the solver can be more efficient in some cases
