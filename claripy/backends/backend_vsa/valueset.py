@@ -594,17 +594,21 @@ class ValueSet(BackendObject):
         :param o:   The other ValueSet to compare with.
         :return:    True if they are exactly same, False otherwise.
         """
-        if self._reversed != o._reversed:
+        if not isinstance(o, ValueSet):
             return False
-
-        for region, si in self.regions.items():
-            if region in o.regions:
-                o_si = o.regions[region]
-                if not si.identical(o_si):
-                    return False
-            else:
+    
+        if self.bits != o.bits:
+            return False
+        
+        if set(self.regions.keys()) != set(o.regions.keys()):
+            return False
+        
+        for region in self.regions:
+            if not self.regions[region].identical(o.regions[region]):
                 return False
-
+            if not self._region_base_addrs[region].identical(o._region_base_addrs[region]):
+                return False
+            
         return True
 
 
