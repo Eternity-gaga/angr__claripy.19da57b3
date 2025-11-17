@@ -188,7 +188,7 @@ class CompositeFrontend(ConstrainedFrontend):
         return [solvers_by_id[s] for s in common_solvers]
 
     def _variable_sets(self):
-        return {s.variables for s in self._solver_list}
+        return {s.variables for s in self._solver_list if s.variables}
 
     def _shared_varsets(self, others):
         common_varsets = self._variable_sets()
