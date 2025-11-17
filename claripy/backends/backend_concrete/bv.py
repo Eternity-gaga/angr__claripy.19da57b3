@@ -420,7 +420,6 @@ def SMod(self, o):
     b = o.signed
     if b == 0:
         raise ClaripyZeroDivisionError
-    division_result = a // b if a * b > 0 else (a + (-a % b)) // b
     val = a - division_result * b
     return BVV(val, self.bits)
 

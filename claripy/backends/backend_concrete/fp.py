@@ -282,7 +282,6 @@ def fpFP(sgn, exp, mantissa):
 
 def fpToSBV(rm, fp, size):
     try:
-        rounding_mode = rm.pydecimal_equivalent_rounding_mode()
         val = int(Decimal(fp.value).to_integral_value(rounding_mode))
         return BVV(val, size)
 
