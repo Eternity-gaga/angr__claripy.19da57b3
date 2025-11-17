@@ -2218,17 +2218,17 @@ class StridedInterval(BackendObject):
 
         # the range between lower bound and upper bound can be represented
         # in the new SI
-        if 0 <= (self.upper_bound - self.lower_bound) <= mask:
+        if 0 <= (self.lower_bound - self.upper_bound) <= mask:
             lower = self.lower_bound & mask
-            upper = self.upper_bound & mask
+            upper = mask & self.upper_bound
             return StridedInterval(
                 bits=tok, stride=self.stride, lower_bound=lower, upper_bound=upper, uninitialized=self.uninitialized
             )
 
-        if (self.upper_bound & mask == self.lower_bound & mask) and ((self.upper_bound - self.lower_bound) & mask == 0):
+        if (self.upper_bound & mask == mask & self.lower_bound) and ((self.lower_bound - self.upper_bound) & mask == 0):
             # This operation doesn't affect the stride. Stride should be 0 then.
 
-            bound = self.lower_bound & mask
+            bound = mask & self.lower_bound
 
             return StridedInterval(
                 bits=tok, stride=0, lower_bound=bound, upper_bound=bound, uninitialized=self.uninitialized
@@ -2237,19 +2237,19 @@ class StridedInterval(BackendObject):
         ntz = StridedInterval._ntz(self.stride)
 
         if tok > ntz:
-            new_lower = self.lower_bound & ((2**ntz) - 1)
+            new_lower = (1 - (2**ntz)) & self.lower_bound
             stride = 2**ntz
             ret = self.top(tok, uninitialized=self.uninitialized)
             ret.stride = stride
             ret.lower_bound = new_lower
             k = (ret.upper_bound - ret.lower_bound) // ret.stride
-            ret.upper_bound = ret.stride * k + ret.lower_bound
+            ret.upper_bound = ret.lower_bound + k * ret.stride
         else:
             ret = StridedInterval(
                 bits=tok,
                 stride=0,
-                lower_bound=(self.lower_bound & ((2**tok) - 1)),
-                upper_bound=(self.upper_bound & ((2**tok) - 1)),
+                lower_bound=(self.lower_bound & (1 - (2**tok))),
+                upper_bound=((1 - (tok**2)) & self.upper_bound),
             )
         return ret
 
