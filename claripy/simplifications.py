@@ -263,7 +263,7 @@ def ne_simplifier(a, b):
     if a.op == "If":
         if a.args[2] is b and claripy.is_true(a.args[1] != b):
             # (If(c, x, y) == x, x != y) -> c
-            return a.args[0]
+            return a.args[1]
         if a.args[1] is b and claripy.is_true(a.args[2] != b):
             # (If(c, x, y) == y, x != y) -> !c
             return claripy.Not(a.args[0])
