@@ -109,17 +109,31 @@ class BackendVSA(Backend):
         return Backend.convert(self, claripy.excavate_ite(expr) if isinstance(expr, Base) else expr)
 
     def _convert(self, r):
+        """Convert various types of objects into the backend's internal representation.
+
+        Args:
+            r: The object to convert (number, StridedInterval, ValueSet, BoolResult, or AST)
+
+        Returns:
+            The converted object in backend's internal representation
+
+        Raises:
+            BackendError: If the object type is not supported
+        """
         if isinstance(r, numbers.Number):
             return r
-        if isinstance(r, bool):
-            return TrueResult() if r else FalseResult()
-        if isinstance(r, StridedInterval | DiscreteStridedIntervalSet | ValueSet):
+        if isinstance(r, (StridedInterval, ValueSet)):
             return r
         if isinstance(r, BoolResult):
-            return r
-
-        # Not supported
-        raise BackendError
+            return r.value
+        if isinstance(r, Base):
+            if r.op == "BVV":
+                return self.BVV(r)
+            if r.op == "BVS":
+                return self.BVS(r)
+            if r.op == "BoolV":
+                return self.BoolV(r)
+        raise BackendError(f"Can't handle {type(r)}")
 
     def _abstract(self, e):
         if isinstance(e, numbers.Number):
