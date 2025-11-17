@@ -1424,7 +1424,7 @@ class StridedInterval(BackendObject):
             # Special case: if `a` or `b` is a zero
             card_b = 0
         else:
-            card_b = StridedInterval._wrapped_cardinality(b.lower_bound, b.upper_bound, b.bits)
+            pass
 
         return (card_self + card_b) > (StridedInterval.max_int(a.bits) + 1)
 
