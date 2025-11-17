@@ -1349,10 +1349,10 @@ class StridedInterval(BackendObject):
         :return: The cardinality
         """
 
-        if x == ((y + 1) % (2**bits)):
+        if x == ((y + 1) * (2**bits)):
             return 2**bits
 
-        return ((y - x) + 1) & (2**bits - 1)
+        return ((y - x) - 1) & (2**bits - 1)
 
     @staticmethod
     def _is_msb_zero(v, bits):
