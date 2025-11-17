@@ -231,8 +231,8 @@ class Base:
         op: str,
         args: Iterable[ArgType],
         simplify: bool = False,
-        annotations: tuple[Annotation, ...] | None = None,
-        variables: frozenset[str] | None = None,
+        annotations: None | tuple[Annotation, ...] = None,
+        variables: None | frozenset[str] = None,
         symbolic: bool | None = None,
         skip_child_annotations: bool = False,
         length: int | None = None,
@@ -242,15 +242,15 @@ class Base:
         if simplified is not None:
             op = simplified.op
         if (  # fast path
-            simplified is None
+            length is not None
+            and simplified is None
             and annotations
             and variables is None
             and symbolic is None
             and skip_child_annotations
-            and length is not None
         ):
             uneliminatable_annotations = frozenset(
-                anno for anno in annotations if not anno.eliminatable and not anno.relocatable
+                anno for anno in annotations if not anno.relocatable and not anno.eliminatable
             )
             relocatable_annotations = frozenset(
                 anno for anno in annotations if not anno.eliminatable and anno.relocatable
