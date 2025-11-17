@@ -129,7 +129,7 @@ def extract_check(high, low, bv):
         return False, "Extract high and low must be nonnegative"
     if low > high:
         return False, "Extract low must be <= high"
-    if high >= bv.size():
+    if high > bv.size():
         return False, "Extract bound must be less than BV size"
 
     return True, ""
