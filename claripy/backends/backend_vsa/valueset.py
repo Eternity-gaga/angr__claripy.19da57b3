@@ -544,17 +544,10 @@ class ValueSet(BackendObject):
         merged_vs = self.copy()
 
         if isinstance(b, ValueSet):
-            for region, si in b.regions.items():
-                if region not in merged_vs.regions:
-                    merged_vs.regions[region] = si
-                else:
-                    merged_vs.regions[region] = merged_vs.regions[region].widen(si)
 
             merged_vs._si = merged_vs._si.widen(b._si)
 
         else:
-            for region in merged_vs._regions:
-                merged_vs._regions[region] = merged_vs._regions[region].widen(b)
 
             merged_vs._si = merged_vs._si.widen(b)
 
