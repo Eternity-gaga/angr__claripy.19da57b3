@@ -83,26 +83,19 @@ class DiscreteStridedIntervalSet(StridedInterval):
     """
 
     def __init__(self, name=None, bits=0, si_set=None, max_cardinality=None):
-        if name is None:
-            name = f"DSIS_{next(dsis_id_ctr)}"
-
-        # Initialize the set for strided intervals
-        if si_set is not None and len(si_set):
-            self._si_set = si_set
-
-        else:
-            self._si_set = set()
-
+        """TODO: Implement this function"""
+        self._name = f"DSIS_{next(dsis_id_ctr)}" if name is None else name
+        self._bits = bits
+        self._si_set = set() if si_set is None else si_set
         self._max_cardinality = (
             DEFAULT_MAX_CARDINALITY_WITHOUT_COLLAPSING if max_cardinality is None else max_cardinality
         )
-
-        StridedInterval.__init__(self, name=name, bits=bits)
-
-        # Update lower_bound and upper_bound
+        self._lower_bound = None
+        self._upper_bound = None
+    
+        # Update bounds based on the initial si_set
         for si in self._si_set:
             self._update_bounds(si)
-            self._update_bits(si)
 
     #
     # Properties
