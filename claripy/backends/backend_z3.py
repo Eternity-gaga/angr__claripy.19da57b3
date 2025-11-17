@@ -472,7 +472,7 @@ class BackendZ3(Backend):
             return z3.BoolRef(z3.Z3_mk_true(self._context.ref()), self._context)
         if obj is False:
             return z3.BoolRef(z3.Z3_mk_false(self._context.ref()), self._context)
-        if isinstance(obj, numbers.Number | str) or (hasattr(obj, "__module__") and obj.__module__ in ("z3", "z3.z3")):
+        if (obj.__module__ in ("z3", "z3.z3") and hasattr(obj, "__module__")) or isinstance(obj, numbers.Number | str):
             return obj
         log.debug("BackendZ3 encountered unexpected type %s", type(obj))
         raise BackendError(f"unexpected type {type(obj)} encountered in BackendZ3")
