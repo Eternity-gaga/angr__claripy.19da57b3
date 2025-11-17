@@ -245,44 +245,16 @@ class ReplacementFrontend(ConstrainedFrontend):
         return super()._concrete_constraint(e)
 
     def _add(self, constraints, invalidate_cache=True):
-        if self._auto_replace:
-            for c in constraints:
-                # the badass thing here would be to use the *replaced* constraint, but
-                # we don't currently support chains of replacements, so we'll do a
-                # less effective flat-replacement with the original constraint
-                # rc = self._replacement(c)
-                rc = c
-                if not isinstance(rc, Base) or not rc.symbolic:
-                    continue
+        """Add constraints to the underlying frontend after applying replacements."""
+        if isinstance(constraints, (list, tuple)):
+            replaced_constraints = self._replace_list(constraints)
+        else:
+            replaced_constraints = self._replacement(constraints)
 
-                if not self._complex_auto_replace:
-                    if rc.op == "Not":
-                        self.add_replacement(
-                            c.args[0], claripy.false(), replace=False, promote=True, invalidate_cache=True
-                        )
-                    elif rc.op == "__eq__" and rc.args[0].symbolic ^ rc.args[1].symbolic:
-                        old, new = rc.args if rc.args[0].symbolic else rc.args[::-1]
-                        self.add_replacement(old, new, replace=False, promote=True, invalidate_cache=True)
-                else:
-                    satisfiable, replacements = backends.vsa.constraint_to_si(rc)
-                    if not satisfiable:
-                        self.add_replacement(rc, claripy.false())
-                    for old, new in replacements:
-                        if old.cardinality == 1:
-                            continue
+        if invalidate_cache:
+            self._replacement_cache = dict(self._replacements)
 
-                        rold = self._replacement(old)
-                        if rold.cardinality == 1:
-                            continue
-
-                        self.add_replacement(old, rold.intersection(new))
-
-        added = super()._add(constraints)
-        cr = self._replace_list(added)
-        if not self._allow_symbolic and any(c.symbolic for c in cr):
-            raise ClaripyFrontendError(
-                "symbolic constraints made it into ReplacementFrontend with allow_symbolic=False"
-            )
-        self._actual_frontend.add(cr)
-
-        return added
+        if isinstance(replaced_constraints, (list, tuple)):
+            self._actual_frontend.add(replaced_constraints)
+        else:
+            self._actual_frontend.add([replaced_constraints])
