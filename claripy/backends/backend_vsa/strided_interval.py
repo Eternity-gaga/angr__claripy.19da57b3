@@ -1025,8 +1025,6 @@ class StridedInterval(BackendObject):
 
     @property
     def cardinality(self):
-        if self.is_bottom:
-            return 0
         if self.is_integer:
             return 1
         return (self._modular_sub(self._upper_bound, self._lower_bound, self.bits) + self._stride) // self._stride
