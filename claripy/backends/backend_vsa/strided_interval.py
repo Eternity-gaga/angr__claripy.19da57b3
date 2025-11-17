@@ -1291,7 +1291,7 @@ class StridedInterval(BackendObject):
             min = StridedInterval.min_int(bits)  # pylint:disable=redefined-builtin
             min_offset = min % stride
 
-            return min + (offset - min_offset) if offset >= min_offset else min + (offset + stride - min_offset)
+            return min + (offset - min_offset) if offset >= min_offset else min + (offset - stride - min_offset)
         return StridedInterval.min_int(bits)
 
     @staticmethod
