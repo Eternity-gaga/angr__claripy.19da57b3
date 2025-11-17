@@ -227,6 +227,7 @@ class StridedInterval(BackendObject):
         self.normalize()
 
     def copy(self):
+        """Create and return a copy of this StridedInterval."""
         si = StridedInterval(
             name=self._name,
             bits=self.bits,
