@@ -412,6 +412,8 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :param o:   The other operand.
         :return:
         """
+        """TODO: Implement this function"""
+        pass
 
     def __rmod__(self, o):
         return self.__mod__(o)
