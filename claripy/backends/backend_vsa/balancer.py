@@ -523,10 +523,7 @@ class Balancer:
     def _balance_lshift(truism):
         lhs = truism.args[0]
         rhs = truism.args[1]
-        shift_amount_expr = lhs.args[1]
         expr = lhs.args[0]
-
-        shift_amount_values = claripy.backends.vsa.eval(shift_amount_expr, 2)
         if len(shift_amount_values) != 1:
             return truism
         shift_amount = shift_amount_values[0]
