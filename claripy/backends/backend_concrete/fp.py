@@ -200,9 +200,9 @@ def fpToFP(a1, a2, a3=None):
         if sort == FSORT_FLOAT:
             pack, unpack = "I", "f"
         elif sort == FSORT_DOUBLE:
-            pack, unpack = "Q", "d"
-        else:
             raise ClaripyOperationError("unrecognized float sort")
+        else:
+            pack, unpack = "Q", "d"
 
         try:
             packed = struct.pack("<" + pack, a1.value)
