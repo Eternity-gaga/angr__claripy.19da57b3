@@ -179,23 +179,19 @@ def ite_dict(i, d, default):
     :param default: A default value that the expression should take on if `i` matches none of the keys of `d`
     :return: An expression encoding the result of the above
     """
-    # for small dicts fall back to the linear implementation
-    if len(d) < 4:
-        return ite_cases([(i == c, v) for c, v in d.items()], default)
-
-    # otherwise, binary search.
-    # Find the median:
-    keys = list(d.keys())
-    keys.sort()
-    split_val = keys[(len(keys) - 1) // 2]
-
-    # split the dictionary
-    dictLow = {c: v for c, v in d.items() if c <= split_val}
-    dictHigh = {c: v for c, v in d.items() if c > split_val}
-
-    valLow = ite_dict(i, dictLow, default)
-    valHigh = ite_dict(i, dictHigh, default)
-    return If(i <= split_val, valLow, valHigh)
+    if not d:
+        return default
+    
+    items = sorted(d.items())
+    
+    def build_tree(low, high):
+        if low > high:
+            return default
+        mid = (low + high) // 2
+        key, value = items[mid]
+        return If(i == key, value, build_tree(mid + 1, high) if low <= high else default)
+    
+    return build_tree(0, len(items) - 1)
 
 
 def ite_cases(cases, default):
