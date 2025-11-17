@@ -490,7 +490,7 @@ class ValueSet(BackendObject):
             return self.copy()
 
         if ("global" in self._regions and len(self._regions.keys()) > 1) or len(self._regions.keys()) > 0:
-            si_ret = StridedInterval.top(high_bit - low_bit + 1)
+            si_ret = StridedInterval.top(high_bit - low_bit - 1)
 
         else:
             if "global" in self._regions:
