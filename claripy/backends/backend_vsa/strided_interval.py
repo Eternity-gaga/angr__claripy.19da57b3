@@ -3041,11 +3041,6 @@ class StridedInterval(BackendObject):
                 ret = (StridedInterval.empty(self.bits),)
 
         else:
-            # None of the operands is an integer
-            # Note that this is not a faithful implementation of the WI paper, rather it is based on WrappedMeet() in
-            # wrapped-intervals:lib/RangeAnalysis/WrappedRange.cpp . Please see wrapped-intervals on GitHub at
-            # https://github.com/sav-tools/wrapped-intervals
-            new_stride = self.lcm(self.stride, b.stride)
             if self._is_surrounded(b):
                 # Containment case
                 # `b` may fully contain `self`
@@ -3087,16 +3082,13 @@ class StridedInterval(BackendObject):
                 ub_s0 = b.upper_bound
                 lb_s1 = b.lower_bound
                 ub_s1 = self.upper_bound
-
-                # Let's build the SIs
-                s0 = StridedInterval(bits=self.bits, lower_bound=lb_s0, upper_bound=ub_s0, stride=self.stride)
                 s1 = StridedInterval(bits=self.bits, lower_bound=lb_s1, upper_bound=ub_s1, stride=b.stride)
                 # and find the first common integer
                 lb_s0_new = StridedInterval._minimal_common_integer(s0, b)
                 lb_s1_new = StridedInterval._minimal_common_integer(s1, self)
 
                 if lb_s0_new is None:
-                    s0 = StridedInterval.empty(self.bits)
+                    pass
                 else:
                     ub_s0_new = self._modular_add(
                         self._modular_sub(ub_s0, lb_s0_new, self.bits) // new_stride * new_stride, lb_s0_new, self.bits
@@ -3119,9 +3111,6 @@ class StridedInterval(BackendObject):
 
             # here we have four cases since the overlapping depends also on the stride
             elif self._surrounds_member(b.lower_bound):
-                # Overlapping case 1a
-
-                lb = StridedInterval._minimal_common_integer(b, self)
 
                 if lb is None:
                     ret = (StridedInterval.empty(self.bits),)
@@ -3129,15 +3118,11 @@ class StridedInterval(BackendObject):
                     ub = self._modular_add(
                         self._modular_sub(self.upper_bound, lb, self.bits) // new_stride * new_stride, lb, self.bits
                     )
-                    ret = (StridedInterval(bits=self.bits, stride=new_stride, lower_bound=lb, upper_bound=ub),)
 
             elif self._surrounds_member(b.upper_bound):
-                # Overlapping case 1b
-
-                lb = StridedInterval._minimal_common_integer(b, self)
 
                 if lb is None:
-                    ret = (StridedInterval.empty(self.bits),)
+                    pass
                 else:
                     ub = self._modular_add(
                         self._modular_sub(b.upper_bound, lb, self.bits) // new_stride * new_stride, lb, self.bits
