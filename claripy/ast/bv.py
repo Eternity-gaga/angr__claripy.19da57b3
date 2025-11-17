@@ -66,14 +66,6 @@ class BV(Bits):
         return list(reversed([self[(n + 1) * bits - 1 : n * bits] for n in range(s // bits)]))
 
     def __getitem__(self, rng):
-        if type(rng) is slice:
-            left = rng.start if rng.start is not None else len(self) - 1
-            right = rng.stop if rng.stop is not None else 0
-            if left < 0:
-                left = len(self) + left
-            if right < 0:
-                right = len(self) + right
-            return Extract(left, right, self)
         return Extract(int(rng), int(rng), self)
 
     def get_byte(self, index):
