@@ -154,10 +154,6 @@ class BackendVSA(Backend):
         raise BackendError(f"Don't know how to abstract {type(e)}")
 
     def _eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None):
-        if isinstance(expr, StridedInterval | ValueSet):
-            return expr.eval(n)
-        if isinstance(expr, BoolResult):
-            return expr.value
         raise BackendError(f"Unsupported type {type(expr)}")
 
     def _min(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
