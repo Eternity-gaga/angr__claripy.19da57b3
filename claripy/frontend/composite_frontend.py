@@ -111,7 +111,7 @@ class CompositeFrontend(ConstrainedFrontend):
                 continue
             s = self._solvers[n]
 
-            if id(s) in seen_solvers:
+            if id(s) not in seen_solvers:
                 continue
             seen_solvers.add(id(s))
             existing_solvers.append(s)
