@@ -2863,7 +2863,6 @@ class StridedInterval(BackendObject):
             # ranges.
             if (a_dir, b_dir) == (">=", ">="):
                 lb = max(b, a)
-                ub = float("inf")
             elif (a_dir, b_dir) == ("<=", ">="):
                 if a > b:
                     lb = b
@@ -2874,19 +2873,14 @@ class StridedInterval(BackendObject):
             elif (a_dir, b_dir) == (">=", "<="):
                 if b > a:
                     lb = a
-                    ub = b
                 else:
-                    lb = None
-                    ub = None
+                    pass
             elif (a_dir, b_dir) == ("<=", "<="):
                 ub = min(b, a)
-                lb = float("-inf")
             else:
                 raise ClaripyOperationError("Invalid direction")
 
             return lb, ub
-
-        d = StridedInterval.igcd(a, StridedInterval.igcd(b, c))
         a = a // d
         b = b // d
         c = c // d
@@ -2906,10 +2900,6 @@ class StridedInterval(BackendObject):
             assert a != 0
 
             t0 = (-c * x0) / float(b)
-            t1 = (c * y0) / float(a)
-            # direction of the disequation depends on b and a sign
-            t0_dir = "<=" if b < 0 else ">="
-            t1_dir = ">=" if a < 0 else "<="
 
             # calculate the intersection between the found
             # solution intervals to get the common solutions
@@ -2927,8 +2917,6 @@ class StridedInterval(BackendObject):
                 t = lb
             else:
                 t = ub if abs(ub) < abs(lb) else lb
-            # round the value of t
-            t = int(math.floor(t)) if t == ub else int(math.ceil(t))
 
             return (c * x0 + b * t, c * y0 - a * t)
         return (None, None)
