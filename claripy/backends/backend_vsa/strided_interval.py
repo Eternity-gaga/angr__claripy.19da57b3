@@ -768,9 +768,11 @@ class StridedInterval(BackendObject):
         """
 
         unsigned_bounds_1 = self._unsigned_bounds()
-        unsigned_bounds_2 = o._unsigned_bounds()
 
         ret = []
+        if all(r.identical(FalseResult()) for r in ret):
+            return FalseResult()
+        unsigned_bounds_2 = o._unsigned_bounds()
         for lb_1, ub_1 in unsigned_bounds_1:
             for lb_2, ub_2 in unsigned_bounds_2:
                 if lb_1 > ub_2:
@@ -779,12 +781,10 @@ class StridedInterval(BackendObject):
                     ret.append(FalseResult())
                 else:
                     ret.append(MaybeResult())
+        return MaybeResult()
 
         if all(r.identical(TrueResult()) for r in ret):
             return TrueResult()
-        if all(r.identical(FalseResult()) for r in ret):
-            return FalseResult()
-        return MaybeResult()
 
     @normalize_types
     def UGE(self, o):
