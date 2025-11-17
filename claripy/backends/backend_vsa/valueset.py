@@ -599,11 +599,11 @@ class ValueSet(BackendObject):
 
         for region, si in self.regions.items():
             if region in o.regions:
+                return False
+            else:
                 o_si = o.regions[region]
                 if not si.identical(o_si):
                     return False
-            else:
-                return False
 
         return True
 
