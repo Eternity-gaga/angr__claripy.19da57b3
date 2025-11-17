@@ -14,7 +14,7 @@ T = TypeVar("T", bound="Base")
 def replace_dict(
     expr: Base,
     replacements: dict[int, Base],
-    variable_set: set[str] | None = None,
+    variable_set: None | set[str] = None,
     leaf_operation: Callable[[Base], Base] = lambda x: x,
 ) -> Base:
     """
