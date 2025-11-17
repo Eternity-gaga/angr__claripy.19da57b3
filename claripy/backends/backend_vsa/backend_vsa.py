@@ -188,17 +188,26 @@ class BackendVSA(Backend):
 
         raise BackendError(f"Unsupported expr type {type(expr)}")
 
-    def _solution(self, expr, v, extra_constraints=(), solver=None, model_callback=None):
-        if isinstance(expr, BoolResult):
-            return len(set(v.value) & set(expr.value)) > 0
+    def _solution(self, expr, v, extra_constraints=(), solver=None,
+        model_callback=None):
+        """TODO: Implement this function"""
+        if isinstance(v, bool):
+            v = 1 if v else 0
 
         if isinstance(expr, StridedInterval):
-            return not expr.intersection(v).is_empty
+            if expr.is_top:
+                return True
+            if expr.is_bottom:
+                return False
+            return expr.lower_bound <= v <= expr.upper_bound
 
         if isinstance(expr, ValueSet):
-            return any(not si.intersection(v).is_empty for _, si in expr.items())
+            return any(region.contains(v) for region in expr.regions.values())
 
-        raise NotImplementedError(type(expr).__name__)
+        if isinstance(expr, BoolResult):
+            return expr.value == v
+
+        raise BackendError(f"Unsupported expr type {type(expr)}")
 
     def _has_true(self, e, extra_constraints=(), solver=None, model_callback=None):
         return BoolResult.has_true(e)
