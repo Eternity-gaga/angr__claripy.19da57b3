@@ -55,7 +55,7 @@ class CompositeFrontend(ConstrainedFrontend):
 
         c._solvers = dict(self._solvers)
         c._unchecked_solvers = weakref.WeakSet(self._unchecked_solvers)
-        self._owned_solvers = weakref.WeakSet()  # for the COW
+        c._owned_solvers = weakref.WeakSet()  # for the COW
         return c
 
     #
