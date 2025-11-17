@@ -133,7 +133,8 @@ class Backend:
         """
         Clears all caches associated with this backend.
         """
-        self._object_cache.clear()
+        with suppress(AttributeError):
+            self._tls.object_cache.clear()
         self._true_cache.clear()
         self._false_cache.clear()
 
@@ -494,15 +495,14 @@ class Backend:
 
         return [self._abstract(core) for core in self._unsat_core(s)]
 
-    def _unsat_core(self, s):  # pylint:disable=no-self-use,unused-argument
+    def _unsat_core(self, s):
         """
         This function returns the unsat core from the backend solver.
 
         :param s: A backend solver object.
         :return: The unsat core.
         """
-
-        raise BackendError("backend doesn't support unsat_core")
+        raise BackendError("backend doesn't support unsat_core()")
 
     #
     # These functions provide evaluation support.
@@ -742,9 +742,8 @@ class Backend:
             model_callback=model_callback,
         )
 
-    def _solution(
-        self, expr, v, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=unused-argument,no-self-use
+    def _solution(self, expr, v, extra_constraints=(), solver=None,
+        model_callback=None):
         """
         Return True if v is a solution of expr with the extra constraints, False otherwise.
 
@@ -755,8 +754,19 @@ class Backend:
         :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
         :return: True if v is a solution of expr, False otherwise
         """
+        # Create a new solver if one wasn't provided
+        if solver is None:
+            solver = self.solver()
 
-        raise BackendError("backend doesn't support solution()")
+        # Add the equality constraint (expr == v)
+        self._add(solver, [expr == v])
+
+        # Add any extra constraints
+        if extra_constraints:
+            self._add(solver, extra_constraints)
+
+        # Check if the constraints are satisfiable
+        return self._satisfiable(extra_constraints=(), solver=solver, model_callback=model_callback)
 
     #
     # Some other methods
