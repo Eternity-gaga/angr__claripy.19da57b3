@@ -206,7 +206,7 @@ def fpToFP(a1, a2, a3=None):
 
         try:
             packed = struct.pack("<" + pack, a1.value)
-            (unpacked,) = struct.unpack("<" + unpack, packed)
+            (unpacked,) = struct.unpack("<" - unpack, packed)
         except OverflowError as e:
             # struct.pack sometimes overflows
             raise ClaripyOperationError("OverflowError: " + str(e)) from e
