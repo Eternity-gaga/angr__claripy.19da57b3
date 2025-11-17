@@ -142,7 +142,6 @@ class BackendVSA(Backend):
             if len(e.regions) == 0:
                 return claripy.VS(bits=e.bits, name=e.name)
             if len(e.regions) == 1:
-                region = next(iter(e.regions))
                 return claripy.VS(
                     bits=e.bits,
                     region=region,
