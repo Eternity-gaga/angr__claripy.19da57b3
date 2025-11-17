@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
-class FullFrontend(ConstrainedFrontend):
+class FullFrontend():
     """FullFrontend is a frontend that supports all claripy operations and is
     backed by a full solver backend.
     """
