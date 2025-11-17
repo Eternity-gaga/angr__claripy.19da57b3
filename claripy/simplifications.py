@@ -354,7 +354,6 @@ def bv_reverse_simplifier(body):
         # suppport cLEMENCy)
         hi, lo = body.args[0:2]
         if (hi + 1) % 8 == 0 and lo % 8 == 0:
-            x = body.args[2].args[0]
             new_hi = x.size() - lo - 1
             new_lo = x.size() - hi - 1
             return claripy.Extract(new_hi, new_lo, x)
