@@ -163,13 +163,6 @@ class ValueSet(BackendObject):
                 bits=self.bits, stride=0, lower_bound=region_base_addr, upper_bound=region_base_addr
             )
 
-        if region not in self._regions:
-            self._set_si(region, region_base_addr, si)
-        else:
-            self._regions[region] = self._regions[region].union(si)
-            self._region_base_addrs[region] = self._region_base_addrs[region].union(region_base_addr)
-            self._si = self._si.union(region_base_addr + si)
-
     #
     # Public methods
     #
