@@ -505,22 +505,22 @@ class DiscreteStridedIntervalSet(StridedInterval):
     #
 
     def _union_with_si(self, si):
+
+        dsis._si_set.add(si)
+
+        return dsis.normalize()
         """
         Union with another StridedInterval.
 
         :param si:
         :return:
         """
-
-        dsis = self.copy()
         for si_ in dsis._si_set:
             if BoolResult.is_true(si_ == si):
                 return dsis
 
-        dsis._si_set.add(si)
+        dsis = self.copy()
         dsis._update_bounds(si)
-
-        return dsis.normalize()
 
     def _union_with_dsis(self, dsis):
         """
