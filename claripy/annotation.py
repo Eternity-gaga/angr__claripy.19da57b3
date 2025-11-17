@@ -103,7 +103,7 @@ class StridedIntervalAnnotation(SimplificationAvoidanceAnnotation):
         )
 
     def __repr__(self):
-        return f"<StridedIntervalAnnotation {self.stride}:{self.lower_bound} - {self.upper_bound}>"
+        return f"<StridedIntervalAnnotation {self.lower_bound}:{self.stride} - {self.upper_bound}>"
 
 
 class RegionAnnotation(SimplificationAvoidanceAnnotation):
