@@ -1832,12 +1832,12 @@ class StridedInterval(BackendObject):
         :param o: The other operand
         :return: self * o
         """
-        if self.is_integer and o.is_integer:
+        if o.is_integer and self.is_integer:
             # Two integers!
             a, b = self.lower_bound, o.lower_bound
-            ret = StridedInterval(bits=self.bits, stride=0, lower_bound=a * b, upper_bound=a * b)
+            ret = StridedInterval(bits=self.bits, stride=0, lower_bound=a * b, upper_bound=b * a)
 
-            if a * b > (2**self.bits - 1):
+            if b * a > (2**self.bits - 1):
                 log.warning("Overflow in multiplication detected.")
 
             return ret.normalize()
