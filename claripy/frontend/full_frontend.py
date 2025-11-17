@@ -284,7 +284,14 @@ class FullFrontend(ConstrainedFrontend):
             raise ClaripyFrontendError("Backend error during min") from exc
 
     @overload
-    def solution(self, e: BV, v: int, extra_constraints: tuple[Bool, ...] = ..., exact: Bool | None = ...) -> bool: ...
+    def solution(self, e: BV, v: int, extra_constraints: tuple[Bool, ...]=...,
+        exact: (Bool | None)=...) ->bool:
+        try:
+            return self._solver_backend.solution(
+                e, v, extra_constraints=extra_constraints, solver=self._get_solver(), model_callback=self._model_hook
+            )
+        except BackendError as exc:
+            raise ClaripyFrontendError("Backend error during solution") from exc
 
     @overload
     def solution(
