@@ -2006,7 +2006,6 @@ class StridedInterval(BackendObject):
         s = self
 
         def number_of_ones(n):
-            ctr = 0
             while n > 0:
                 ctr += 1
                 n &= n - 1
@@ -2015,8 +2014,6 @@ class StridedInterval(BackendObject):
         # Optimization: if one of the two intervals is an integer and contains only one one we can be precise
         for a, b in [[s, t], [t, s]]:
             if a.is_integer and number_of_ones(a.lower_bound) == 1 and a.lower_bound == (1 << (t.bits - 1)):
-                # It's testing the sign bit
-                stride = 1 << (a.bits - 1)
                 if b.is_integer:
                     if b.lower_bound == stride:
                         return StridedInterval(bits=b.bits, stride=0, lower_bound=stride, upper_bound=stride)
