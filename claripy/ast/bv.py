@@ -252,15 +252,8 @@ def BVV(value, size=None, **kwargs) -> BV:
 
         if size is None:
             size = len(value) * 8
-        elif not isinstance(size, int):
-            raise TypeError("Bitvector size  must be either absent (implicit) or an integer")
-        elif size != len(value) * 8:
-            raise ClaripyValueError("string/size mismatch for BVV creation")
 
         value = int.from_bytes(value, "big")
-
-    elif size is None or (not isinstance(value, int) and value is not None):
-        raise TypeError("BVV() takes either an integer value and a size or a string of bytes")
 
     # ensure the 0 <= value < (1 << size)
     # FIXME hack to handle None which is used for an Empty Strided Interval (ESI)
