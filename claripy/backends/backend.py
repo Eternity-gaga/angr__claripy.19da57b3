@@ -742,9 +742,8 @@ class Backend:
             model_callback=model_callback,
         )
 
-    def _solution(
-        self, expr, v, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=unused-argument,no-self-use
+    def _solution(self, expr, v, extra_constraints=(), solver=None,
+        model_callback=None):
         """
         Return True if v is a solution of expr with the extra constraints, False otherwise.
 
@@ -755,8 +754,19 @@ class Backend:
         :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
         :return: True if v is a solution of expr, False otherwise
         """
+        # Create a new solver if one wasn't provided
+        if solver is None:
+            solver = self.solver()
 
-        raise BackendError("backend doesn't support solution()")
+        # Add the equality constraint (expr == v)
+        self._add(solver, [expr == v])
+
+        # Add any extra constraints
+        if extra_constraints:
+            self._add(solver, extra_constraints)
+
+        # Check if the constraints are satisfiable
+        return self._satisfiable(extra_constraints=(), solver=solver, model_callback=model_callback)
 
     #
     # Some other methods
