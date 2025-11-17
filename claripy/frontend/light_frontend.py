@@ -91,10 +91,12 @@ class LightFrontend(ConstrainedFrontend):
             return False
 
     def satisfiable(self, extra_constraints=(), exact=None):
-        return not any(
-            self.is_false(c, extra_constraints=extra_constraints, exact=exact)
-            for c in reversed(self.constraints + list(extra_constraints))
-        )
+        """TODO: Implement this function"""
+        try:
+            return self._solver_backend.satisfiable()
+        except BackendError:
+            log.info("Light solver can't handle this satisfiable().")
+            return False
 
     #
     # Merging and splitting
