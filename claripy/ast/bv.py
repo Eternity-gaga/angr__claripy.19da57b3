@@ -103,16 +103,6 @@ class BV(Bits):
             r = r.zero_extend(8 - r.size() % 8)  # pylint:disable=no-member
         return r
 
-    def zero_extend(self, n):
-        """
-        Zero-extends the bitvector by n bits. So:
-
-            a = BVV(0b1111, 4)
-            b = a.zero_extend(4)
-            b is BVV(0b00001111)
-        """
-        return ZeroExt(n, self)
-
     def sign_extend(self, n):
         """
         Sign-extends the bitvector by n bits. So:
@@ -129,14 +119,6 @@ class BV(Bits):
         This bitvector will be on the far-left, i.e. the most significant bits.
         """
         return Concat(self, *args)
-
-    @staticmethod
-    def _from_int(like, value):
-        return BVV(value, like.length or 64)
-
-    @staticmethod
-    def _from_Bool(like, value):
-        return If(value, BVV(1, like.length), BVV(0, like.length))
 
     @staticmethod
     def _from_bytes(like, value):  # pylint:disable=unused-argument
@@ -169,24 +151,11 @@ class BV(Bits):
         op = claripy.ast.fp.fpToFP if signed else claripy.ast.fp.fpToFPUnsigned
         return op(rm, self, sort)
 
-    def raw_to_fp(self):
-        """
-        Interpret the bits of this bitvector as an IEEE754 floating point number.
-        The inverse of this function is raw_to_bv.
-
-        :return:        An FP AST whose bit-pattern is the same as this BV
-        """
-        sort = claripy.fp.FSort.from_size(self.length)
-        return claripy.ast.fp.fpToFP(self, sort)
-
     def raw_to_bv(self):
         """
         A counterpart to FP.raw_to_bv - does nothing and returns itself.
         """
         return self
-
-    def to_bv(self):
-        return self.raw_to_bv()
 
     def identical(self, other: Self) -> bool:
         with suppress(BackendError):
