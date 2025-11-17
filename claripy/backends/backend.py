@@ -320,18 +320,6 @@ class Backend:
                 self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
             )
 
-        try:
-            return self._true_cache[e.hash()]
-        except KeyError:
-            t = self._is_true(
-                self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
-            )
-            if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
-                self._true_cache[e.hash()] = t
-                if t is True:
-                    self._false_cache[e.hash()] = False
-            return t
-
     def is_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
         """
         Should return True if e can be easily found to be False.
@@ -638,8 +626,6 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :return: the maximum possible value of expr (backend object)
         """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
 
         return self._max(
             self.convert(expr),
