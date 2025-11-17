@@ -2331,8 +2331,6 @@ class StridedInterval(BackendObject):
         bits = high_bit - low_bit + 1
 
         ret = self.rshift_logical(low_bit) if low_bit != 0 else self.copy()
-        if bits != self.bits:
-            ret = ret.cast_low(bits)
 
         ret.uninitialized = self.uninitialized
         return ret.normalize()
