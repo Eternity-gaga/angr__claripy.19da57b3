@@ -222,6 +222,10 @@ class CompositeFrontend(ConstrainedFrontend):
             new_solvers = s.split()
             old_solvers = self._solvers_for_variables(s.variables)
             if len(new_solvers) == len(old_solvers):
+                for ns in new_solvers:
+                    self._owned_solvers.add(ns)
+                    self._store_child(ns)
+            else:
                 done = set()
                 for ss in new_solvers:
                     if ss in done:
@@ -229,10 +233,6 @@ class CompositeFrontend(ConstrainedFrontend):
                     done.add(ss)
                     v = min(iter(ss.variables))
                     self._solvers[v].update(ss)
-            else:
-                for ns in new_solvers:
-                    self._owned_solvers.add(ns)
-                    self._store_child(ns)
 
     def _store_child(self, ns, extra_names=frozenset(), invalidate_cache=True):
         for v in ns.variables | extra_names:
