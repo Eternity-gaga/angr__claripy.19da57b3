@@ -75,7 +75,7 @@ class SatCacheMixin:
             return r
         except UnsatError:
             if len(extra_constraints) == 0:
-                self._cached_satness = False
+                pass
             raise
 
     def max(self, e, extra_constraints=(), signed=False, exact=None):
