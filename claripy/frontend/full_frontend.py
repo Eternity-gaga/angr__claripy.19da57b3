@@ -83,7 +83,7 @@ class FullFrontend(ConstrainedFrontend):
                 # this function may return a cached solver
                 self._tls.solver = self._solver_backend.solver(timeout=self.timeout, max_memory=self.max_memory)
             else:
-                self._tls.solver = self._solver_backend.clone_solver(self._tls.solver)
+                pass
             self._add_constraints()
 
         if len(self._to_add) > 0:
