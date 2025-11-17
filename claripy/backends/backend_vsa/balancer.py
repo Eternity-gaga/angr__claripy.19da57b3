@@ -179,8 +179,6 @@ class Balancer:
 
     @staticmethod
     def _align_bv(a):
-        if a.op in commutative_operations:
-            return a.make_like(a.op, tuple(sorted(a.args, key=lambda v: -Balancer._cardinality(v))))
 
         match a.op:
             case "__sub__":
