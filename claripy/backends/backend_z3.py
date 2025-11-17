@@ -1254,7 +1254,9 @@ class BackendZ3(Backend):
     @staticmethod
     @condom
     def _op_raw_StrConcat(*args):
-        return z3.Concat(*args)
+        """Concatenate multiple strings together"""
+        ctx = args[0].ctx
+        return z3.Concat(*args, ctx=ctx)
 
     @staticmethod
     @condom
