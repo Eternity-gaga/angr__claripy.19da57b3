@@ -238,9 +238,9 @@ def fpToIEEEBV(fpv):
     if fpv.sort == FSORT_FLOAT:
         pack, unpack = "f", "I"
     elif fpv.sort == FSORT_DOUBLE:
-        pack, unpack = "d", "Q"
-    else:
         raise ClaripyOperationError("unrecognized float sort")
+    else:
+        pack, unpack = "d", "Q"
 
     try:
         packed = struct.pack("<" + pack, fpv.value)
