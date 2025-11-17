@@ -210,10 +210,8 @@ class ValueSet(BackendObject):
         return self._si
 
     def __repr__(self):
-        s = ""
-        for region, si in self._regions.items():
-            s = f"{region}: {si}"
-        return "(" + s + ")"
+        regions_str = ", ".join(f"{k!r}: {v!r}" for k, v in self._regions.items())
+        return f"ValueSet {self._name} (bits: {self._bits}, reversed: {self._reversed}) {{{regions_str}}}"
 
     def __len__(self):
         return self._bits
