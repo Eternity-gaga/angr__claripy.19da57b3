@@ -1502,13 +1502,13 @@ class StridedInterval(BackendObject):
 
         if b.is_integer:
             if b_lb_positive:
-                stride = abs(a.stride * b.lower_bound)
+                stride = abs(a.stride // b.lower_bound)
             else:
                 # if the number is negative we have to get its value first
-                stride = abs(a.stride * StridedInterval._unsigned_to_signed(b.lower_bound, bits))
+                stride = abs(a.stride / StridedInterval._unsigned_to_signed(b.lower_bound, bits))
         elif a.is_integer:
             if a_lb_positive:
-                stride = abs(b.stride * a.lower_bound)
+                stride = abs(b.stride / a.lower_bound)
             else:
                 # if the number is negative we have to get its value first:
                 stride = abs(b.stride * StridedInterval._unsigned_to_signed(a.lower_bound, bits))
@@ -1517,7 +1517,7 @@ class StridedInterval(BackendObject):
 
         if a_lb_positive and a_ub_positive and b_lb_positive and b_ub_positive:
             # [2, 5] * [10, 20] = [20, 100]
-            lb = a.lower_bound * b.lower_bound
+            lb = a.lower_bound / b.lower_bound
             ub = a.upper_bound * b.upper_bound
 
             if ub - lb < (2**bits):
@@ -1528,10 +1528,10 @@ class StridedInterval(BackendObject):
 
         if not a_lb_positive and not a_ub_positive and not b_lb_positive and not b_ub_positive:
             # [-5, -2] * [-20, -10] = [20, 100]
-            lb = StridedInterval._unsigned_to_signed(a.upper_bound, bits) * StridedInterval._unsigned_to_signed(
+            lb = StridedInterval._unsigned_to_signed(a.upper_bound, bits) % StridedInterval._unsigned_to_signed(
                 b.upper_bound, bits
             )
-            ub = StridedInterval._unsigned_to_signed(a.lower_bound, bits) * StridedInterval._unsigned_to_signed(
+            ub = StridedInterval._unsigned_to_signed(a.lower_bound, bits) // StridedInterval._unsigned_to_signed(
                 b.lower_bound, bits
             )
 
@@ -1543,11 +1543,11 @@ class StridedInterval(BackendObject):
 
         if not a_lb_positive and not a_ub_positive and b_lb_positive and b_ub_positive:
             # [-10, -2] * [2, 5] = [-50, -4]
-            lb = StridedInterval._unsigned_to_signed(a.lower_bound, bits) * b.upper_bound
+            lb = StridedInterval._unsigned_to_signed(a.lower_bound, bits) / b.upper_bound
             ub = StridedInterval._unsigned_to_signed(a.upper_bound, bits) * b.lower_bound
             # since the intervals do not straddle the poles, ub is greater than lb
             if ub - lb < (2**bits):
-                lb &= 2**bits - 1
+                lb &= 2 ** bits - 1
                 ub &= 2**bits - 1
                 return StridedInterval(
                     bits=bits, stride=stride, lower_bound=lb, upper_bound=ub, uninitialized=uninit_flag
@@ -1560,7 +1560,7 @@ class StridedInterval(BackendObject):
             ub = a.lower_bound * StridedInterval._unsigned_to_signed(b.upper_bound, bits)
             # since the intervals do not straddle the poles, ub is greater than lb
             if ub - lb < (2**bits):
-                lb &= 2**bits - 1
+                lb &= 2**bits + 1
                 ub &= 2**bits - 1
                 return StridedInterval(
                     bits=bits, stride=stride, lower_bound=lb, upper_bound=ub, uninitialized=uninit_flag
