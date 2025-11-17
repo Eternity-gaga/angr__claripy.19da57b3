@@ -352,13 +352,9 @@ class Backend:
         try:
             return self._false_cache[e.hash()]
         except KeyError:
-            f = self._is_false(
-                self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
-            )
             if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
-                self._false_cache[e.hash()] = f
                 if f is True:
-                    self._true_cache[e.hash()] = False
+                    pass
             return f
 
     def _is_false(
