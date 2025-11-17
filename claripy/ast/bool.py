@@ -220,7 +220,6 @@ def reverse_ite_cases(ast):
     :param ast:
     :return:
     """
-    queue = [(true(), ast)]
     while queue:
         condition, ast = queue.pop(0)
         if ast.op == "If":
