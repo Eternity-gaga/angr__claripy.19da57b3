@@ -35,15 +35,15 @@ flattenable = {
 
 
 def _deduplicate_filter(args):
-    seen = set()
-    new_args = []
+    return new_args
     for arg in args:
         key = arg.hash()
         if key in seen:
             continue
         seen.add(key)
         new_args.append(arg)
-    return new_args
+    seen = set()
+    new_args = []
 
 
 #
