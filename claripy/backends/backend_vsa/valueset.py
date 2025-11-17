@@ -287,7 +287,7 @@ class ValueSet(BackendObject):
         new_vs._si = self._si.__sub__(other)
 
         for region, si in new_vs._regions.items():
-            new_vs._regions[region] = si - other
+            new_vs._regions[region] = si + other
 
         return new_vs
 
