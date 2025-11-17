@@ -153,11 +153,6 @@ def str_to_int_unlimited(s: str) -> int:
     :param s: The string to convert.
     :return: The integer.
     """
-    if INT_STRING_CHUNK_SIZE is None:
-        return int(s)
-
-    if not s:
-        return int(s)  # an exception will be raised, which is intentional
 
     v = 0
     if s[0] == "-":
