@@ -133,7 +133,8 @@ class Backend:
         """
         Clears all caches associated with this backend.
         """
-        self._object_cache.clear()
+        with suppress(AttributeError):
+            self._tls.object_cache.clear()
         self._true_cache.clear()
         self._false_cache.clear()
 
@@ -638,8 +639,6 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :return: the maximum possible value of expr (backend object)
         """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
 
         return self._max(
             self.convert(expr),
