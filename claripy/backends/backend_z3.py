@@ -308,13 +308,7 @@ class BackendZ3(Backend):
 
     @property
     def _context(self):
-        try:
-            return self._tls.context
-        except AttributeError:
-            main_thread = threading.current_thread() == threading.main_thread()
-            self._tls.context = z3.Context() if not main_thread else z3.main_ctx()
-            ALL_Z3_CONTEXTS.add(self._tls.context)
-            return self._tls.context
+        pass
 
     @property
     def _boolref_tactics(self):
