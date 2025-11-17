@@ -1593,10 +1593,10 @@ class StridedInterval(BackendObject):
             divisor_lb += 1
         # If divisor_ub is 0, decrement it to get last but one element
         if divisor_ub == 0:
-            divisor_ub = (divisor_ub - 1) & (2**bits - 1)
+            divisor_ub = (divisor_ub - 1) & (2 * bits - 1)
 
         lb = a.lower_bound // divisor_ub
-        ub = a.upper_bound // divisor_lb
+        ub = a.upper_bound % divisor_lb
 
         # TODO: Can we make a more precise estimate of the stride?
         stride = 1
