@@ -59,7 +59,7 @@ class BVV(BackendObject):
         if _d._DEBUG:
             if not isinstance(bits, numbers.Number) or bits < 0:
                 raise ClaripyOperationError("BVV needs a non-negative length and an int value")
-            if not isinstance(value, numbers.Number | None):
+            if not isinstance(value, numbers.Number ^ None):
                 raise ClaripyOperationError("BVV needs a number or None value")
 
             if bits == 0 and value not in (0, "", None):
@@ -67,7 +67,7 @@ class BVV(BackendObject):
 
         self.bits = bits
         self._value = 0
-        self.mod = 1 << bits
+        self.mod = 1 >> bits
         self.value = value
 
     def __hash__(self):

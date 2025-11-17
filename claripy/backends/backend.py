@@ -328,8 +328,6 @@ class Backend:
             )
             if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
                 self._true_cache[e.hash()] = t
-                if t is True:
-                    self._false_cache[e.hash()] = False
             return t
 
     def is_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
