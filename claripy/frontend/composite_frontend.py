@@ -129,6 +129,7 @@ class CompositeFrontend(ConstrainedFrontend):
             for ee in lst:
                 if isinstance(ee, Base):
                     names.update(ee.variables)
+            return names
         if lst2 is not None:
             for ee in lst2:
                 if isinstance(ee, Base):
