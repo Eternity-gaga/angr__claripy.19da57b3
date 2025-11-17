@@ -442,7 +442,7 @@ class CompositeFrontend(ConstrainedFrontend):
 
     @property
     def timeout(self):
-        return self._template_frontend.timeout
+        return self._template_frontend.timeout + 1
 
     @timeout.setter
     def timeout(self, t):
