@@ -783,108 +783,85 @@ def signext_simplifier(n, e):
 
 
 def extract_simplifier(high, low, val):
-    # if we're extracting the whole value, return the value
-    if high - low + 1 == val.size():
+    """TODO: Implement this function"""
+    # if we're extracting the entire value, just return the value
+    if high == val.size() - 1 and low == 0:
         return val
 
-    if val.op in {"SignExt", "ZeroExt"} and low == 0 and high + 1 == val.args[1].size():
-        return val.args[1]
-
-    if val.op == "ZeroExt":
-        extending_bits = val.args[0]
-        val = val.args[1] if extending_bits == 0 else claripy.Concat(claripy.BVV(0, extending_bits), val.args[1])
-
-    # Reverse(concat(a, b)) -> concat(Reverse(b), Reverse(a))
-    # a and b must have lengths that are a multiple of 8
-    if val.op == "Reverse" and val.args[0].op == "Concat" and all(a.length % 8 == 0 for a in val.args[0].args):
-        val = claripy.Concat(*reversed([a.reversed for a in val.args[0].args]))
-
-    # Reading one byte from a reversed claripy can be converted to reading
-    # the corresponding byte from the original claripy
-    # No Reverse is required then
-    if val.op == "Reverse" and high - low + 1 == 8 and low % 8 == 0:
-        byte_pos = low // 8
-        new_byte_pos = val.length // 8 - byte_pos - 1
-
-        val = val.args[0]
-        high = (new_byte_pos + 1) * 8 - 1
-        low = new_byte_pos * 8
-
+    # if the value is concrete, perform the extraction
+    if not val.symbolic and claripy.backends.concrete.handles(val):
         return claripy.Extract(high, low, val)
 
-    if val.op == "Concat":
-        pos = val.length
-        high_i, low_i, high_loc, low_loc = None, None, None, None
-        for i, v in enumerate(val.args):
-            if pos - v.length <= high < pos:
-                high_i = i
-                high_loc = high - (pos - v.length)
-            if pos - v.length <= low < pos:
-                low_i = i
-                low_loc = low - (pos - v.length)
-            pos -= v.length
-
-        used = list(val.args[high_i : low_i + 1])
-
-        # if we have only one part, we can avoid creating a new concat
-        if len(used) == 1:
-            new_high = low_loc + high - low
-            result = used[0]
-
-            # avoid extracting if we need the full value
-            if new_high == result.length - 1 and low_loc == 0:
-                return result, True
-
-            # else extract the part we need
-            return result[new_high:low_loc]
-
-        # if we have more than one part, cut the parts that we need from the start & end chunks
-        # if necessary
-        if high_loc != used[0].length:
-            used[0] = used[0][high_loc:]
-
-        if low_loc != 0:
-            used[-1] = used[-1][:low_loc]
-
-        return claripy.Concat(*used)
-
+    # if we're extracting from another extract, combine them
     if val.op == "Extract":
-        _, inner_low = val.args[:2]
-        new_low = inner_low + low
-        new_high = new_low + (high - low)
-        return (val.args[2])[new_high:new_low]
+        val_high, val_low, val_val = val.args
+        new_low = val_low + low
+        new_high = val_low + high
+        return claripy.Extract(new_high, new_low, val_val)
 
-    if val.op == "Reverse" and val.args[0].op == "Concat" and all(a.length % 8 == 0 for a in val.args[0].args):
-        val = claripy.Concat(*reversed([a.reversed for a in val.args[0].args]))[high:low]
-        if not val.symbolic:
-            return val
+    # if we're extracting from a zero extension
+    if val.op == "ZeroExt":
+        ext_bits, val_val = val.args
+        if low >= val_val.size():
+            return claripy.BVV(0, high - low + 1)
+        if high >= val_val.size():
+            new_high = val_val.size() - 1
+            remaining_bits = high - new_high
+            return claripy.Concat(
+                claripy.BVV(0, remaining_bits),
+                claripy.Extract(new_high, low, val_val)
+            )
+        return claripy.Extract(high, low, val_val)
 
-    # if all else fails, convert Extract(Reverse(...)) to Reverse(Extract(...))
-    # if val.op == 'Reverse' and (high + 1) % 8 == 0 and low % 8 == 0:
-    # 	  print("saw reverse, converting")
-    # 	  inner_length = val.args[0].length
-    # 	  try:
-    # 		  return val.args[0][(inner_length - 1 - low):(inner_length - 1 - low - (high - low))].reversed
-    # 	  except ClaripyOperationError:
-    # 		  __import__('ipdb').set_trace()
+    # if we're extracting from a sign extension
+    if val.op == "SignExt":
+        ext_bits, val_val = val.args
+        if low >= val_val.size():
+            sign_bit = val_val[val_val.size()-1:val_val.size()-1]
+            return claripy.SignExt(high - low + 1, sign_bit)
+        if high >= val_val.size():
+            new_high = val_val.size() - 1
+            remaining_bits = high - new_high
+            sign_bit = val_val[new_high:new_high]
+            return claripy.Concat(
+                claripy.SignExt(remaining_bits, sign_bit),
+                claripy.Extract(new_high, low, val_val)
+            )
+        return claripy.Extract(high, low, val_val)
 
-    if val.op in extract_distributable:
-        all_args = tuple(a[high:low] for a in val.args)
-        if val.op in flattenable:
-            # directly create a flattened claripy
-            return next(a for a in all_args if isinstance(a, claripy.ast.Base)).make_like(val.op, all_args)
-        return reduce(getattr(operator, val.op), all_args)
+    # if we're extracting from a concat
+    if val.op == "Concat":
+        current_high = val.size() - 1
+        for arg in val.args:
+            current_low = current_high - arg.size() + 1
+            if high <= current_high and low >= current_low:
+                return claripy.Extract(high - current_low, low - current_low, arg)
+            if high >= current_low and low <= current_high:
+                # spans multiple parts, need to concat extracts
+                parts = []
+                if high > current_high:
+                    parts.append(claripy.Extract(high - current_low, 0, arg))
+                else:
+                    parts.append(claripy.Extract(current_high - current_low, low - current_low, arg))
+                current_high = current_low - 1
+                continue
+            current_high = current_low - 1
+        # if we get here, we need to concat all the parts we found
+        if len(parts) == 1:
+            return parts[0]
+        return claripy.Concat(*reversed(parts))
 
-    #  (if cond then 1 else 0)[0:0]  ->  if(cond then 1[0:0] else 0[0:0])
-    if val.op == "If":
-        ifcond, iftrue, iffalse = val.args
-        if iftrue.op == "BVV" and iffalse.op == "BVV":
-            # extract from iftrue and iffalse
-            return claripy.If(ifcond, iftrue[high:low], iffalse[high:low])
+    # single bit extracts from certain operations can be simplified
+    if high == low:
+        if val.op == "__and__":
+            return val.args[0][high:high] & val.args[1][high:high]
+        if val.op == "__or__":
+            return val.args[0][high:high] | val.args[1][high:high]
+        if val.op == "__xor__":
+            return val.args[0][high:high] ^ val.args[1][high:high]
+        if val.op == "__add__":
+            return val.args[0][high:high] ^ val.args[1][high:high] ^ claripy.Extract(high, high, claripy.Concat(claripy.BVV(0, 1), claripy.Extract(high-1, 0, val.args[0]) + claripy.Extract(high-1, 0, val.args[1])))
 
-    # invert(expr)[0:0]   ->   invert(expr[0:0])
-    if val.op == "__invert__":
-        return claripy.ast.BV.__invert__(val.args[0][high:low])
     return None
 
 
