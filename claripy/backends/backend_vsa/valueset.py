@@ -503,18 +503,28 @@ class ValueSet(BackendObject):
         return si_ret
 
     def concat(self, b):
-        new_vs = ValueSet(bits=self.bits + b.bits)
-        # TODO: This logic is obviously flawed. Correct it later :-(
-        if isinstance(b, StridedInterval):
-            for region, si in self._regions.items():
-                new_vs._set_si(region, self._region_base_addrs[region], si.concat(b))
+        """Concatenate two ValueSets into a new one with combined bits."""
+        if not isinstance(b, ValueSet):
+            raise ClaripyVSAOperationError("Can only concatenate with another ValueSet")
 
-        elif isinstance(b, ValueSet):
-            for region, si in self._regions.items():
-                new_vs._set_si(region, self._region_base_addrs[region], si.concat(b.get_si(region)))
+        new_bits = self.bits + b.bits
+        new_vs = ValueSet(bits=new_bits)
 
-        else:
-            raise ClaripyVSAOperationError(f"ValueSet.concat() got an unsupported operand {b} (type {type(b)})")
+        # Add all regions from self (no shifting needed)
+        for region, si in self._regions.items():
+            new_vs._set_si(region, self._region_base_addrs[region], si)
+
+        # Add all regions from b (shift left by self.bits)
+        for region, si in b._regions.items():
+            shifted_si = si.LShL(self.bits)
+            if region in b._region_base_addrs:
+                shifted_base = b._region_base_addrs[region].LShL(self.bits)
+            else:
+                shifted_base = StridedInterval(bits=new_bits, stride=0, lower_bound=0, upper_bound=0)
+            new_vs._merge_si(region, shifted_base, shifted_si)
+
+        # Update the combined SI
+        new_vs._si = self._si.concat(b._si)
 
         return new_vs
 
