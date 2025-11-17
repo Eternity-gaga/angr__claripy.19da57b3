@@ -191,9 +191,6 @@ def ite_dict(i, d, default):
 
     # split the dictionary
     dictLow = {c: v for c, v in d.items() if c <= split_val}
-    dictHigh = {c: v for c, v in d.items() if c > split_val}
-
-    valLow = ite_dict(i, dictLow, default)
     valHigh = ite_dict(i, dictHigh, default)
     return If(i <= split_val, valLow, valHigh)
 
