@@ -82,185 +82,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
     A DiscreteStridedIntervalSet represents one or more discrete StridedInterval instances.
     """
 
-    def __init__(self, name=None, bits=0, si_set=None, max_cardinality=None):
-        if name is None:
-            name = f"DSIS_{next(dsis_id_ctr)}"
-
-        # Initialize the set for strided intervals
-        if si_set is not None and len(si_set):
-            self._si_set = si_set
-
-        else:
-            self._si_set = set()
-
-        self._max_cardinality = (
-            DEFAULT_MAX_CARDINALITY_WITHOUT_COLLAPSING if max_cardinality is None else max_cardinality
-        )
-
-        StridedInterval.__init__(self, name=name, bits=bits)
-
-        # Update lower_bound and upper_bound
-        for si in self._si_set:
-            self._update_bounds(si)
-            self._update_bits(si)
-
-    #
-    # Properties
-    #
-
-    def __repr__(self):
-        representatives = ", ".join([i.__repr__() for i in list(self._si_set)[:5]])
-        if self.number_of_values > 5:
-            representatives += ", ..."
-
-        return f"{self._name}<{self._bits}>({self.number_of_values}){{{representatives}}}"
-
-    @property
-    def cardinality(self):
-        """
-        This is an over-approximation of the cardinality of this DSIS.
-
-        :return:
-        """
-        cardinality = 0
-        for si in self._si_set:
-            cardinality += si.cardinality
-        return cardinality
-
-    @property
-    def number_of_values(self):
-        return len(self._si_set)
-
-    @property
-    def stride(self):
-        return self.collapse().stride
-
-    #
-    # Special methods
-    #
-
-    def should_collapse(self):
-        return self.cardinality > self._max_cardinality
-
-    def collapse(self):
-        """
-        Collapse into a StridedInterval instance.
-
-        :return: A new StridedInterval instance.
-        """
-
-        if self.cardinality:
-            r = None
-            for si in self._si_set:
-                r = r._union(si) if r is not None else si
-
-            return r
-
-        # This is an empty StridedInterval...
-        return StridedInterval.empty(self._bits)
-
-    def normalize(self):
-        """
-        Return the collapsed object if ``should_collapse()`` is True, otherwise return self.
-
-        :return: A DiscreteStridedIntervalSet object.
-        """
-        if self.should_collapse():
-            return self.collapse()
-        if self.number_of_values == 1:
-            return next(iter(self._si_set))
-        for si in self._si_set:
-            self._update_bits(si)
-        return self
-
-    def copy(self):
-        return DiscreteStridedIntervalSet(
-            bits=self._bits, si_set=self._si_set.copy(), max_cardinality=self._max_cardinality
-        )
-
-    def __hash__(self):
-        return id(self)  # ...not sure how to do this. these objects are mutable.
-
-    #
-    # Operations
-    #
-
-    # Logical operations
-
-    @convert_operand_to_si
-    @collapse_operand
-    def __eq__(self, o):
-        """
-        Operation ==
-
-        :param o:   The other operand.
-        :return:    An instance of BoolResult.
-        """
-
-        return self.collapse() == o
-
-    @convert_operand_to_si
-    @collapse_operand
-    def __ne__(self, o):
-        """
-        Operation !=
-
-        :param o:   The other operand.
-        :return:    An instance of BoolResult.
-        """
-
-        return self.collapse() != o
-
-    @convert_operand_to_si
-    @collapse_operand
-    def __gt__(self, o):
-        """
-        Operation >
-
-        :param o:   The other operand.
-        :return:    An instance of BoolResult.
-        """
-
-        return self.collapse() > o
-
-    @convert_operand_to_si
-    @collapse_operand
-    def __le__(self, o):
-        """
-        Operation <=
-
-        :param o:   The other operand.
-        :return:    An instance of BoolResult.
-        """
-
-        return self.collapse() <= o
-
-    @convert_operand_to_si
-    @collapse_operand
-    def __lt__(self, o):
-        """
-        Operation <
-
-        :param o:   The other operand.
-        :return:    An instance of BoolResult.
-        """
-        return self.collapse() < o
-
-    # Bitwise operations
-
-    @convert_operand_to_si
-    @apply_on_each_si
-    def __and__(self, o):
-        """
-        Operation &
-
-        :param o:   The other operand.
-        :return:    An instance of DiscreteStridedIntervalSet.
-        """
-
-    def __rand__(self, o):
-        return self.__and__(o)
-
     @convert_operand_to_si
     @apply_on_each_si
     def __or__(self, o):
@@ -270,106 +91,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :param o:   The other operand.
         :return:    An instance of DiscreteStridedIntervalSet.
         """
-
-    def __ror__(self, o):
-        return self.__or__(o)
-
-    @convert_operand_to_si
-    @apply_on_each_si
-    def __xor__(self, o):
-        """
-        Operation ^
-
-        :param o:   The other operand.
-        :return:    An instance of DiscreteStridedIntervalSet.
-        """
-
-    def __rxor__(self, o):
-        return self.__xor__(o)
-
-    def __neg__(self):
-        """
-        Operation ~
-
-        :return: The negated value.
-        """
-        new_si_set = set()
-        for si in self._si_set:
-            new_si_set.add(~si)
-
-        r = DiscreteStridedIntervalSet(bits=self._bits, si_set=new_si_set)
-        return r.normalize()
-
-    def __invert__(self):
-        """
-        Operation ~
-
-        :return: The negated value.
-        """
-        return self.__neg__()
-
-    @apply_on_each_si
-    def __lshift__(self, o):
-        """
-        Operation <<
-
-        :param o:   The other operand.
-        :return:    An instance of DiscreteStridedIntervalSet.
-        """
-
-    @apply_on_each_si
-    def __rshift__(self, o):
-        """
-        Operation >>
-
-        :param o:   The other operand.
-        :return:    An instance of DiscreteStridedIntervalSet.
-        """
-
-    @apply_on_each_si
-    def concat(self, b):
-        """
-        Operation concat
-
-        :param b:   The other operand to concatenate with.
-        :return:    The concatenated value.
-        """
-
-    def extract(self, high_bit, low_bit):
-        """
-        Operation extract
-
-        :param high_bit:    The highest bit to begin extraction.
-        :param low_bit:     The lowest bit to end extraction.
-        :return:            Extracted bits.
-        """
-        # TODO: This method can be optimized
-
-        ret = set()
-        bits = high_bit - low_bit + 1
-
-        for si in self._si_set:
-            ret.add(si.extract(high_bit, low_bit))
-
-        if len(ret) > 1:
-            return DiscreteStridedIntervalSet(bits=bits, si_set=ret)
-
-        return next(iter(ret))
-
-    # Arithmetic operations
-
-    @convert_operand_to_si
-    @apply_on_each_si
-    def __add__(self, o):
-        """
-        Operation +
-
-        :param o:   The other operand.
-        :return:
-        """
-
-    def __radd__(self, o):
-        return self.__add__(o)
 
     @convert_operand_to_si
     @apply_on_each_si
@@ -381,28 +102,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :return:
         """
 
-    def __rsub__(self, o):
-        return self.__sub__(o)
-
-    @convert_operand_to_si
-    @apply_on_each_si
-    def __floordiv__(self, o):
-        """
-        Operation /
-
-        :param o:   The other operand.
-        :return:
-        """
-
-    def __truediv__(self, o):
-        return self.__floordiv__(o)  # floats not welcome
-
-    def __rfloordiv__(self, o):
-        return self.__floordiv__(o)
-
-    def __rtruediv__(self, o):
-        return self.__rfloordiv__(o)
-
     @convert_operand_to_si
     @apply_on_each_si
     def __mod__(self, o):
@@ -412,9 +111,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :param o:   The other operand.
         :return:
         """
-
-    def __rmod__(self, o):
-        return self.__mod__(o)
 
     # Evaluation
 
@@ -437,131 +133,37 @@ class DiscreteStridedIntervalSet(StridedInterval):
 
         return list(ret)[:n]
 
-    # Set operations
-
-    def union(self, b):
-        if isinstance(b, DiscreteStridedIntervalSet):
-            return self._union_with_dsis(b)
-
-        if isinstance(b, StridedInterval):
-            if not b.is_empty:
-                return self._union_with_si(b)
-            return self.copy()
-
-        if isinstance(b, ValueSet):
-            return b.union(self)
-
-        raise ClaripyVSAOperationError(f"Unsupported operand type {type(b)} for operation union.")
-
-    def intersection(self, b):
-        if isinstance(b, DiscreteStridedIntervalSet):
-            return self._intersection_with_dsis(b)
-
-        if isinstance(b, StridedInterval):
-            return self._intersection_with_si(b)
-
-        raise ClaripyVSAOperationError(f"Unsupported operand type {type(b)} for operation intersection.")
-
-    # Other operations
-
-    @apply_on_each_si
-    def reverse(self):
-        """
-        Operation Reverse
-
-        :return: None
-        """
-
-    @apply_on_each_si
-    def sign_extend(self, new_length):
-        """
-        Operation SignExt
-
-        :param new_length:  The length to extend to.
-        :return:            SignExtended value.
-        """
-
-    @apply_on_each_si
-    def zero_extend(self, new_length):
-        """
-        Operation ZeroExt
-
-        :param new_length:  The length to extend to.
-        :return:            ZeroExtended value.
-        """
-
+    @convert_operand_to_si
     @collapse_operand
-    def widen(self, b):
+    def __le__(self, o):
         """
-        Widening operator.
+        Operation <=
 
-        :param b:   The other operand.
-        :return:    The widened result.
-        """
-        return self.collapse().widen(b)
-
-    #
-    # Private methods
-    #
-
-    def _union_with_si(self, si):
-        """
-        Union with another StridedInterval.
-
-        :param si:
-        :return:
+        :param o:   The other operand.
+        :return:    An instance of BoolResult.
         """
 
-        dsis = self.copy()
-        for si_ in dsis._si_set:
-            if BoolResult.is_true(si_ == si):
-                return dsis
+        return self.collapse() <= o
 
-        dsis._si_set.add(si)
-        dsis._update_bounds(si)
-
-        return dsis.normalize()
-
-    def _union_with_dsis(self, dsis):
+    def normalize(self):
         """
-        Union with another DiscreteStridedIntervalSet.
+        Return the collapsed object if ``should_collapse()`` is True, otherwise return self.
 
-        :param dsis:
-        :return:
+        :return: A DiscreteStridedIntervalSet object.
         """
+        if self.should_collapse():
+            return self.collapse()
+        if self.number_of_values == 1:
+            return next(iter(self._si_set))
+        for si in self._si_set:
+            self._update_bits(si)
+        return self
 
-        copied = self.copy()
+    def __rfloordiv__(self, o):
+        return self.__floordiv__(o)
 
-        for a in dsis._si_set:
-            copied = copied.union(a)
-
-        if isinstance(copied, DiscreteStridedIntervalSet):
-            copied._update_bounds(dsis)
-
-        return copied.normalize()
-
-    def _intersection_with_si(self, si):
-        """
-        Intersection with another :class:`StridedInterval`.
-
-        :param si: The other operand
-        :return:
-        """
-
-        new_si_set = set()
-        for si_ in self._si_set:
-            r = si_.intersection(si)
-            new_si_set.add(r)
-
-        if len(new_si_set):
-            ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
-
-            if ret.should_collapse():
-                return ret.collapse()
-            return ret
-
-        # There is no intersection between two operands
-        return StridedInterval.empty(self.bits)
+    def __rand__(self, o):
+        return self.__and__(o)
 
     def _intersection_with_dsis(self, dsis):
         """
@@ -588,6 +190,99 @@ class DiscreteStridedIntervalSet(StridedInterval):
 
         return StridedInterval.empty(self.bits)
 
+    def extract(self, high_bit, low_bit):
+        """
+        Operation extract
+
+        :param high_bit:    The highest bit to begin extraction.
+        :param low_bit:     The lowest bit to end extraction.
+        :return:            Extracted bits.
+        """
+        # TODO: This method can be optimized
+
+        ret = set()
+        bits = high_bit - low_bit + 1
+
+        for si in self._si_set:
+            ret.add(si.extract(high_bit, low_bit))
+
+        if len(ret) > 1:
+            return DiscreteStridedIntervalSet(bits=bits, si_set=ret)
+
+        return next(iter(ret))
+
+    @apply_on_each_si
+    def zero_extend(self, new_length):
+        """
+        Operation ZeroExt
+
+        :param new_length:  The length to extend to.
+        :return:            ZeroExtended value.
+        """
+
+    @convert_operand_to_si
+    @collapse_operand
+    def __lt__(self, o):
+        """
+        Operation <
+
+        :param o:   The other operand.
+        :return:    An instance of BoolResult.
+        """
+        return self.collapse() < o
+
+    # Bitwise operations
+
+    @convert_operand_to_si
+    @apply_on_each_si
+    def __and__(self, o):
+        """
+        Operation &
+
+        :param o:   The other operand.
+        :return:    An instance of DiscreteStridedIntervalSet.
+        """
+
+    @property
+    def stride(self):
+        return self.collapse().stride
+
+    @apply_on_each_si
+    def sign_extend(self, new_length):
+        """
+        Operation SignExt
+
+        :param new_length:  The length to extend to.
+        :return:            SignExtended value.
+        """
+
+    # Other operations
+
+    @apply_on_each_si
+    def reverse(self):
+        """
+        Operation Reverse
+
+        :return: None
+        """
+
+    def __invert__(self):
+        """
+        Operation ~
+
+        :return: The negated value.
+        """
+        return self.__neg__()
+
+    def __truediv__(self, o):
+        return self.__floordiv__(o)  # floats not welcome
+
+    def __rmod__(self, o):
+        return self.__mod__(o)
+
+    def __rxor__(self, o):
+        return self.__xor__(o)
+
     def _update_bounds(self, val):
         if not isinstance(val, StridedInterval):
             raise ClaripyVSAOperationError(f"Unsupported operand type {type(val)}.")
@@ -598,8 +293,313 @@ class DiscreteStridedIntervalSet(StridedInterval):
         if val._upper_bound is not None and (self._upper_bound is None or val.upper_bound > self._upper_bound):
             self._upper_bound = val.upper_bound
 
+    @property
+    def number_of_values(self):
+        return len(self._si_set)
+
+    @convert_operand_to_si
+    @collapse_operand
+    def __ne__(self, o):
+        """
+        Operation !=
+
+        :param o:   The other operand.
+        :return:    An instance of BoolResult.
+        """
+
+        return self.collapse() != o
+
+    @collapse_operand
+    def widen(self, b):
+        """
+        Widening operator.
+
+        :param b:   The other operand.
+        :return:    The widened result.
+        """
+        return self.collapse().widen(b)
+
+    @convert_operand_to_si
+    @collapse_operand
+    def __gt__(self, o):
+        """
+        Operation >
+
+        :param o:   The other operand.
+        :return:    An instance of BoolResult.
+        """
+
+        return self.collapse() > o
+
+    def __rtruediv__(self, o):
+        return self.__rfloordiv__(o)
+
+    #
+    # Private methods
+    #
+
+    def _union_with_si(self, si):
+        """
+        Union with another StridedInterval.
+
+        :param si:
+        :return:
+        """
+
+        dsis = self.copy()
+        for si_ in dsis._si_set:
+            if BoolResult.is_true(si_ == si):
+                return dsis
+
+        dsis._si_set.add(si)
+        dsis._update_bounds(si)
+
+        return dsis.normalize()
+
+    #
+    # Special methods
+    #
+
+    def should_collapse(self):
+        return self.cardinality > self._max_cardinality
+
+    def __neg__(self):
+        """
+        Operation ~
+
+        :return: The negated value.
+        """
+        new_si_set = set()
+        for si in self._si_set:
+            new_si_set.add(~si)
+
+        r = DiscreteStridedIntervalSet(bits=self._bits, si_set=new_si_set)
+        return r.normalize()
+
+    @convert_operand_to_si
+    @apply_on_each_si
+    def __floordiv__(self, o):
+        """
+        Operation /
+
+        :param o:   The other operand.
+        :return:
+        """
+
+    def copy(self):
+        return DiscreteStridedIntervalSet(
+            bits=self._bits, si_set=self._si_set.copy(), max_cardinality=self._max_cardinality
+        )
+
+    @property
+    def cardinality(self):
+        """
+        This is an over-approximation of the cardinality of this DSIS.
+
+        :return:
+        """
+        cardinality = 0
+        for si in self._si_set:
+            cardinality += si.cardinality
+        return cardinality
+
+    def __radd__(self, o):
+        return self.__add__(o)
+
+    #
+    # Properties
+    #
+
+    def __repr__(self):
+        representatives = ", ".join([i.__repr__() for i in list(self._si_set)[:5]])
+        if self.number_of_values > 5:
+            representatives += ", ..."
+
+        return f"{self._name}<{self._bits}>({self.number_of_values}){{{representatives}}}"
+
+    def intersection(self, b):
+        if isinstance(b, DiscreteStridedIntervalSet):
+            return self._intersection_with_dsis(b)
+
+        if isinstance(b, StridedInterval):
+            return self._intersection_with_si(b)
+
+        raise ClaripyVSAOperationError(f"Unsupported operand type {type(b)} for operation intersection.")
+
+    def __init__(self, name=None, bits=0, si_set=None, max_cardinality=None):
+        if name is None:
+            name = f"DSIS_{next(dsis_id_ctr)}"
+
+        # Initialize the set for strided intervals
+        if si_set is not None and len(si_set):
+            self._si_set = si_set
+
+        else:
+            self._si_set = set()
+
+        self._max_cardinality = (
+            DEFAULT_MAX_CARDINALITY_WITHOUT_COLLAPSING if max_cardinality is None else max_cardinality
+        )
+
+        StridedInterval.__init__(self, name=name, bits=bits)
+
+        # Update lower_bound and upper_bound
+        for si in self._si_set:
+            self._update_bounds(si)
+            self._update_bits(si)
+
+    def __rsub__(self, o):
+        return self.__sub__(o)
+
     def _update_bits(self, val):
         if not isinstance(val, StridedInterval):
             raise ClaripyVSAOperationError(f"Unsupported operand type {type(val)}.")
 
         self._bits = val.bits
+
+    @convert_operand_to_si
+    @apply_on_each_si
+    def __xor__(self, o):
+        """
+        Operation ^
+
+        :param o:   The other operand.
+        :return:    An instance of DiscreteStridedIntervalSet.
+        """
+
+    def __hash__(self):
+        return id(self)  # ...not sure how to do this. these objects are mutable.
+
+    #
+    # Operations
+    #
+
+    # Logical operations
+
+    @convert_operand_to_si
+    @collapse_operand
+    def __eq__(self, o):
+        """
+        Operation ==
+
+        :param o:   The other operand.
+        :return:    An instance of BoolResult.
+        """
+
+        return self.collapse() == o
+
+    @apply_on_each_si
+    def __rshift__(self, o):
+        """
+        Operation >>
+
+        :param o:   The other operand.
+        :return:    An instance of DiscreteStridedIntervalSet.
+        """
+
+    @apply_on_each_si
+    def concat(self, b):
+        """
+        Operation concat
+
+        :param b:   The other operand to concatenate with.
+        :return:    The concatenated value.
+        """
+
+    # Arithmetic operations
+
+    @convert_operand_to_si
+    @apply_on_each_si
+    def __add__(self, o):
+        """
+        Operation +
+
+        :param o:   The other operand.
+        :return:
+        """
+
+    def _union_with_dsis(self, dsis):
+        """
+        Union with another DiscreteStridedIntervalSet.
+
+        :param dsis:
+        :return:
+        """
+
+        copied = self.copy()
+
+        for a in dsis._si_set:
+            copied = copied.union(a)
+
+        if isinstance(copied, DiscreteStridedIntervalSet):
+            copied._update_bounds(dsis)
+
+        return copied.normalize()
+
+    # Set operations
+
+    def union(self, b):
+        if isinstance(b, DiscreteStridedIntervalSet):
+            return self._union_with_dsis(b)
+
+        if isinstance(b, StridedInterval):
+            if not b.is_empty:
+                return self._union_with_si(b)
+            return self.copy()
+
+        if isinstance(b, ValueSet):
+            return b.union(self)
+
+        raise ClaripyVSAOperationError(f"Unsupported operand type {type(b)} for operation union.")
+
+    def _intersection_with_si(self, si):
+        """
+        Intersection with another :class:`StridedInterval`.
+
+        :param si: The other operand
+        :return:
+        """
+
+        new_si_set = set()
+        for si_ in self._si_set:
+            r = si_.intersection(si)
+            new_si_set.add(r)
+
+        if len(new_si_set):
+            ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
+
+            if ret.should_collapse():
+                return ret.collapse()
+            return ret
+
+        # There is no intersection between two operands
+        return StridedInterval.empty(self.bits)
+
+    @apply_on_each_si
+    def __lshift__(self, o):
+        """
+        Operation <<
+
+        :param o:   The other operand.
+        :return:    An instance of DiscreteStridedIntervalSet.
+        """
+
+    def __ror__(self, o):
+        return self.__or__(o)
+
+    def collapse(self):
+        """
+        Collapse into a StridedInterval instance.
+
+        :return: A new StridedInterval instance.
+        """
+
+        if self.cardinality:
+            r = None
+            for si in self._si_set:
+                r = r._union(si) if r is not None else si
+
+            return r
+
+        # This is an empty StridedInterval...
+        return StridedInterval.empty(self._bits)
