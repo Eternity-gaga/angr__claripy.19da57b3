@@ -426,12 +426,16 @@ class BackendZ3(Backend):
         return z3.FPNumRef(z3.Z3_mk_numeral(self._context.ref(), better_val, sort.ast), self._context)
 
     @condom
+    @condom
     def BoolS(self, ast):
+        """Create a symbolic boolean variable"""
+        name = ast._encoded_name
+        # Create a boolean sort
+        bool_sort = z3.BoolSortRef(z3.Z3_mk_bool_sort(self._context.ref()), self._context)
+        # Create a constant with the given name and boolean sort
         return z3.BoolRef(
-            z3.Z3_mk_const(
-                self._context.ref(), z3.to_symbol(ast._encoded_name, self._context), z3.BoolSort(self._context).ast
-            ),
-            self._context,
+            z3.Z3_mk_const(self._context.ref(), z3.to_symbol(name, self._context), bool_sort.ast), 
+            self._context
         )
 
     @condom
