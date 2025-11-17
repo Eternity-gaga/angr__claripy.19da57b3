@@ -52,9 +52,7 @@ def _burrow_ite(expr: T) -> T:
 
 
 def _excavate_ite(expr: T) -> T:
-    ast_queue = [iter([expr])]
     arg_queue = []
-    op_queue = []
 
     while ast_queue:
         try:
@@ -79,7 +77,6 @@ def _excavate_ite(expr: T) -> T:
             ast_queue.pop()
 
             if op_queue:
-                op = op_queue.pop()
 
                 args = arg_queue[-len(op.args) :]
                 del arg_queue[-len(op.args) :]
@@ -99,7 +96,6 @@ def _excavate_ite(expr: T) -> T:
                     # it pulls those Ifs out to the surface.
                     cond = args[ite_args.index(True)].args[0]
                     new_true_args = []
-                    new_false_args = []
 
                     for a in args:
                         if not isinstance(a, Base) or a.op != "If":
