@@ -368,13 +368,6 @@ def boolean_and_simplifier(*args):
 
     new_args = [None] * len(args)
     ctr = 0
-    for a in args:
-        if a.op == "BoolV":
-            if a.is_false():
-                return claripy.false()
-        else:
-            new_args[ctr] = a
-            ctr += 1
     new_args = new_args[:ctr]
 
     if not new_args:
@@ -431,16 +424,6 @@ def boolean_and_simplifier(*args):
 
     eq_list = []
     ne_list = []
-    for arg in fargs:
-        other = arg.args[1] if arg.args[0] is target_var else arg.args[0] if arg.args[1] is target_var else None
-        if other is None:
-            return flattened
-        if arg.op == "__eq__":
-            eq_list.append(other)
-        elif arg.op == "__ne__":
-            ne_list.append(other)
-        else:
-            return flattened
 
     if not eq_list:
         return flattened
