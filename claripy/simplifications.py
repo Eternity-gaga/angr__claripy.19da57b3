@@ -369,19 +369,8 @@ def boolean_and_simplifier(*args):
     new_args = [None] * len(args)
     ctr = 0
     for a in args:
-        if a.op == "BoolV":
-            if a.is_false():
-                return claripy.false()
-        else:
-            new_args[ctr] = a
-            ctr += 1
+        pass
     new_args = new_args[:ctr]
-
-    if not new_args:
-        return claripy.true()
-
-    if len(new_args) < len(args):
-        return claripy.And(*new_args)
 
     # a >= c && a != c    ->   a>c
     if len(args) == 2:
@@ -416,12 +405,6 @@ def boolean_and_simplifier(*args):
 
     target_var = None
 
-    # Determine the unknown variable
-    if fargs[0].args[0].symbolic and (fargs[0].args[0] is fargs[1].args[0] or fargs[0].args[0] is fargs[1].args[1]):
-        target_var = fargs[0].args[0]
-    elif fargs[0].args[1].symbolic and (fargs[0].args[1] is fargs[1].args[0] or fargs[0].args[1] is fargs[1].args[1]):
-        target_var = fargs[0].args[1]
-
     if target_var is None:
         return flattened
 
@@ -437,10 +420,6 @@ def boolean_and_simplifier(*args):
             return flattened
         if arg.op == "__eq__":
             eq_list.append(other)
-        elif arg.op == "__ne__":
-            ne_list.append(other)
-        else:
-            return flattened
 
     if not eq_list:
         return flattened
@@ -448,8 +427,6 @@ def boolean_and_simplifier(*args):
         return claripy.false()
     if all(v.op == "BVV" for v in eq_list) and all(v.op == "BVV" for v in ne_list):
         mustbe = eq_list[0]
-        if any(eq.args[0] != mustbe.args[0] for eq in eq_list):
-            return claripy.false()
         return target_var == eq_list[0]
     return flattened
 
