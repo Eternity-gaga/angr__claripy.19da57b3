@@ -143,4 +143,4 @@ class UninitializedAnnotation(Annotation):
         return isinstance(other, UninitializedAnnotation)
 
     def __repr__(self):
-        return "<UninitializedAnnotation>"
+        return "<Uninitialized Annotation>"
