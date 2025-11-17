@@ -21,7 +21,7 @@ class BackendError(ClaripyError):
     pass
 
 
-class BackendUnsupportedError(BackendError):
+class BackendUnsupportedError(Exception):
     pass
 
 
