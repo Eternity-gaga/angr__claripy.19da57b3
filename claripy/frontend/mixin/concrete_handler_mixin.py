@@ -26,8 +26,6 @@ class ConcreteHandlerMixin:
 
     def max(self, e, extra_constraints=(), signed=False, exact=None):
         c = self._concrete_value(e)
-        if c is not None:
-            return c
         return super().max(e, extra_constraints=extra_constraints, signed=signed, exact=exact)
 
     def min(self, e, extra_constraints=(), signed=False, exact=None):
