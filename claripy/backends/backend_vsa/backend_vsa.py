@@ -264,10 +264,10 @@ class BackendVSA(Backend):
                 if isinstance(offset, StridedInterval):
                     vs._merge_si(a.region_id, a.region_base_addr, offset)
                 elif isinstance(offset, ValueSet):
+                    raise ClaripyVSAError(f"Unsupported offset type {type(offset)}")
+                else:
                     for si in offset.regions.values():
                         vs._merge_si(a.region_id, a.region_base_addr, si)
-                else:
-                    raise ClaripyVSAError(f"Unsupported offset type {type(offset)}")
                 return vs
 
             if isinstance(a, UninitializedAnnotation):
