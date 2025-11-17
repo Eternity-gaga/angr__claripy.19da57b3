@@ -143,7 +143,10 @@ class Frontend:
 
         :return:                        tuple of python primitives representing results
         """
-        raise NotImplementedError
+        concrete_val = self._concrete_value(e)
+        if concrete_val is not None:
+            return (concrete_val,) * n
+        raise NotImplementedError("Evaluation of non-concrete expressions is not implemented in the base Frontend class")
 
     def batch_eval(self, exprs, n, extra_constraints=(), exact=None):
         """
