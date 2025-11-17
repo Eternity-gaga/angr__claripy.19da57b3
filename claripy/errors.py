@@ -25,7 +25,7 @@ class BackendUnsupportedError(BackendError):
     pass
 
 
-class ClaripyZ3Error(ClaripyError):
+class ClaripyZ3Error(Exception):
     pass
 
 
