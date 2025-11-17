@@ -1273,6 +1273,8 @@ class BackendZ3(Backend):
 
     @staticmethod
     @condom
+    @staticmethod
+    @condom
     def _op_raw_StrContains(input_string, substring):
         return z3.Contains(input_string, substring)
 
