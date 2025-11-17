@@ -43,12 +43,6 @@ class FullFrontend(ConstrainedFrontend):
         c._tls = threading.local()
         c._to_add = []
 
-    def _copy(self, c):
-        super()._copy(c)
-        c._track = self._track
-        c._tls.solver = getattr(self._tls, "solver", None)  # pylint:disable=no-member
-        c._to_add = list(self._to_add)
-
     #
     # Serialization support
     #
@@ -177,11 +171,6 @@ class FullFrontend(ConstrainedFrontend):
         self, exprs: Iterable[Bool], n: int, extra_constraints: tuple[Bool, ...] = ..., exact: bool | None = ...
     ) -> list[tuple[bool, ...]]: ...
 
-    @overload
-    def batch_eval(
-        self, exprs: Iterable[FP], n: int, extra_constraints: tuple[Bool, ...] = ..., exact: bool | None = ...
-    ) -> list[tuple[float, ...]]: ...
-
     def batch_eval(self, exprs, n, extra_constraints=(), exact=None):
         try:
             results = self._solver_backend.batch_eval(
@@ -296,19 +285,8 @@ class FullFrontend(ConstrainedFrontend):
         self, e: FP, v: float, extra_constraints: tuple[Bool, ...] = ..., exact: Bool | None = ...
     ) -> bool: ...
 
-    def solution(self, e, v, extra_constraints=(), exact=None):
-        try:
-            return self._solver_backend.solution(
-                e, v, extra_constraints=extra_constraints, solver=self._get_solver(), model_callback=self._model_hook
-            )
-        except BackendError as exc:
-            raise ClaripyFrontendError("Backend error during solution") from exc
-
     def is_true(self, e: Bool, extra_constraints: tuple[Bool, ...] = (), exact: bool | None = None) -> bool:
         return self._solver_backend.is_true(e, extra_constraints=extra_constraints, solver=self._get_solver())
-
-    def is_false(self, e: Bool, extra_constraints: tuple[Bool, ...] = (), exact: bool | None = None) -> bool:
-        return self._solver_backend.is_false(e, extra_constraints=extra_constraints, solver=self._get_solver())
 
     def unsat_core(self, extra_constraints: tuple[Bool, ...] = ()) -> Iterable[Bool]:
         if self.satisfiable(extra_constraints=extra_constraints):
