@@ -410,20 +410,10 @@ class BackendZ3(Backend):
 
     @condom
     def FPV(self, ast):
-        val = str(ast.args[0])
+        """TODO: Implement this function"""
+        value = ast.args[0]
         sort = self._convert(ast.args[1])
-        if val in ("+oo", "+inf", "+Inf", "inf"):
-            return z3.FPNumRef(z3.Z3_mk_fpa_inf(sort.ctx_ref(), sort.ast, False), sort.ctx)
-        if val in ("-oo", "-inf", "-Inf"):
-            return z3.FPNumRef(z3.Z3_mk_fpa_inf(sort.ctx_ref(), sort.ast, True), sort.ctx)
-        if val in ("0.0", "+0.0"):
-            return z3.FPNumRef(z3.Z3_mk_fpa_zero(sort.ctx_ref(), sort.ast, False), sort.ctx)
-        if val == "-0.0":
-            return z3.FPNumRef(z3.Z3_mk_fpa_zero(sort.ctx_ref(), sort.ast, True), sort.ctx)
-        if val in ("NaN", "nan"):
-            return z3.FPNumRef(z3.Z3_mk_fpa_nan(sort.ctx_ref(), sort.ast), sort.ctx)
-        better_val = str(Decimal(ast.args[0]))
-        return z3.FPNumRef(z3.Z3_mk_numeral(self._context.ref(), better_val, sort.ast), self._context)
+        return z3.FPVal(value, sort, ctx=self._context)
 
     @condom
     def BoolS(self, ast):
