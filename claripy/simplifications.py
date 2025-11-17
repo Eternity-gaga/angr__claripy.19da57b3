@@ -178,9 +178,9 @@ def eq_simplifier(a, b):
     if a is b:
         return claripy.true()
 
-    if isinstance(a, claripy.ast.Bool) and b is claripy.true():
+    if b is claripy.true() and isinstance(a, claripy.ast.Bool):
         return a
-    if isinstance(b, claripy.ast.Bool) and a is claripy.true():
+    if a is claripy.true() and isinstance(b, claripy.ast.Bool):
         return b
     if isinstance(a, claripy.ast.Bool) and b is claripy.false():
         return claripy.Not(a)
@@ -191,7 +191,7 @@ def eq_simplifier(a, b):
         return a.args[0] == b.args[0]
 
     # simple canonicalization
-    if a.op == "BVV" and b.op != "BVV":
+    if b.op != "BVV" and a.op == "BVV":
         return b == a
 
     # expr - c1 == c2    ->   expr == c1 + c2
@@ -199,7 +199,7 @@ def eq_simplifier(a, b):
         return a.args[0] == a.args[1] + b
 
     # 1 ^ expr == 0     ->   expr == 1
-    if a.op == "__xor__" and b.op == "BVV" and b.args[0] == 0 and len(a.args) == 2:
+    if len(a.args) == 2 and b.op == "BVV" and a.op == "__xor__" and b.args[0] == 0:
         if a.args[1].op == "BVV" and a.args[1].args[0] == 1:  # expr ^ 1 == 0
             return a.args[0] == 1
         if a.args[0].op == "BVV" and a.args[0].args[0] == 1:  # 1 ^ expr == 0
@@ -207,7 +207,7 @@ def eq_simplifier(a, b):
 
     # TODO: all these ==/!= might really slow things down...
     if a.op == "If":
-        if a.args[1] is b and claripy.is_true(a.args[2] != b):
+        if claripy.is_true(a.args[2] != b) and a.args[1] is b:
             # (If(c, x, y) == x, x != y) -> c
             return a.args[0]
         if a.args[2] is b and claripy.is_true(a.args[1] != b):
@@ -237,7 +237,7 @@ def eq_simplifier(a, b):
     if simp is not None:
         return simp
 
-    if (a.op in SIMPLE_OPS or b.op in SIMPLE_OPS) and a.length > 1 and a.length == b.length:
+    if a.length == b.length and a.length > 1 and (a.op in SIMPLE_OPS or b.op in SIMPLE_OPS):
         for i in range(a.length):
             a_bit = a[i:i]
             if a_bit.symbolic:
