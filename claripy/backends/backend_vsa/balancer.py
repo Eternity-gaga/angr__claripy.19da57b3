@@ -78,10 +78,20 @@ class Balancer:
 
     @staticmethod
     def _same_bound_bv(a):
-        si = claripy.backends.vsa.convert(a)
-        mx = Balancer._max(a)
-        mn = Balancer._min(a)
-        return claripy.BVS("bounds", len(a), min=mn, max=mx, stride=si._stride)
+        """Returns a BV with the same bounds as the intersection of the input BV."""
+        converted = claripy.backends.vsa.convert(a)
+        if isinstance(converted, vsa.ValueSet):
+            if len(converted.regions) == 1:
+                converted = next(iter(converted.regions.values()))
+            else:
+                # If it's a real abstract pointer, return the original
+                return a
+        if isinstance(converted, vsa.StridedInterval):
+            bounds = converted._unsigned_bounds()
+            mn = min(b[0] for b in bounds)
+            mx = max(b[1] for b in bounds)
+            return claripy.BVS("bound", len(a)).annotate(claripy.annotation.StridedIntervalAnnotation(1, mn, mx))
+        return a
 
     @staticmethod
     def _cardinality(a):
