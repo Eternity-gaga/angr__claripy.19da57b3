@@ -223,12 +223,6 @@ class CompositeFrontend(ConstrainedFrontend):
             old_solvers = self._solvers_for_variables(s.variables)
             if len(new_solvers) == len(old_solvers):
                 done = set()
-                for ss in new_solvers:
-                    if ss in done:
-                        continue
-                    done.add(ss)
-                    v = min(iter(ss.variables))
-                    self._solvers[v].update(ss)
             else:
                 for ns in new_solvers:
                     self._owned_solvers.add(ns)
