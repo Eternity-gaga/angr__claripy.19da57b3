@@ -12,52 +12,8 @@ from claripy.errors import UnsatError
 class ModelCache:
     """ModelCache is a wrapper around a model that provides some additional functionality."""
 
-    def __init__(self, model):
-        self.model = model
-        self.replacements = {}
-        self.constraint_only_replacements = {}
-
-    def __hash__(self):
-        if not hasattr(self, "_hash"):
-            self._hash = hash(frozenset(self.model.items()))  # pylint:disable=attribute-defined-outside-init
-        return self._hash
-
-    def __eq__(self, other):
-        return self.model == other.model
-
     def __getstate__(self):
         return (self.model,)
-
-    def __setstate__(self, s):
-        self.model = s[0]
-        self.replacements = {}
-        self.constraint_only_replacements = {}
-
-    #
-    # Splitting support
-    #
-
-    def filter(self, variables):
-        return ModelCache({k: self.model[k] for k in self.model if k in variables})
-
-    @staticmethod
-    def combine(*models):
-        return ModelCache(dict(itertools.chain.from_iterable(m.model.items() for m in models)))
-
-    #
-    # Model-driven evaluation
-    #
-
-    def _leaf_op(self, a):
-        if a.op == "BVS":
-            return claripy.BVV(self.model.get(a.args[0], 0), a.length)
-        if a.op == "BoolS":
-            return claripy.BoolV(self.model.get(a.args[0], True))
-        if a.op == "FPS":
-            return claripy.FPV(self.model.get(a.args[0], 0.0), a.args[1])
-        if a.op == "StringS":
-            return claripy.StringV(self.model.get(a.args[0], ""))
-        return a
 
     def _leaf_op_existonly(self, a):
         if a.op == "BVS":
@@ -69,6 +25,44 @@ class ModelCache:
         if a.op == "StringS":
             return claripy.StringV(self.model[a.args[0]])
         return a
+
+    #
+    # Splitting support
+    #
+
+    def filter(self, variables):
+        return ModelCache({k: self.model[k] for k in self.model if k in variables})
+
+    def __setstate__(self, s):
+        self.model = s[0]
+        self.replacements = {}
+        self.constraint_only_replacements = {}
+
+    def __hash__(self):
+        if not hasattr(self, "_hash"):
+            self._hash = hash(frozenset(self.model.items()))  # pylint:disable=attribute-defined-outside-init
+        return self._hash
+
+    def __init__(self, model):
+        self.model = model
+        self.replacements = {}
+        self.constraint_only_replacements = {}
+
+    def eval_list(self, asts, allow_unconstrained: bool = True) -> tuple:
+        """
+        Evaluate a list of ASTs.
+
+        :param asts:                A list of ASTs to evaluate.
+        :param allow_unconstrained: When set to True, we will treat non-existent variables as unconstrained variables
+                                    and will use arbitrary concrete values for them during evaluation. Otherwise, raise
+                                    KeyErrors for non-existent variables.
+        :return:                    A tuple of evaluated results, one element per AST.
+        """
+
+        return tuple(self.eval_ast(c, allow_unconstrained=allow_unconstrained) for c in asts)
+
+    def __eq__(self, other):
+        return self.model == other.model
 
     def eval_ast(self, ast, allow_unconstrained: bool = True):
         """
@@ -88,6 +82,10 @@ class ModelCache:
             )
         return backends.concrete.eval(new_ast, 1)[0]
 
+    @staticmethod
+    def combine(*models):
+        return ModelCache(dict(itertools.chain.from_iterable(m.model.items() for m in models)))
+
     def eval_constraints(self, constraints):
         """Returns whether the constraints is satisfied trivially by using the
         last model."""
@@ -98,18 +96,20 @@ class ModelCache:
         except errors.ClaripyZeroDivisionError:
             return False
 
-    def eval_list(self, asts, allow_unconstrained: bool = True) -> tuple:
-        """
-        Evaluate a list of ASTs.
+    #
+    # Model-driven evaluation
+    #
 
-        :param asts:                A list of ASTs to evaluate.
-        :param allow_unconstrained: When set to True, we will treat non-existent variables as unconstrained variables
-                                    and will use arbitrary concrete values for them during evaluation. Otherwise, raise
-                                    KeyErrors for non-existent variables.
-        :return:                    A tuple of evaluated results, one element per AST.
-        """
-
-        return tuple(self.eval_ast(c, allow_unconstrained=allow_unconstrained) for c in asts)
+    def _leaf_op(self, a):
+        if a.op == "BVS":
+            return claripy.BVV(self.model.get(a.args[0], 0), a.length)
+        if a.op == "BoolS":
+            return claripy.BoolV(self.model.get(a.args[0], True))
+        if a.op == "FPS":
+            return claripy.FPV(self.model.get(a.args[0], 0.0), a.args[1])
+        if a.op == "StringS":
+            return claripy.StringV(self.model.get(a.args[0], ""))
+        return a
 
 
 class ModelCacheMixin:
