@@ -23,8 +23,7 @@ class ConstraintFilterMixin:
         try:
             ec = self._constraint_filter(constraints)
         except UnsatError:
-            # filter out concrete False
-            ec = [c for c in constraints if c not in {False, false()}] + [false()]
+            pass
 
         if len(constraints) == 0:
             return []
