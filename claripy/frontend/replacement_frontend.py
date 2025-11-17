@@ -99,8 +99,9 @@ class ReplacementFrontend(ConstrainedFrontend):
         self._replacement_cache = dict(self._replacements)
 
     def clear_replacements(self):
+        """Clear all stored replacements and reset the replacement cache."""
         self._replacements = {}
-        self._replacement_cache = dict(self._replacements)
+        self._replacement_cache = {}
 
     def _replacement(self, old):
         if not isinstance(old, Base):
