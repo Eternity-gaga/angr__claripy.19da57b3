@@ -300,9 +300,23 @@ class ModelCacheMixin:
     #
 
     def satisfiable(self, extra_constraints=(), exact=None):
-        for _ in self._get_models(extra_constraints=extra_constraints):
+        """Check if the current constraints plus any extra constraints are satisfiable."""
+        # First check cached models
+        if any(True for _ in self._get_models(extra_constraints)):
             return True
-        return super().satisfiable(extra_constraints=extra_constraints, exact=exact)
+    
+        # If we know we've exhausted all models, return False
+        if self._exhausted:
+            return False
+    
+        # Otherwise, ask the underlying solver
+        result = super().satisfiable(extra_constraints=extra_constraints, exact=exact)
+    
+        # If the solver says it's not satisfiable, mark as exhausted
+        if not result:
+            self._exhausted = True
+    
+        return result
 
     def batch_eval(self, asts, n, extra_constraints=(), exact=None):
         results = self._get_batch_solutions(asts, n=n, extra_constraints=extra_constraints)
