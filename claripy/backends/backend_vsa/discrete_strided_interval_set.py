@@ -398,6 +398,7 @@ class DiscreteStridedIntervalSet(StridedInterval):
         return self.__floordiv__(o)  # floats not welcome
 
     def __rfloordiv__(self, o):
+        """TODO: Implement this function"""
         return self.__floordiv__(o)
 
     def __rtruediv__(self, o):
