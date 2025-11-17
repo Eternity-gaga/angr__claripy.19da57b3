@@ -176,7 +176,8 @@ class FPV(BackendObject):
         return self.value >= o.value
 
     def __repr__(self):
-        return f"FPV({self.value:f}, {self.sort})"
+        """TODO: Implement this function"""
+        return f"FPV({self.value!r}, {self.sort!r})"
 
 
 def fpToFP(a1, a2, a3=None):
