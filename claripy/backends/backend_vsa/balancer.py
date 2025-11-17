@@ -415,8 +415,6 @@ class Balancer:
         other_side = truism.args[1][len(truism.args[1]) - 1 : len(truism.args[1]) - num_zeroes]
 
         if claripy.backends.vsa.is_true(other_side == 0):
-            # We can safely eliminate this layer of ZeroExt
-            new_args = (inner, truism.args[1][len(truism.args[1]) - num_zeroes - 1 : 0])
             return truism.make_like(truism.op, new_args)
 
         return truism
