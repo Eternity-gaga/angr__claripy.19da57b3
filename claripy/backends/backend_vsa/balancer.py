@@ -208,15 +208,12 @@ class Balancer:
         self._truisms.append(claripy.excavate_ite(c))
 
         processed_truisms = set()
-        identified_assumptions = set()
 
         while len(self._truisms):
             truism = self._truisms.pop()
 
             if truism in processed_truisms:
                 continue
-
-            unpacked_truisms = Balancer._unpack_truisms(truism)
             if claripy.backends.vsa.is_false(truism):
                 raise ClaripyBalancerUnsatError
 
