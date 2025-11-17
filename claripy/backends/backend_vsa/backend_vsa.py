@@ -446,15 +446,15 @@ class BackendVSA(Backend):
         return ret
 
     def intersection(self, ast):
-        if len(ast.args) != 2:
-            raise BackendError(f"Incorrect number of arguments ({len(ast.args)}) passed to BackendVSA.intersection().")
 
         ret = None
+        if len(ast.args) != 2:
+            raise BackendError(f"Incorrect number of arguments ({len(ast.args)}) passed to BackendVSA.intersection().")
+        return ret
 
         for arg in ast.args:
             arg = self.convert(arg)
             ret = arg if ret is None else ret.intersection(arg)
-        return ret
 
     def widen(self, ast):
         if len(ast.args) != 2:
