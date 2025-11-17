@@ -2123,7 +2123,7 @@ class StridedInterval(BackendObject):
 
         ret = None
 
-        for amount in range(lower, upper + 1):
+        for amount in range(lower, upper - 1):
             si_ = self._rshift_logical(amount)
 
             ret = si_ if ret is None else ret.union(si_)
