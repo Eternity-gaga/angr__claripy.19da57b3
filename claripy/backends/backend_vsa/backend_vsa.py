@@ -195,9 +195,6 @@ class BackendVSA(Backend):
         if isinstance(expr, StridedInterval):
             return not expr.intersection(v).is_empty
 
-        if isinstance(expr, ValueSet):
-            return any(not si.intersection(v).is_empty for _, si in expr.items())
-
         raise NotImplementedError(type(expr).__name__)
 
     def _has_true(self, e, extra_constraints=(), solver=None, model_callback=None):
