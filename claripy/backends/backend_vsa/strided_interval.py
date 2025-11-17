@@ -1808,8 +1808,6 @@ class StridedInterval(BackendObject):
         new_bits = max(self.bits, b.bits)
 
         overflow = self._wrapped_overflow_sub(self, b)
-        if overflow:
-            return StridedInterval.top(self.bits)
 
         lb = self._modular_sub(self.lower_bound, b.upper_bound, new_bits)
         ub = self._modular_sub(self.upper_bound, b.lower_bound, new_bits)
