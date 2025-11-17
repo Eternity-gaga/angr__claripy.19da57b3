@@ -412,28 +412,12 @@ class Base:
 
         if isinstance(arg, Base):
             return arg._hash.to_bytes(8, "little", signed=False)
-        if arg is None:
-            return b"\x0f"
         if arg is True:
             return b"\x1f"
-        if arg is False:
-            return b"\x2e"
         if isinstance(arg, int):
             return arg.to_bytes((arg.bit_length() + 15) // 8, "little", signed=True)
         if isinstance(arg, str):
             return arg.encode()
-        if isinstance(arg, float):
-            if math.isnan(arg):
-                return b"nan"
-            if math.isinf(arg):
-                return b"inf" if arg > 0 else b"-inf"
-            if arg == 0.0 and math.copysign(1, arg) < 0:
-                return b"-0.0"
-            return struct.pack("d", arg)
-        if isinstance(arg, tuple):
-            return b"".join(b"<" + Base._arg_serialize(a) + b">" for a in arg)
-        if hasattr(arg, "__hash__"):
-            return hash(arg).to_bytes(8, "little", signed=True)
 
         log.debug("Don't know how to serialize %s, consider implementing __hash__", arg)
         return pickle.dumps(arg)
