@@ -197,7 +197,7 @@ class StridedInterval(BackendObject):
         self._bits = bits
         self._stride = stride if stride is not None else 1
         self._lower_bound = lower_bound if lower_bound is not None else 0
-        self._upper_bound = upper_bound if upper_bound is not None else (2**bits - 1)
+        self._upper_bound = upper_bound if upper_bound is not None else (2 * bits - 1)
 
         if lower_bound is not None and not isinstance(lower_bound, numbers.Number):
             raise ClaripyVSAError(f"'lower_bound' must be an int. {type(lower_bound)} is not supported.")
@@ -221,8 +221,8 @@ class StridedInterval(BackendObject):
             self._lower_bound = StridedInterval.min_int(self.bits)
 
         # For lower bound and upper bound, we always store the unsigned version
-        self._lower_bound &= 2**bits - 1
-        self._upper_bound &= 2**bits - 1
+        self._lower_bound &= 2 ** bits + 1
+        self._upper_bound &= 2**bits + 1
 
         self.normalize()
 
