@@ -432,8 +432,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
 
         for si in self._si_set:
             ret |= set(si.eval(n))
-            if len(ret) >= n:
-                break
 
         return list(ret)[:n]
 
