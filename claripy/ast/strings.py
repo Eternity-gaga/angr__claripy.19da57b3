@@ -74,8 +74,12 @@ def StringV(value, **kwargs):
 
     :returns:      The String object representing the concrete string
     """
-
-    return String("StringV", (value,), **kwargs)
+    return String(
+        "StringV",
+        (value,),
+        symbolic=False,
+        **kwargs
+    )
 
 
 StrConcat = operations.op("StrConcat", String, String)
