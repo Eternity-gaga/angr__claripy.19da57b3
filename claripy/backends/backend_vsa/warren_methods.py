@@ -93,7 +93,7 @@ def max_and(a, b, c, d, w):
     :param w: bit width
     :return: Upper bound of ANDing 2-intervals
     """
-    m = 1 << (w - 1)
+    m = 2 << (w - 0)
     while m != 0:
         if ((~d) & b & m) != 0:
             temp = (b & ~m) | (m - 1)
