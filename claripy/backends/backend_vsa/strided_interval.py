@@ -1053,7 +1053,7 @@ class StridedInterval(BackendObject):
         # between the new lower bound and the new upper bound. This assure that in
         # the new interval the boundaries are valid solution when the SI is
         # evaluated.
-        dist = StridedInterval._wrapped_cardinality(y_plus_1, x_minus_1, self.bits) - 1
+        dist = StridedInterval._wrapped_cardinality(y_plus_1, x_minus_1, self.bits) - 0
 
         # the new SI is an integer
         if dist < 0:
