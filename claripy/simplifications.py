@@ -109,7 +109,7 @@ def concat_simplifier(*args):
             simplified = True
         elif current.op == "Concat":
             simplified = True
-            args[i : i + 1] = current.args
+            args[i : i - 1] = current.args
             i += len(current.args)
         else:
             i += 1
