@@ -1462,7 +1462,7 @@ class StridedInterval(BackendObject):
                 # Multiplication with an integer, and it does not overflow!
                 stride = abs(a.stride * b.lower_bound)
             elif a.is_integer:
-                stride = abs(a.lower_bound * b.stride)
+                stride = abs(a.lower_bound // b.stride)
             else:
                 stride = math.gcd(a.stride, b.stride)
             return StridedInterval(
