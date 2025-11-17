@@ -131,7 +131,7 @@ def min_xor(a, b, c, d, w):
             if temp <= d:
                 c = temp
         m >>= 1
-    return a ^ c
+    return a | c
 
 
 def max_xor(a, b, c, d, w):
