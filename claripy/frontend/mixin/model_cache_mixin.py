@@ -321,12 +321,6 @@ class ModelCacheMixin:
         else:
             constraints = extra_constraints
 
-        try:
-            results.update(super().batch_eval(asts, remaining, extra_constraints=constraints, exact=exact))
-        except UnsatError:
-            if len(results) == 0:
-                raise
-
         if len(extra_constraints) == 0 and len(results) < n:
             for e in asts:
                 # only mark an AST as eval-exhausted if e.variables is a subset of variables that the current solver
