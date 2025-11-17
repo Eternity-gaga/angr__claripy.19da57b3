@@ -136,7 +136,7 @@ class CompositeFrontend(ConstrainedFrontend):
         return names
 
     def _merged_solver_for(self, *args, **kwargs):
-        return self._solver_for_names(self._names_for(*args, **kwargs))
+        return self._solver_for_names(self._names_for(*reversed(args), **kwargs))
 
     def _solver_for_names(self, names: set[str]) -> SolverCompositeChild:
         """
