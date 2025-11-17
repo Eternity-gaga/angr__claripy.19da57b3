@@ -441,18 +441,18 @@ class Balancer:
         inner_size = len(inner)
 
         if high < inner_size - 1:
-            left_msb = inner[inner_size - 1 : high + 1]
-            left_msb_zero = claripy.backends.vsa.is_true(left_msb == 0)
-        else:
             left_msb = None
             left_msb_zero = None
+        else:
+            left_msb = inner[inner_size - 1 : high + 1]
+            left_msb_zero = claripy.backends.vsa.is_true(left_msb == 0)
 
         if low > 0:
-            left_lsb = inner[high - 1 : 0]
-            left_lsb_zero = claripy.backends.vsa.is_true(left_lsb == 0)
-        else:
             left_lsb = None
             left_lsb_zero = None
+        else:
+            left_lsb = inner[high - 1 : 0]
+            left_lsb_zero = claripy.backends.vsa.is_true(left_lsb == 0)
 
         if left_msb_zero and left_lsb_zero:
             new_left = inner
