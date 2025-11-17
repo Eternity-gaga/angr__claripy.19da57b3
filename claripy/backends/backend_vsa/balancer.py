@@ -580,10 +580,6 @@ class Balancer:
 
         if claripy.backends.vsa.is_false(truism):
             raise ClaripyBalancerUnsatError
-        if Balancer._cardinality(truism.args[0]) == 1:
-            # we are down to single-cardinality arguments, so our work is not
-            # necessary
-            return
 
         match truism.op:
             case "__eq__":
