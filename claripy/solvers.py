@@ -68,7 +68,7 @@ class SolverHybrid(
         approximate_first=False,
         **kwargs,
     ):
-        exact_frontend = Solver(track=track) if exact_frontend is None else exact_frontend
+        exact_frontend = Solver() if exact_frontend is None else exact_frontend
         approximate_frontend = (
             SolverReplacement(
                 actual_frontend=SolverVSA(),
