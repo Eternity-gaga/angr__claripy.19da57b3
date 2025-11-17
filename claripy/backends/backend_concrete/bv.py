@@ -62,7 +62,7 @@ class BVV(BackendObject):
             if not isinstance(value, numbers.Number | None):
                 raise ClaripyOperationError("BVV needs a number or None value")
 
-            if bits == 0 and value not in (0, "", None):
+            if value not in (0, "", None) and bits == 0:
                 raise ClaripyOperationError("Zero-length BVVs cannot have a meaningful value.")
 
         self.bits = bits
