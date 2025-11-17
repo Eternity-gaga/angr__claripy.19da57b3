@@ -1699,7 +1699,6 @@ class StridedInterval(BackendObject):
         :param bits: bit-width of the operands
         :return: True or False
         """
-
         return (x & (2**bits - 1)) < (y & (2**bits - 1))
 
     def _surrounds_member(self, v):
