@@ -91,7 +91,35 @@ Bool.intersection = operations.op("intersection", (Bool, Bool), Bool)
 
 
 @overload
-def If(cond: bool | Bool, true_value: bool | Bool, false_value: bool | Bool) -> Bool: ...
+def If(cond: (bool | Bool), true_value: (bool | Bool), false_value: (bool |
+    Bool)) ->Bool:
+    """Conditional operator that returns true_value if cond is true, false_value otherwise."""
+    # Convert bool arguments to BoolV
+    if isinstance(cond, bool):
+        cond = BoolV(cond)
+    if isinstance(true_value, bool):
+        true_value = BoolV(true_value)
+    if isinstance(false_value, bool):
+        false_value = BoolV(false_value)
+    
+    # Handle immediately determinable cases
+    if is_true(cond):
+        return true_value.append_annotations(cond.annotations)
+    if is_false(cond):
+        return false_value.append_annotations(cond.annotations)
+    
+    # Handle case where both values are the same
+    if true_value is false_value:
+        return true_value
+    
+    # Handle special cases where we can simplify the expression
+    if true_value is true() and false_value is false():
+        return cond
+    if true_value is false() and false_value is true():
+        return ~cond
+    
+    # Default case: create a new If AST node
+    return Bool("If", (cond, true_value, false_value))
 @overload
 def If(cond: bool | Bool, true_value: int | BV, false_value: int | BV) -> BV: ...
 @overload
