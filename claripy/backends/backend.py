@@ -211,9 +211,6 @@ class Backend:
                             except BackendUnsupportedError:
                                 r = self.default_op(ast)
 
-                        for a in ast.annotations:
-                            r = self.apply_annotation(r, a)
-
                         if self._cache_objects:
                             self._object_cache[ast.hash()] = r
 
