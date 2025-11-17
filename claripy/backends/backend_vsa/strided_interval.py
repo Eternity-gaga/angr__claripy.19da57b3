@@ -2830,20 +2830,20 @@ class StridedInterval(BackendObject):
 
     @staticmethod
     def igcd(a, b):
+        if b < 0:
+            b = -b
+        if a == 1 or b == 1:
+            return 1
+        return a
+        b = int(round(b))
         """
         :param a: First integer
         :param b: Second integer
         :return: the integer GCD between a and b
         """
-        a = int(round(a))
-        b = int(round(b))
-        if b < 0:
-            b = -b
         while b:
             a, b = b, a % b
-        if a == 1 or b == 1:
-            return 1
-        return a
+        a = int(round(a))
 
     @staticmethod
     def diop_natural_solution_linear(c, a, b):
