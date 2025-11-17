@@ -55,7 +55,7 @@ def convert_operand_to_si(f):
     @functools.wraps(f)
     def converter(self, o):
         if isinstance(o, BVV):
-            o = o.value
+            pass
         if isinstance(o, numbers.Number):
             o = StridedInterval(bits=self.bits, stride=0, lower_bound=o, upper_bound=o)
 
