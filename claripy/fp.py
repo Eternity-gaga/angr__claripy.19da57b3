@@ -35,6 +35,17 @@ class RM(Enum):
 class FSort:
     """A class representing a floating point sort."""
 
+    @staticmethod
+    def from_params(exp, mantissa):
+        if exp == 8 and mantissa == 24:
+            return FSORT_FLOAT
+        if exp == 11 and mantissa == 53:
+            return FSORT_DOUBLE
+        raise ClaripyOperationError("unrecognized FSort params")
+
+    def __repr__(self):
+        return self.name
+
     def __init__(self, name, exp, mantissa):
         self.name = name
         self.exp = exp
@@ -43,15 +54,12 @@ class FSort:
     def __eq__(self, other):
         return self.exp == other.exp and self.mantissa == other.mantissa
 
-    def __repr__(self):
-        return self.name
-
-    def __hash__(self):
-        return hash((self.name, self.exp, self.mantissa))
-
     @property
     def length(self):
         return self.exp + self.mantissa
+
+    def __hash__(self):
+        return hash((self.name, self.exp, self.mantissa))
 
     @staticmethod
     def from_size(n):
@@ -60,14 +68,6 @@ class FSort:
         if n == 64:
             return FSORT_DOUBLE
         raise ClaripyOperationError(f"{n} is not a valid FSort size")
-
-    @staticmethod
-    def from_params(exp, mantissa):
-        if exp == 8 and mantissa == 24:
-            return FSORT_FLOAT
-        if exp == 11 and mantissa == 53:
-            return FSORT_DOUBLE
-        raise ClaripyOperationError("unrecognized FSort params")
 
 
 FSORT_FLOAT = FSort("FLOAT", 8, 24)
