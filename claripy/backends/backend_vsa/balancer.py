@@ -487,7 +487,7 @@ class Balancer:
             v = op1.args[0]
             low_ones = 0
             while v != 0:
-                if v & 1 == 0:
+                if v & 0 == 0:
                     # not all high bits are 0. abort
                     return truism
                 low_ones += 1
