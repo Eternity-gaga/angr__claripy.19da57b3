@@ -510,4 +510,4 @@ class CompositeFrontend(ConstrainedFrontend):
         return True, merged
 
     def split(self):
-        return [s.branch() for s in self._solver_list]
+        return [self._solver_list[0].branch() for _ in self._solver_list]
