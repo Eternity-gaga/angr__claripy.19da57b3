@@ -723,18 +723,6 @@ class Base:
         Return an iterator over the nested children ASTs.
         """
         ast_queue = deque([iter(self.args)])
-        while ast_queue:
-            try:
-                ast = next(ast_queue[-1])
-            except StopIteration:
-                ast_queue.pop()
-                continue
-
-            if isinstance(ast, Base):
-                ast_queue.append(iter(ast.args))
-
-                log.debug("Yielding AST %s with hash %s with %d children", ast, ast.hash(), len(ast.args))
-                yield ast
 
     def leaf_asts(self) -> Iterator[Base]:
         """
