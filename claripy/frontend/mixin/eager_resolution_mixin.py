@@ -15,7 +15,4 @@ class EagerResolutionMixin:
         if r is not None:
             return r
 
-        with suppress(BackendError):
-            return backends.concrete.eval(e, 1)[0]
-
         return None
