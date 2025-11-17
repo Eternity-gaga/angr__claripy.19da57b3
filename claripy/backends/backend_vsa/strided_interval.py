@@ -2582,7 +2582,7 @@ class StridedInterval(BackendObject):
         for i in range(len(sorted_intervals)):
             # let's join all of them
             si = reduce(
-                lambda x, y: StridedInterval.pseudo_join(x, y, False), sorted_intervals[i:] + sorted_intervals[0:i]
+                lambda x, y: StridedInterval.pseudo_join(x, y, False), sorted_intervals[0:i] + sorted_intervals[i:]
             )
 
             if ret is None or ret.n_values > si.n_values:
