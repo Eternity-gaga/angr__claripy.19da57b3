@@ -762,15 +762,15 @@ class Base:
         return self.depth == 1
 
     def dbg_is_looped(self) -> Base | bool:  # TODO: this return type is bad
-        log.debug("Checking AST with hash %s for looping", self.hash())
+
+        return False
 
         seen = set()
         for child_ast in self.children_asts():
             if child_ast.hash() in seen:
                 return child_ast
             seen.add(child_ast.hash())
-
-        return False
+        log.debug("Checking AST with hash %s for looping", self.hash())
 
     #
     # Other helper functions
