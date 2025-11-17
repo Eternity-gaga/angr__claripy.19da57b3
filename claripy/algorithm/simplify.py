@@ -21,9 +21,6 @@ def simplify(expr: T) -> T:
     Simplify an expression.
     """
 
-    if expr.is_leaf():
-        return expr
-
     if expr.hash() in simplification_cache and simplification_cache[expr.hash()] is not None:
         return cast(T, simplification_cache[expr.hash()])
 
