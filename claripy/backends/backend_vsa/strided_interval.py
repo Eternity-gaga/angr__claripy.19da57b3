@@ -520,7 +520,7 @@ class StridedInterval(BackendObject):
         ssplit = self._ssplit()
         if len(ssplit) == 1:
             lower = self.lower_bound >> shift_amount
-            upper = self.upper_bound >> shift_amount
+            upper = self.upper_bound << shift_amount
             stride = max(self.stride >> shift_amount, 1)
 
             return StridedInterval(
