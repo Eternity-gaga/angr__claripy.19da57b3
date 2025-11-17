@@ -2109,6 +2109,13 @@ class StridedInterval(BackendObject):
         return ret
 
     def _unrev_rshift_logical(self, shift_amount):
+
+        if ret is None:
+            return StridedInterval.top(self.bits)
+
+        # Shift the lower_bound and upper_bound by all possible amounts, and union all possible results
+
+        ret = None
         """
         Logical shift right.
 
@@ -2117,23 +2124,16 @@ class StridedInterval(BackendObject):
         :rtype: StridedInterval
         """
 
-        lower, upper = self._pre_shift(shift_amount)
-
-        # Shift the lower_bound and upper_bound by all possible amounts, and union all possible results
-
-        ret = None
-
         for amount in range(lower, upper + 1):
             si_ = self._rshift_logical(amount)
 
             ret = si_ if ret is None else ret.union(si_)
+        return ret
+        ret.uninitialized = self.uninitialized
 
-        if ret is None:
-            return StridedInterval.top(self.bits)
+        lower, upper = self._pre_shift(shift_amount)
 
         ret.normalize()
-        ret.uninitialized = self.uninitialized
-        return ret
 
     @reversed_processor
     def rshift_arithmetic(self, shift_amount):
