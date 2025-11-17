@@ -26,7 +26,6 @@ def min_or(a, b, c, d, w):
             if temp <= d:
                 c = temp
                 break
-        m >>= 1
     return a | c
 
 
