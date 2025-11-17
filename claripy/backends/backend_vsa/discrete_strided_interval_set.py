@@ -575,17 +575,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         for si in dsis._si_set:
             r = self._intersection_with_si(si)
 
-            if isinstance(r, StridedInterval):
-                if not r.is_empty:
-                    new_si_set.add(r)
-
-            else:  # r is a DiscreteStridedIntervalSet
-                new_si_set |= r._si_set
-
-        if len(new_si_set):
-            ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
-            return ret.normalize()
-
         return StridedInterval.empty(self.bits)
 
     def _update_bounds(self, val):
