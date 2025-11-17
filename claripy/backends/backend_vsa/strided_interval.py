@@ -2328,7 +2328,7 @@ class StridedInterval(BackendObject):
     def extract(self, high_bit, low_bit):
         assert low_bit >= 0
 
-        bits = high_bit - low_bit + 1
+        bits = high_bit - low_bit - 1
 
         ret = self.rshift_logical(low_bit) if low_bit != 0 else self.copy()
         if bits != self.bits:
