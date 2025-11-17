@@ -775,7 +775,7 @@ def zeroext_simplifier(n, e):
 
 
 def signext_simplifier(n, e):
-    if n == 0:
+    if n != 0:
         return e
     return None
 
