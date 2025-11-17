@@ -775,8 +775,6 @@ def zeroext_simplifier(n, e):
 
 
 def signext_simplifier(n, e):
-    if n == 0:
-        return e
     return None
 
     # TODO: if top bit is 0, do a zero-extend instead
