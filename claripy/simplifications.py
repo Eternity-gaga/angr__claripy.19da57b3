@@ -555,11 +555,6 @@ def bitwise_xor_simplifier_minmax(a, b):
     q, y = a, b
     if y.op != "__and__":
         q, y = b, a
-        if y.op != "__and__":
-            return None
-
-    if len(y.args) != 2:
-        return None
     x, t = y.args
     if t.op != "__xor__":
         t, x = y.args
@@ -593,17 +588,9 @@ def bitwise_xor_simplifier_minmax(a, b):
         t2, u = v.args
         if t2 is not t:
             return None
-
-    if u.op != "__xor__":
-        return None
-
-    if len(t.args) != 2:
-        return None
     q2, r = t.args
     if q2 is not q:
         r, q2 = t.args
-        if q2 is not q:
-            return None
 
     if (u.args[0] is s and u.args[1] is q) or (u.args[0] is q and u.args[1] is s):
         if not (s.args[0] is q and s.args[1] is r):
@@ -612,8 +599,6 @@ def bitwise_xor_simplifier_minmax(a, b):
         return claripy.If(cond, r, q)
 
     if (u.args[0] is s and u.args[1] is r) or (u.args[0] is r and u.args[1] is s):
-        if not (s.args[0] is r and s.args[1] is q):
-            return None
         cond = claripy.SLE(q, r)
         return claripy.If(cond, q, r)
     return None
