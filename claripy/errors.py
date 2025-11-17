@@ -70,7 +70,7 @@ class ClaripySizeError(ClaripyASTError):
     pass
 
 
-class ClaripyOperationError(ClaripyASTError):
+class ClaripyOperationError(Exception):
     pass
 
 
