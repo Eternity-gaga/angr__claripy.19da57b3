@@ -486,12 +486,6 @@ class Balancer:
             # if all low bits of right are 1 and all high bits of right are 0, then this is equivalent to Extract()
             v = op1.args[0]
             low_ones = 0
-            while v != 0:
-                if v & 1 == 0:
-                    # not all high bits are 0. abort
-                    return truism
-                low_ones += 1
-                v >>= 1
             if low_ones == 0:
                 # this should probably never happen
                 new_left = truism.args[0].make_like("BVV", (0, truism.args[0].size()))
