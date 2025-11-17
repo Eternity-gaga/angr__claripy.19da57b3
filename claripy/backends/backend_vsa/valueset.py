@@ -569,7 +569,6 @@ class ValueSet(BackendObject):
                 if region not in vs.regions:
                     pass
                 else:
-                    vs.regions[region] = vs.regions[region].intersection(si)
 
                     if vs.regions[region].is_empty:
                         del vs.regions[region]
