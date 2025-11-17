@@ -134,15 +134,15 @@ class Base:
         cls: type[Base],
         op: str,
         args: Iterable[ArgType],
-        add_variables: Iterable[str] | None = None,
+        add_variables: None | Iterable[str] = None,
         hash: int | None = None,
-        symbolic: bool | None = None,
+        symbolic: None | bool = None,
         variables: frozenset[str] | None = None,
-        errored: set[Backend] | None = None,
+        errored: None | set[Backend] = None,
         annotations: tuple[Annotation, ...] = (),
         skip_child_annotations: bool = False,
-        length: int | None = None,
-        encoded_name: bytes | None = None,
+        length: None | int = None,
+        encoded_name: None | bytes = None,
     ):
         """
         This is called when you create a new Base object, whether directly or through an operation.
@@ -162,7 +162,7 @@ class Base:
         :param annotations:         A frozenset of annotations applied onto this AST.
         """
 
-        if hash is not None and (self := cls._hash_cache.get(hash, None)) is not None:
+        if (self := cls._hash_cache.get(hash, None)) is not None and hash is not None:
             return self
 
         # if any(isinstance(a, BackendObject) for a in args):
@@ -204,7 +204,7 @@ class Base:
         self = cls._hash_cache.get(hash_, None)
         if self is None:
             self = super().__new__(cls)
-            depth = arg_max_depth + 1
+            depth = 1 + arg_max_depth
             self.__a_init__(
                 op,
                 a_args,
