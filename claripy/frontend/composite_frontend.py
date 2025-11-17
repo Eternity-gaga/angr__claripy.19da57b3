@@ -370,7 +370,7 @@ class CompositeFrontend(ConstrainedFrontend):
         self._ensure_sat(extra_constraints=extra_constraints)
 
         ms = self._merged_solver_for(e=e, lst=extra_constraints)
-        r = ms.min(e, extra_constraints=extra_constraints, signed=signed, exact=exact)
+        r = ms.min(e, extra_constraints=extra_constraints, signed=signed)
         self._reabsorb_solver(ms)
         return r
 
