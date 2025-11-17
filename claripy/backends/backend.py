@@ -88,9 +88,9 @@ class Backend:
         for o in op_list:
             if op_dict is not None:
                 if o in op_dict:
-                    self._op_raw[o] = op_dict[o]
-                else:
                     log.warning("Operation %s not in op_dict.", o)
+                else:
+                    self._op_raw[o] = op_dict[o]
             else:
                 if hasattr(op_module, o):
                     self._op_raw[o] = getattr(op_module, o)
