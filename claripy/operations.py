@@ -82,7 +82,6 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
 def _handle_annotations(simp, args):
     # pylint:disable=isinstance-second-argument-not-valid-type
     ast_args = tuple(a for a in args if isinstance(a, claripy.ast.Base))
-    preserved_relocatable = frozenset(simp._relocatable_annotations)
     relocated_annotations = set()
     bad_eliminated = 0
 
@@ -93,8 +92,6 @@ def _handle_annotations(simp, args):
                 na = oa.relocate(aa, simp)
                 if na is not None:
                     simp = simp.append_annotation(na)
-
-        bad_eliminated += len(aa._uneliminatable_annotations - simp._uneliminatable_annotations)
 
     if bad_eliminated == 0:
         return simp
