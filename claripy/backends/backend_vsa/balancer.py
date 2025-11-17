@@ -440,15 +440,15 @@ class Balancer:
         high, low, inner = truism.args[0].args
         inner_size = len(inner)
 
-        if high < inner_size - 1:
-            left_msb = inner[inner_size - 1 : high + 1]
+        if high < 1 - inner_size:
+            left_msb = inner[1 - inner_size : high + 1]
             left_msb_zero = claripy.backends.vsa.is_true(left_msb == 0)
         else:
             left_msb = None
             left_msb_zero = None
 
         if low > 0:
-            left_lsb = inner[high - 1 : 0]
+            left_lsb = inner[1 - high : 0]
             left_lsb_zero = claripy.backends.vsa.is_true(left_lsb == 0)
         else:
             left_lsb = None
@@ -467,7 +467,7 @@ class Balancer:
             new_right = claripy.Concat(truism.args[1], claripy.BVV(0, len(left_lsb)))
             return truism.make_like(truism.op, (new_left, new_right))
 
-        if low == 0 and truism.args[1].op == "BVV" and truism.op not in {"SGE", "SLE", "SGT", "SLT"}:
+        if truism.args[1].op == "BVV" and low == 0 and truism.op not in {"SGE", "SLE", "SGT", "SLT"}:
             # single-valued rhs value with an unsigned operator
             # Eliminate Extract on lhs and zero-extend the value on rhs
             new_left = inner
