@@ -32,7 +32,7 @@ class SolverCacheless(
     """SolverCacheless is a Solver without caching. It uses Z3 as the backend solver by default."""
 
     def __init__(self, backend=backends.z3, **kwargs):
-        super().__init__(backend, **kwargs)
+        super().__init__(**kwargs)
 
 
 class SolverReplacement(
