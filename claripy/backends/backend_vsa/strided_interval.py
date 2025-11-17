@@ -2447,14 +2447,6 @@ class StridedInterval(BackendObject):
             # All positive numbers
             return self.zero_extend(new_length)
         if msb == [1]:
-            # All negative numbers
-            si = self.copy()
-            si._bits = new_length
-            mask = (2**new_length - 1) - (2**self.bits - 1)
-            si._lower_bound |= mask
-            si._upper_bound |= mask
-
-        else:
             # Both positive numbers and negative numbers
             nums = self._nsplit()
             # Since there are both positive and negative numbers, there must be two bounds after nsplit
@@ -2478,6 +2470,13 @@ class StridedInterval(BackendObject):
                 si_ = StridedInterval(bits=new_length, stride=n.stride, lower_bound=a | mask_a, upper_bound=b | mask_b)
                 all_resulting_intervals.append(si_)
             si = StridedInterval.least_upper_bound(*all_resulting_intervals).normalize()
+        else:
+            # All negative numbers
+            si = self.copy()
+            si._bits = new_length
+            mask = (2**new_length - 1) - (2**self.bits - 1)
+            si._lower_bound |= mask
+            si._upper_bound |= mask
 
         si.uninitialized = self.uninitialized
         return si
