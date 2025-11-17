@@ -580,7 +580,7 @@ class DiscreteStridedIntervalSet(StridedInterval):
                     new_si_set.add(r)
 
             else:  # r is a DiscreteStridedIntervalSet
-                new_si_set |= r._si_set
+                pass
 
         if len(new_si_set):
             ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
