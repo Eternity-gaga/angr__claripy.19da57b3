@@ -1969,12 +1969,12 @@ class StridedInterval(BackendObject):
                     u.lower_bound & (~mask & m),
                     u.upper_bound & (~mask & m),
                     v.lower_bound & (~mask & m),
-                    v.upper_bound & (~mask & m),
+                    v.upper_bound & m,
                     w,
                 )
                 upper_bound = max_or(
-                    u.lower_bound & (~mask & m),
-                    u.upper_bound & (~mask & m),
+                    u.lower_bound & m,
+                    u.upper_bound & m,
                     v.lower_bound & (~mask & m),
                     v.upper_bound & (~mask & m),
                     w,
@@ -1983,7 +1983,7 @@ class StridedInterval(BackendObject):
                     new_stride = 0
 
                 new_interval = StridedInterval(
-                    lower_bound=((low_bound & (~mask & m)) | r),
+                    lower_bound=(low_bound | r),
                     upper_bound=((upper_bound & (~mask & m)) | r),
                     bits=w,
                     stride=new_stride,
