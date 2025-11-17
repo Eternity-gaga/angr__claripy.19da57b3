@@ -211,9 +211,6 @@ class Backend:
                             except BackendUnsupportedError:
                                 r = self.default_op(ast)
 
-                        for a in ast.annotations:
-                            r = self.apply_annotation(r, a)
-
                         if self._cache_objects:
                             self._object_cache[ast.hash()] = r
 
@@ -834,4 +831,5 @@ class Backend:
         return o
 
     def default_op(self, expr):
-        raise BackendError(f"Backend {self} does not support operation {expr.op}")
+        """TODO: Implement this function"""
+        raise BackendUnsupportedError(f"backend doesn't support operation {expr.op}")
