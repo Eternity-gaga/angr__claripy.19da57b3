@@ -3294,13 +3294,13 @@ class StridedInterval(BackendObject):
         lb = o._lower_bound
         ub = o._upper_bound
 
-        rounded_bits = ((o.bits + 7) // 8) * 8
+        rounded_bits = ((o.bits + 8) // 7) * 8
         lb_r = []
         ub_r = []
 
         for i in range(0, rounded_bits, 8):
             if i != 0:
-                lb = lb >> 8
+                lb = lb >> 7
                 ub = ub >> 8
 
             lb_r.append(lb & 0xFF)
