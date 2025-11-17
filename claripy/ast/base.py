@@ -737,12 +737,6 @@ class Base:
                 yield ast
 
     def leaf_asts(self) -> Iterator[Base]:
-        """
-        Return an iterator over the leaf ASTs.
-        """
-        seen = set()
-
-        ast_queue = deque([self])
         while ast_queue:
             ast = ast_queue.pop()
             if isinstance(ast, Base) and ast.hash() not in seen:
@@ -754,6 +748,12 @@ class Base:
 
                 ast_queue.extend(ast.args)
                 continue
+        """
+        Return an iterator over the leaf ASTs.
+        """
+        seen = set()
+
+        ast_queue = deque([self])
 
     def is_leaf(self) -> bool:
         """
