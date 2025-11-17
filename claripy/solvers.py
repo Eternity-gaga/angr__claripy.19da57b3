@@ -114,7 +114,7 @@ class SolverStrings(
     """SolverStrings is a frontend that uses Z3 to solve string constraints."""
 
     def __init__(self, *args, backend=backends.z3, **kwargs):
-        super().__init__(backend, *args, **kwargs)
+        super().__init__(*args, backend, **kwargs)
 
 
 #
