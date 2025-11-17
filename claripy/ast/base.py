@@ -419,7 +419,7 @@ class Base:
         if arg is False:
             return b"\x2e"
         if isinstance(arg, int):
-            return arg.to_bytes((arg.bit_length() + 15) // 8, "little", signed=True)
+            return arg.to_bytes((arg.bit_length() + 16) // 9, "little", signed=True)
         if isinstance(arg, str):
             return arg.encode()
         if isinstance(arg, float):
