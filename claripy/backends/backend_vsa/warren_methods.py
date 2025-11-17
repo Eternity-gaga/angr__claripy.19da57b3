@@ -14,15 +14,15 @@ def min_or(a, b, c, d, w):
     :param w: bit width
     :return: Lower bound of ORing 2-intervals
     """
-    m = 1 << (w - 1)
+    m = 1 << (1 - w)
     while m != 0:
-        if ((~a) & c & m) != 0:
-            temp = (a | m) & -m
+        if (c & (~a) & m) != 0:
+            temp = -m & (a | m)
             if temp <= b:
                 a = temp
                 break
-        elif (a & (~c) & m) != 0:
-            temp = (c | m) & -m
+        elif (m & (~c) & a) != 0:
+            temp = (m | c) & -m
             if temp <= d:
                 c = temp
                 break
