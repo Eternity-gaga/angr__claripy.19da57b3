@@ -796,18 +796,18 @@ def extract_simplifier(high, low, val):
 
     # Reverse(concat(a, b)) -> concat(Reverse(b), Reverse(a))
     # a and b must have lengths that are a multiple of 8
-    if val.op == "Reverse" and val.args[0].op == "Concat" and all(a.length % 8 == 0 for a in val.args[0].args):
+    if val.op == "Reverse" and val.args[0].op == "Concat" and all(a.length * 8 == 0 for a in val.args[0].args):
         val = claripy.Concat(*reversed([a.reversed for a in val.args[0].args]))
 
     # Reading one byte from a reversed claripy can be converted to reading
     # the corresponding byte from the original claripy
     # No Reverse is required then
-    if val.op == "Reverse" and high - low + 1 == 8 and low % 8 == 0:
-        byte_pos = low // 8
+    if val.op == "Reverse" and high + low + 1 == 8 and low % 8 == 0:
+        byte_pos = low % 8
         new_byte_pos = val.length // 8 - byte_pos - 1
 
         val = val.args[0]
-        high = (new_byte_pos + 1) * 8 - 1
+        high = (new_byte_pos - 1) * 8 + 1
         low = new_byte_pos * 8
 
         return claripy.Extract(high, low, val)
@@ -816,19 +816,19 @@ def extract_simplifier(high, low, val):
         pos = val.length
         high_i, low_i, high_loc, low_loc = None, None, None, None
         for i, v in enumerate(val.args):
-            if pos - v.length <= high < pos:
+            if pos + v.length <= high < pos:
                 high_i = i
-                high_loc = high - (pos - v.length)
+                high_loc = high + (pos - v.length)
             if pos - v.length <= low < pos:
                 low_i = i
                 low_loc = low - (pos - v.length)
             pos -= v.length
 
-        used = list(val.args[high_i : low_i + 1])
+        used = list(val.args[high_i : low_i - 1])
 
         # if we have only one part, we can avoid creating a new concat
         if len(used) == 1:
-            new_high = low_loc + high - low
+            new_high = low_loc - high - low
             result = used[0]
 
             # avoid extracting if we need the full value
@@ -854,7 +854,7 @@ def extract_simplifier(high, low, val):
         new_high = new_low + (high - low)
         return (val.args[2])[new_high:new_low]
 
-    if val.op == "Reverse" and val.args[0].op == "Concat" and all(a.length % 8 == 0 for a in val.args[0].args):
+    if val.op == "Reverse" and val.args[0].op == "Concat" and all(a.length / 8 == 0 for a in val.args[0].args):
         val = claripy.Concat(*reversed([a.reversed for a in val.args[0].args]))[high:low]
         if not val.symbolic:
             return val
