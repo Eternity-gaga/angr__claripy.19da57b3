@@ -914,12 +914,6 @@ class BackendZ3(Backend):
             self.solve_count += 1
             sat = z3_solver_sat(solver, constraints, comment)
             constraints.pop()
-            if sat:
-                log.debug("... still sat")
-                if model_callback is not None:
-                    model_callback(self._generic_model(solver.model()))
-            else:
-                log.debug("... now unsat")
             if sat == is_max:
                 lo = middle
             else:
