@@ -66,36 +66,217 @@ class Backend:
         "_true_cache",
     )
 
-    def __init__(self, solver_required=None):
-        self._op_raw = {}
-        self._op_expr = {}
-        self._cache_objects = True
-        self._solver_required = solver_required is not None
+    def handles(self, expr):
+        """
+        Checks whether this backend can handle the expression.
 
-        self._tls = threading.local()
-        self._true_cache = {}
-        self._false_cache = {}
-
-    @property
-    def _object_cache(self):
+        :param expr:    The expression.
+        :return:        True if the backend can handle this expression, False if not.
+        """
         try:
-            return self._tls.object_cache
-        except AttributeError:
-            self._tls.object_cache = {}
-            return self._tls.object_cache
+            self.convert(expr)
+            return True
+        except BackendError:
+            return False
 
-    def _make_raw_ops(self, op_list, op_dict=None, op_module=None):
-        for o in op_list:
-            if op_dict is not None:
-                if o in op_dict:
-                    self._op_raw[o] = op_dict[o]
-                else:
-                    log.warning("Operation %s not in op_dict.", o)
-            else:
-                if hasattr(op_module, o):
-                    self._op_raw[o] = getattr(op_module, o)
-                else:
-                    log.debug("Operation %s not in op_module %s.", o, op_module)
+    def is_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
+        """
+        Should return True if e can be easily found to be False.
+
+        :param e:                   The AST
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param solver:              A solver, for backends that require it
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                   A boolean.
+        """
+        # if self._solver_required and solver is None:
+        #   raise BackendError("%s requires a solver for evaluation" % self.__class__.__name__)
+        if not isinstance(e, Base):
+            return self._is_false(
+                self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
+            )
+
+        try:
+            return self._false_cache[e.hash()]
+        except KeyError:
+            f = self._is_false(
+                self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
+            )
+            if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
+                self._false_cache[e.hash()] = f
+                if f is True:
+                    self._true_cache[e.hash()] = False
+            return f
+
+    def _unsat_core(self, s):  # pylint:disable=no-self-use,unused-argument
+        """
+        This function returns the unsat core from the backend solver.
+
+        :param s: A backend solver object.
+        :return: The unsat core.
+        """
+
+        raise BackendError("backend doesn't support unsat_core")
+
+    def check_satisfiability(self, extra_constraints=(), solver=None, model_callback=None):
+        """
+        This function does a constraint check and returns the solvers state
+
+        :param solver:              The backend solver object.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to s for this solve
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                    'SAT', 'UNSAT', or 'UNKNOWN'
+        """
+        return self._check_satisfiability(
+            extra_constraints=self.convert_list(extra_constraints), solver=solver, model_callback=model_callback
+        )
+
+    def _has_true(
+        self, e, extra_constraints=(), solver=None, model_callback=None
+    ):  # pylint:disable=no-self-use,unused-argument
+        """
+        The native version of :func:`has_true`.
+
+        :param e:                   The backend object.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param solver:              A solver, for backends that require it.
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                   A boolean.
+        """
+        raise BackendError("backend doesn't support _has_true")
+
+    def _min(
+        self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None
+    ):  # pylint:disable=unused-argument,no-self-use
+        """
+        Return the minimum value of expr.
+
+        :param expr: expression (backend object) to evaluate
+        :param solver: a solver object, native to the backend, to assist in
+                       the evaluation (for example, a z3.Solver)
+        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
+        :param signed:  Whether to solve for the minimum signed integer instead of the unsigned min
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return: the minimum possible value of expr (backend object)
+        """
+        raise BackendError("backend doesn't support min()")
+
+    #
+    # These functions simplify expressions.
+    #
+
+    def simplify(self, expr):
+        return self._abstract(self.convert(expr))
+
+    def convert_list(self, args):
+        return [a if isinstance(a, numbers.Number) else self.convert(a) for a in args]
+
+    #
+    # These functions are straight-up solver functions
+    #
+
+    def solver(self, timeout=None):  # pylint:disable=no-self-use,unused-argument
+        """
+        This function should return an instance of whatever object handles
+        solving for this backend. For example, in Z3, this would be z3.Solver().
+        """
+        raise BackendError("backend doesn't support solving")
+
+    def solution(self, expr, v, extra_constraints=(), solver=None, model_callback=None):
+        """
+        Return True if `v` is a solution of `expr` with the extra constraints, False otherwise.
+
+        :param expr:                An expression (an AST) to evaluate
+        :param v:                   The proposed solution (an AST)
+        :param solver:              A solver object, native to the backend, to assist in the evaluation (for example,
+                                    a z3.Solver).
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                    True if `v` is a solution of `expr`, False otherwise
+        """
+        if self._solver_required and solver is None:
+            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
+
+        return self._solution(
+            self.convert(expr),
+            self.convert(v),
+            extra_constraints=self.convert_list(extra_constraints),
+            solver=solver,
+            model_callback=model_callback,
+        )
+
+    def singlevalued(self, a):
+        return self.cardinality(a) == 1
+
+    def min(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
+        """
+        Return the minimum value of `expr`.
+
+        :param expr: expression (an AST) to evaluate
+        :param solver: a solver object, native to the backend, to assist in
+                       the evaluation (for example, a z3.Solver)
+        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
+        :param signed:  Whether to solve for the minimum signed integer instead of the unsigned min
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return: the minimum possible value of expr (backend object)
+        """
+        if self._solver_required and solver is None:
+            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
+
+        return self._min(
+            self.convert(expr),
+            extra_constraints=self.convert_list(extra_constraints),
+            signed=signed,
+            solver=solver,
+            model_callback=model_callback,
+        )
+
+    def _has_false(
+        self, e, extra_constraints=(), solver=None, model_callback=None
+    ):  # pylint:disable=no-self-use,unused-argument
+        """
+        The native version of :func:`has_false`.
+
+        :param e:                   The backend object.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param solver:              A solver, for backends that require it.
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                   A boolean.
+        """
+        raise BackendError("backend doesn't support _has_false")
+
+    def _check_satisfiability(self, extra_constraints=(), solver=None, model_callback=None):
+        """
+        This function does a constraint check and returns the solvers state
+
+        :param solver:              The backend solver object.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to s for this solve
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                    'SAT', 'UNSAT', or 'UNKNOWN'
+        """
+        return (
+            "SAT"
+            if self.satisfiable(extra_constraints=extra_constraints, solver=solver, model_callback=model_callback)
+            else "UNSAT"
+        )
+
+    def downsize(self):
+        """
+        Clears all caches associated with this backend.
+        """
+        self._object_cache.clear()
+        self._true_cache.clear()
+        self._false_cache.clear()
+
+    def apply_annotation(self, o, a):  # pylint:disable=no-self-use,unused-argument
+        """
+        This should apply the annotation on the backend object, and return a new backend object.
+
+        :param o: A backend object.
+        :param a: An Annotation object.
+        :return: A backend object.
+        """
+        return o
 
     def _make_expr_ops(self, op_list, op_dict=None, op_class=None):
         """
@@ -119,6 +300,51 @@ class Backend:
                     log.warning("Operation %s not in op_class %s.", o, op_class)
 
     #
+    # Abstraction and resolution.
+    #
+
+    def _abstract(self, e):  # pylint:disable=W0613,R0201
+        """
+        Abstracts the BackendObject e to an AST.
+
+        :param e:   The backend object.
+        :return:   An AST.
+        """
+        raise BackendError(f"backend {self.__class__.__name__} doesn't implement abstract()")
+
+    def max(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
+        """
+        Return the maximum value of expr.
+
+        :param expr: expression (an AST) to evaluate
+        :param solver: a solver object, native to the backend, to assist in
+                       the evaluation (for example, a z3.Solver)
+        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
+        :param signed:  Whether to solve for the maximum signed integer instead of the unsigned max
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return: the maximum possible value of expr (backend object)
+        """
+        if self._solver_required and solver is None:
+            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
+
+        return self._max(
+            self.convert(expr),
+            extra_constraints=self.convert_list(extra_constraints),
+            signed=signed,
+            solver=solver,
+            model_callback=model_callback,
+        )
+
+    def _identical(self, a, b) -> bool:  # pylint:disable=no-self-use,unused-argument
+        """
+        This should return whether `a` is identical to `b`. This is the native version of ``identical()``.
+
+        :param a: the (backend-native) object
+        :param b: the (backend-native) object
+        """
+        raise BackendError("backend doesn't support identical()")
+
+    #
     # These functions handle converting expressions to formats that the backend
     # can understand.
     #
@@ -129,26 +355,396 @@ class Backend:
         """
         return r
 
-    def downsize(self):
+    def add(self, s, c, track=False):
         """
-        Clears all caches associated with this backend.
-        """
-        self._object_cache.clear()
-        self._true_cache.clear()
-        self._false_cache.clear()
+        This function adds constraints to the backend solver.
 
-    def handles(self, expr):
+        :param c: A sequence of ASTs
+        :param s: A backend solver object
+        :param bool track: True to enable constraint tracking, which is used in unsat_core()
         """
-        Checks whether this backend can handle the expression.
+        return self._add(s, self.convert_list(c), track=track)
 
-        :param expr:    The expression.
-        :return:        True if the backend can handle this expression, False if not.
+    #
+    # These functions provide evaluation support.
+    #
+
+    def eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None):
         """
+        This function returns up to `n` possible solutions for expression `expr`.
+
+        :param expr: expression (an AST) to evaluate
+        :param n: number of results to return
+        :param solver: a solver object, native to the backend, to assist in
+                       the evaluation (for example, a z3.Solver)
+        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:              A sequence of up to n results (backend objects)
+        """
+        if self._solver_required and solver is None:
+            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
+
+        return self._eval(
+            self.convert(expr),
+            n,
+            extra_constraints=self.convert_list(extra_constraints),
+            solver=solver,
+            model_callback=model_callback,
+        )
+
+    def cardinality(self, a):
+        """
+        This should return the maximum number of values that an expression can take on. This should be a strict *over*
+        approximation.
+
+        :param a:   The AST to evaluate
+        :return:    An integer
+        """
+        return self._cardinality(self.convert(a))
+
+    def _batch_eval(
+        self, exprs, n, extra_constraints=(), solver=None, model_callback=None
+    ):  # pylint:disable=unused-argument,no-self-use
+        """
+        Evaluate one or multiple expressions.
+
+        :param exprs:               A list of expressions to evaluate.
+        :param n:                   Number of different solutions to return.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param solver:              A solver object, native to the backend, to assist in the evaluation.
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                    A list of up to n tuples, where each tuple is a solution for all expressions.
+        """
+
+        raise BackendError("backend doesn't support batch_eval()")
+
+    def __init__(self, solver_required=None):
+        self._op_raw = {}
+        self._op_expr = {}
+        self._cache_objects = True
+        self._solver_required = solver_required is not None
+
+        self._tls = threading.local()
+        self._true_cache = {}
+        self._false_cache = {}
+
+    def _is_false(
+        self, e, extra_constraints=(), solver=None, model_callback=None
+    ):  # pylint:disable=no-self-use,unused-argument
+        """
+        The native version of is_false.
+
+        :param e:                   The backend object.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param solver:              A solver, for backends that require it.
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                   A boolean.
+        """
+        raise BackendError("backend doesn't support _is_false")
+
+    def default_op(self, expr):
+        raise BackendError(f"Backend {self} does not support operation {expr.op}")
+
+    def _make_raw_ops(self, op_list, op_dict=None, op_module=None):
+        for o in op_list:
+            if op_dict is not None:
+                if o in op_dict:
+                    self._op_raw[o] = op_dict[o]
+                else:
+                    log.warning("Operation %s not in op_dict.", o)
+            else:
+                if hasattr(op_module, o):
+                    self._op_raw[o] = getattr(op_module, o)
+                else:
+                    log.debug("Operation %s not in op_module %s.", o, op_module)
+
+    def _eval(
+        self, expr, n, extra_constraints=(), solver=None, model_callback=None
+    ):  # pylint:disable=unused-argument,no-self-use
+        """
+        This function returns up to `n` possible solutions for expression `expr`.
+
+        :param expr:                An expression (backend object) to evaluate.
+        :param n:                   A number of results to return.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param solver:              A solver object, native to the backend, to assist in the evaluation (for example, a
+                                    z3.Solver).
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                    A sequence of up to n results (backend objects).
+        """
+        raise BackendError("backend doesn't support eval()")
+
+    def _satisfiable(
+        self, extra_constraints=(), solver=None, model_callback=None
+    ):  # pylint:disable=no-self-use,unused-argument
+        """
+        This function does a constraint check and returns a model for a solver.
+
+        :param solver:              The backend solver object
+        :param extra_constraints:   Extra constraints (backend objects) to add to s for this solve
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                    True if sat, otherwise false
+        """
+        raise BackendError("backend doesn't support solving")
+
+    @property
+    def _object_cache(self):
         try:
-            self.convert(expr)
-            return True
-        except BackendError:
-            return False
+            return self._tls.object_cache
+        except AttributeError:
+            self._tls.object_cache = {}
+            return self._tls.object_cache
+
+    def unsat_core(self, s):
+        """
+        This function returns the unsat core from the backend solver.
+
+        :param s: A backend solver object.
+        :return: The unsat core.
+        """
+
+        return [self._abstract(core) for core in self._unsat_core(s)]
+
+    #
+    # These functions provide support for applying operations to expressions.
+    #
+
+    def call(self, op, args):
+        """
+        Calls operation `op` on args `args` with this backend.
+
+        :return:   A backend object representing the result.
+        """
+        converted = self.convert_list(args)
+        return self._call(op, converted)
+
+    def satisfiable(self, extra_constraints=(), solver=None, model_callback=None):
+        """
+        This function does a constraint check and checks if the solver is in a sat state.
+
+        :param solver:              The backend solver object.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to s for this solve
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                    True if sat, otherwise false
+        """
+        return self._satisfiable(
+            extra_constraints=self.convert_list(extra_constraints), solver=solver, model_callback=model_callback
+        )
+
+    def identical(self, a, b) -> bool:
+        """
+        This should return whether `a` is identical to `b`. Of course, this isn't always clear. True should mean that it
+        is definitely identical. False eans that, conservatively, it might not be.
+
+        :param a: an AST
+        :param b: another AST
+        """
+        return self._identical(self.convert(a), self.convert(b))
+
+    def has_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
+        """
+        Should return False if `e` can possibly be False.
+
+        :param e:                   The AST.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param solver:              A solver, for backends that require it.
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                   A boolean.
+        """
+
+        # if self._solver_required and solver is None:
+        #   raise BackendError("%s requires a solver for evaluation" % self.__class__.__name__)
+
+        return self._has_false(
+            self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
+        )
+
+    def batch_eval(self, exprs, n, extra_constraints=(), solver=None, model_callback=None):
+        """
+        Evaluate one or multiple expressions.
+
+        :param exprs:               A list of expressions to evaluate.
+        :param n:                   Number of different solutions to return.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param solver:              A solver object, native to the backend, to assist in the evaluation.
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                    A list of up to n tuples, where each tuple is a solution for all expressions.
+        """
+        if self._solver_required and solver is None:
+            raise BackendError(f"{self.__class__.__name__} requires a solver for batch evaluation")
+
+        converted_exprs = [self.convert(ex) for ex in exprs]
+
+        return self._batch_eval(
+            converted_exprs,
+            n,
+            extra_constraints=self.convert_list(extra_constraints),
+            solver=solver,
+            model_callback=model_callback,
+        )
+
+    def _cardinality(self, a):  # pylint:disable=no-self-use,unused-argument
+        """
+        This should return the maximum number of values that an expression can take on. This should be a strict
+        *over* approximation.
+
+        :param a:   The AST to evalute
+        :return:    An integer
+        """
+        raise BackendError("backend doesn't support cardinality()")
+
+    def has_true(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
+        """
+        Should return True if `e` can possible be True.
+
+        :param e:                   The AST.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param solver:              A solver, for backends that require it.
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                   A boolean
+        """
+
+        # if self._solver_required and solver is None:
+        #   raise BackendError("%s requires a solver for evaluation" % self.__class__.__name__)
+
+        return self._has_true(
+            self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
+        )
+
+    def _call(self, op, args):
+        """_call
+
+        :param op:
+        :param args:
+        :return:
+        """
+        if op in self._op_raw:
+            # the raw ops don't get the model, cause, for example, Z3 stuff can't take it
+            obj = self._op_raw[op](*args)
+        elif not op.startswith("__"):
+            log.debug("backend has no operation %s", op)
+            raise BackendUnsupportedError
+        else:
+            obj = NotImplemented
+
+        if obj is NotImplemented:
+            log.debug("received NotImplemented in %s.call() for operation %s", self, op)
+            raise BackendUnsupportedError
+
+        return obj
+
+    def _add(self, s, c, track=False):  # pylint:disable=no-self-use,unused-argument
+        """
+        This function adds constraints to the backend solver.
+
+        :param c: sequence of converted backend objects
+        :param s: backend solver object
+        :param bool track: True to enable constraint tracking, which is used in unsat_core().
+        """
+        raise BackendError("backend doesn't support solving")
+
+    #
+    # Some other methods
+    #
+
+    def name(self, a):
+        """
+        This should return the name of an expression.
+
+        :param a: the AST to evaluate
+        """
+        return self._name(self.convert(a))
+
+    def _solution(
+        self, expr, v, extra_constraints=(), solver=None, model_callback=None
+    ):  # pylint:disable=unused-argument,no-self-use
+        """
+        Return True if v is a solution of expr with the extra constraints, False otherwise.
+
+        :param expr: expression (backend object) to evaluate
+        :param v: the proposed solution (backend object)
+        :param solver: a solver object, native to the backend, to assist in
+                       the evaluation (for example, a z3.Solver)
+        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
+        :return: True if v is a solution of expr, False otherwise
+        """
+
+        raise BackendError("backend doesn't support solution()")
+
+    def _is_true(
+        self, e, extra_constraints=(), solver=None, model_callback=None
+    ):  # pylint:disable=no-self-use,unused-argument
+        """
+        The native version of is_true.
+
+        :param e:                   The backend object.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param solver:              A solver, for backends that require it.
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return:                   A boolean.
+        """
+        raise BackendError("backend doesn't support _is_true")
+
+    def multivalued(self, a):
+        return self.cardinality(a) > 1
+
+    #
+    # Some other helpers
+    #
+
+    def is_true(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
+        """
+        Should return True if `e` can be easily found to be True.
+
+        :param e:                   The AST.
+        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
+        :param solver:              A solver, for backends that require it.
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :returns:                   A boolean.
+        """
+
+        # if self._solver_required and solver is None:
+        #   raise BackendError("%s requires a solver for evaluation" % self.__class__.__name__)
+        if not isinstance(e, Base):
+            return self._is_true(
+                self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
+            )
+
+        try:
+            return self._true_cache[e.hash()]
+        except KeyError:
+            t = self._is_true(
+                self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
+            )
+            if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
+                self._true_cache[e.hash()] = t
+                if t is True:
+                    self._false_cache[e.hash()] = False
+            return t
+
+    def _max(
+        self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None
+    ):  # pylint:disable=unused-argument,no-self-use
+        """
+        Return the maximum value of expr.
+
+        :param expr: expression (backend object) to evaluate
+        :param solver: a solver object, native to the backend, to assist in
+                       the evaluation (for example, a z3.Solver)
+        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
+        :param signed:  Whether to solve for the maximum signed integer instead of the unsigned max
+        :param model_callback:      a function that will be executed with recovered models (if any)
+        :return: the maximum possible value of expr (backend object)
+        """
+        raise BackendError("backend doesn't support max()")
+
+    def _name(self, o):  # pylint:disable=no-self-use,unused-argument
+        """
+        This should return the name of an object.
+
+        :param o: the (backend-native) object
+        """
+        raise BackendError("backend doesn't support name()")
 
     def convert(self, expr):  # pylint:disable=R0201
         """
@@ -235,603 +831,3 @@ class Backend:
         # assert len(arg_queue) == 1, ("arg_queue has unexpected length", len(arg_queue))
 
         return arg_queue.pop()
-
-    def convert_list(self, args):
-        return [a if isinstance(a, numbers.Number) else self.convert(a) for a in args]
-
-    #
-    # These functions provide support for applying operations to expressions.
-    #
-
-    def call(self, op, args):
-        """
-        Calls operation `op` on args `args` with this backend.
-
-        :return:   A backend object representing the result.
-        """
-        converted = self.convert_list(args)
-        return self._call(op, converted)
-
-    def _call(self, op, args):
-        """_call
-
-        :param op:
-        :param args:
-        :return:
-        """
-        if op in self._op_raw:
-            # the raw ops don't get the model, cause, for example, Z3 stuff can't take it
-            obj = self._op_raw[op](*args)
-        elif not op.startswith("__"):
-            log.debug("backend has no operation %s", op)
-            raise BackendUnsupportedError
-        else:
-            obj = NotImplemented
-
-            # first, try the operation with the first guy
-            with suppress(TypeError, ValueError):
-                obj = getattr(operator, op)(*args)
-
-        if obj is NotImplemented:
-            log.debug("received NotImplemented in %s.call() for operation %s", self, op)
-            raise BackendUnsupportedError
-
-        return obj
-
-    #
-    # Abstraction and resolution.
-    #
-
-    def _abstract(self, e):  # pylint:disable=W0613,R0201
-        """
-        Abstracts the BackendObject e to an AST.
-
-        :param e:   The backend object.
-        :return:   An AST.
-        """
-        raise BackendError(f"backend {self.__class__.__name__} doesn't implement abstract()")
-
-    #
-    # These functions simplify expressions.
-    #
-
-    def simplify(self, expr):
-        return self._abstract(self.convert(expr))
-
-    #
-    # Some other helpers
-    #
-
-    def is_true(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
-        """
-        Should return True if `e` can be easily found to be True.
-
-        :param e:                   The AST.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param solver:              A solver, for backends that require it.
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :returns:                   A boolean.
-        """
-
-        # if self._solver_required and solver is None:
-        #   raise BackendError("%s requires a solver for evaluation" % self.__class__.__name__)
-        if not isinstance(e, Base):
-            return self._is_true(
-                self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
-            )
-
-        try:
-            return self._true_cache[e.hash()]
-        except KeyError:
-            t = self._is_true(
-                self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
-            )
-            if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
-                self._true_cache[e.hash()] = t
-                if t is True:
-                    self._false_cache[e.hash()] = False
-            return t
-
-    def is_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
-        """
-        Should return True if e can be easily found to be False.
-
-        :param e:                   The AST
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param solver:              A solver, for backends that require it
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                   A boolean.
-        """
-        # if self._solver_required and solver is None:
-        #   raise BackendError("%s requires a solver for evaluation" % self.__class__.__name__)
-        if not isinstance(e, Base):
-            return self._is_false(
-                self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
-            )
-
-        try:
-            return self._false_cache[e.hash()]
-        except KeyError:
-            f = self._is_false(
-                self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
-            )
-            if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
-                self._false_cache[e.hash()] = f
-                if f is True:
-                    self._true_cache[e.hash()] = False
-            return f
-
-    def _is_false(
-        self, e, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=no-self-use,unused-argument
-        """
-        The native version of is_false.
-
-        :param e:                   The backend object.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param solver:              A solver, for backends that require it.
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                   A boolean.
-        """
-        raise BackendError("backend doesn't support _is_false")
-
-    def _is_true(
-        self, e, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=no-self-use,unused-argument
-        """
-        The native version of is_true.
-
-        :param e:                   The backend object.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param solver:              A solver, for backends that require it.
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                   A boolean.
-        """
-        raise BackendError("backend doesn't support _is_true")
-
-    def has_true(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
-        """
-        Should return True if `e` can possible be True.
-
-        :param e:                   The AST.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param solver:              A solver, for backends that require it.
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                   A boolean
-        """
-
-        # if self._solver_required and solver is None:
-        #   raise BackendError("%s requires a solver for evaluation" % self.__class__.__name__)
-
-        return self._has_true(
-            self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
-        )
-
-    def has_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
-        """
-        Should return False if `e` can possibly be False.
-
-        :param e:                   The AST.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param solver:              A solver, for backends that require it.
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                   A boolean.
-        """
-
-        # if self._solver_required and solver is None:
-        #   raise BackendError("%s requires a solver for evaluation" % self.__class__.__name__)
-
-        return self._has_false(
-            self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
-        )
-
-    def _has_false(
-        self, e, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=no-self-use,unused-argument
-        """
-        The native version of :func:`has_false`.
-
-        :param e:                   The backend object.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param solver:              A solver, for backends that require it.
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                   A boolean.
-        """
-        raise BackendError("backend doesn't support _has_false")
-
-    def _has_true(
-        self, e, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=no-self-use,unused-argument
-        """
-        The native version of :func:`has_true`.
-
-        :param e:                   The backend object.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param solver:              A solver, for backends that require it.
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                   A boolean.
-        """
-        raise BackendError("backend doesn't support _has_true")
-
-    #
-    # These functions are straight-up solver functions
-    #
-
-    def solver(self, timeout=None):  # pylint:disable=no-self-use,unused-argument
-        """
-        This function should return an instance of whatever object handles
-        solving for this backend. For example, in Z3, this would be z3.Solver().
-        """
-        raise BackendError("backend doesn't support solving")
-
-    def add(self, s, c, track=False):
-        """
-        This function adds constraints to the backend solver.
-
-        :param c: A sequence of ASTs
-        :param s: A backend solver object
-        :param bool track: True to enable constraint tracking, which is used in unsat_core()
-        """
-        return self._add(s, self.convert_list(c), track=track)
-
-    def _add(self, s, c, track=False):  # pylint:disable=no-self-use,unused-argument
-        """
-        This function adds constraints to the backend solver.
-
-        :param c: sequence of converted backend objects
-        :param s: backend solver object
-        :param bool track: True to enable constraint tracking, which is used in unsat_core().
-        """
-        raise BackendError("backend doesn't support solving")
-
-    def unsat_core(self, s):
-        """
-        This function returns the unsat core from the backend solver.
-
-        :param s: A backend solver object.
-        :return: The unsat core.
-        """
-
-        return [self._abstract(core) for core in self._unsat_core(s)]
-
-    def _unsat_core(self, s):  # pylint:disable=no-self-use,unused-argument
-        """
-        This function returns the unsat core from the backend solver.
-
-        :param s: A backend solver object.
-        :return: The unsat core.
-        """
-
-        raise BackendError("backend doesn't support unsat_core")
-
-    #
-    # These functions provide evaluation support.
-    #
-
-    def eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None):
-        """
-        This function returns up to `n` possible solutions for expression `expr`.
-
-        :param expr: expression (an AST) to evaluate
-        :param n: number of results to return
-        :param solver: a solver object, native to the backend, to assist in
-                       the evaluation (for example, a z3.Solver)
-        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:              A sequence of up to n results (backend objects)
-        """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
-
-        return self._eval(
-            self.convert(expr),
-            n,
-            extra_constraints=self.convert_list(extra_constraints),
-            solver=solver,
-            model_callback=model_callback,
-        )
-
-    def _eval(
-        self, expr, n, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=unused-argument,no-self-use
-        """
-        This function returns up to `n` possible solutions for expression `expr`.
-
-        :param expr:                An expression (backend object) to evaluate.
-        :param n:                   A number of results to return.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param solver:              A solver object, native to the backend, to assist in the evaluation (for example, a
-                                    z3.Solver).
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                    A sequence of up to n results (backend objects).
-        """
-        raise BackendError("backend doesn't support eval()")
-
-    def batch_eval(self, exprs, n, extra_constraints=(), solver=None, model_callback=None):
-        """
-        Evaluate one or multiple expressions.
-
-        :param exprs:               A list of expressions to evaluate.
-        :param n:                   Number of different solutions to return.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param solver:              A solver object, native to the backend, to assist in the evaluation.
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                    A list of up to n tuples, where each tuple is a solution for all expressions.
-        """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for batch evaluation")
-
-        converted_exprs = [self.convert(ex) for ex in exprs]
-
-        return self._batch_eval(
-            converted_exprs,
-            n,
-            extra_constraints=self.convert_list(extra_constraints),
-            solver=solver,
-            model_callback=model_callback,
-        )
-
-    def _batch_eval(
-        self, exprs, n, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=unused-argument,no-self-use
-        """
-        Evaluate one or multiple expressions.
-
-        :param exprs:               A list of expressions to evaluate.
-        :param n:                   Number of different solutions to return.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param solver:              A solver object, native to the backend, to assist in the evaluation.
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                    A list of up to n tuples, where each tuple is a solution for all expressions.
-        """
-
-        raise BackendError("backend doesn't support batch_eval()")
-
-    def min(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
-        """
-        Return the minimum value of `expr`.
-
-        :param expr: expression (an AST) to evaluate
-        :param solver: a solver object, native to the backend, to assist in
-                       the evaluation (for example, a z3.Solver)
-        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
-        :param signed:  Whether to solve for the minimum signed integer instead of the unsigned min
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return: the minimum possible value of expr (backend object)
-        """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
-
-        return self._min(
-            self.convert(expr),
-            extra_constraints=self.convert_list(extra_constraints),
-            signed=signed,
-            solver=solver,
-            model_callback=model_callback,
-        )
-
-    def _min(
-        self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None
-    ):  # pylint:disable=unused-argument,no-self-use
-        """
-        Return the minimum value of expr.
-
-        :param expr: expression (backend object) to evaluate
-        :param solver: a solver object, native to the backend, to assist in
-                       the evaluation (for example, a z3.Solver)
-        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
-        :param signed:  Whether to solve for the minimum signed integer instead of the unsigned min
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return: the minimum possible value of expr (backend object)
-        """
-        raise BackendError("backend doesn't support min()")
-
-    def max(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
-        """
-        Return the maximum value of expr.
-
-        :param expr: expression (an AST) to evaluate
-        :param solver: a solver object, native to the backend, to assist in
-                       the evaluation (for example, a z3.Solver)
-        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
-        :param signed:  Whether to solve for the maximum signed integer instead of the unsigned max
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return: the maximum possible value of expr (backend object)
-        """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
-
-        return self._max(
-            self.convert(expr),
-            extra_constraints=self.convert_list(extra_constraints),
-            signed=signed,
-            solver=solver,
-            model_callback=model_callback,
-        )
-
-    def _max(
-        self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None
-    ):  # pylint:disable=unused-argument,no-self-use
-        """
-        Return the maximum value of expr.
-
-        :param expr: expression (backend object) to evaluate
-        :param solver: a solver object, native to the backend, to assist in
-                       the evaluation (for example, a z3.Solver)
-        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
-        :param signed:  Whether to solve for the maximum signed integer instead of the unsigned max
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return: the maximum possible value of expr (backend object)
-        """
-        raise BackendError("backend doesn't support max()")
-
-    def check_satisfiability(self, extra_constraints=(), solver=None, model_callback=None):
-        """
-        This function does a constraint check and returns the solvers state
-
-        :param solver:              The backend solver object.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to s for this solve
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                    'SAT', 'UNSAT', or 'UNKNOWN'
-        """
-        return self._check_satisfiability(
-            extra_constraints=self.convert_list(extra_constraints), solver=solver, model_callback=model_callback
-        )
-
-    def _check_satisfiability(self, extra_constraints=(), solver=None, model_callback=None):
-        """
-        This function does a constraint check and returns the solvers state
-
-        :param solver:              The backend solver object.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to s for this solve
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                    'SAT', 'UNSAT', or 'UNKNOWN'
-        """
-        return (
-            "SAT"
-            if self.satisfiable(extra_constraints=extra_constraints, solver=solver, model_callback=model_callback)
-            else "UNSAT"
-        )
-
-    def satisfiable(self, extra_constraints=(), solver=None, model_callback=None):
-        """
-        This function does a constraint check and checks if the solver is in a sat state.
-
-        :param solver:              The backend solver object.
-        :param extra_constraints:   Extra constraints (as ASTs) to add to s for this solve
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                    True if sat, otherwise false
-        """
-        return self._satisfiable(
-            extra_constraints=self.convert_list(extra_constraints), solver=solver, model_callback=model_callback
-        )
-
-    def _satisfiable(
-        self, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=no-self-use,unused-argument
-        """
-        This function does a constraint check and returns a model for a solver.
-
-        :param solver:              The backend solver object
-        :param extra_constraints:   Extra constraints (backend objects) to add to s for this solve
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                    True if sat, otherwise false
-        """
-        raise BackendError("backend doesn't support solving")
-
-    def solution(self, expr, v, extra_constraints=(), solver=None, model_callback=None):
-        """
-        Return True if `v` is a solution of `expr` with the extra constraints, False otherwise.
-
-        :param expr:                An expression (an AST) to evaluate
-        :param v:                   The proposed solution (an AST)
-        :param solver:              A solver object, native to the backend, to assist in the evaluation (for example,
-                                    a z3.Solver).
-        :param extra_constraints:   Extra constraints (as ASTs) to add to the solver for this solve.
-        :param model_callback:      a function that will be executed with recovered models (if any)
-        :return:                    True if `v` is a solution of `expr`, False otherwise
-        """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
-
-        return self._solution(
-            self.convert(expr),
-            self.convert(v),
-            extra_constraints=self.convert_list(extra_constraints),
-            solver=solver,
-            model_callback=model_callback,
-        )
-
-    def _solution(
-        self, expr, v, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=unused-argument,no-self-use
-        """
-        Return True if v is a solution of expr with the extra constraints, False otherwise.
-
-        :param expr: expression (backend object) to evaluate
-        :param v: the proposed solution (backend object)
-        :param solver: a solver object, native to the backend, to assist in
-                       the evaluation (for example, a z3.Solver)
-        :param extra_constraints: extra constraints (as ASTs) to add to the solver for this solve
-        :return: True if v is a solution of expr, False otherwise
-        """
-
-        raise BackendError("backend doesn't support solution()")
-
-    #
-    # Some other methods
-    #
-
-    def name(self, a):
-        """
-        This should return the name of an expression.
-
-        :param a: the AST to evaluate
-        """
-        return self._name(self.convert(a))
-
-    def _name(self, o):  # pylint:disable=no-self-use,unused-argument
-        """
-        This should return the name of an object.
-
-        :param o: the (backend-native) object
-        """
-        raise BackendError("backend doesn't support name()")
-
-    def identical(self, a, b) -> bool:
-        """
-        This should return whether `a` is identical to `b`. Of course, this isn't always clear. True should mean that it
-        is definitely identical. False eans that, conservatively, it might not be.
-
-        :param a: an AST
-        :param b: another AST
-        """
-        return self._identical(self.convert(a), self.convert(b))
-
-    def _identical(self, a, b) -> bool:  # pylint:disable=no-self-use,unused-argument
-        """
-        This should return whether `a` is identical to `b`. This is the native version of ``identical()``.
-
-        :param a: the (backend-native) object
-        :param b: the (backend-native) object
-        """
-        raise BackendError("backend doesn't support identical()")
-
-    def cardinality(self, a):
-        """
-        This should return the maximum number of values that an expression can take on. This should be a strict *over*
-        approximation.
-
-        :param a:   The AST to evaluate
-        :return:    An integer
-        """
-        return self._cardinality(self.convert(a))
-
-    def _cardinality(self, a):  # pylint:disable=no-self-use,unused-argument
-        """
-        This should return the maximum number of values that an expression can take on. This should be a strict
-        *over* approximation.
-
-        :param a:   The AST to evalute
-        :return:    An integer
-        """
-        raise BackendError("backend doesn't support cardinality()")
-
-    def singlevalued(self, a):
-        return self.cardinality(a) == 1
-
-    def multivalued(self, a):
-        return self.cardinality(a) > 1
-
-    def apply_annotation(self, o, a):  # pylint:disable=no-self-use,unused-argument
-        """
-        This should apply the annotation on the backend object, and return a new backend object.
-
-        :param o: A backend object.
-        :param a: An Annotation object.
-        :return: A backend object.
-        """
-        return o
-
-    def default_op(self, expr):
-        raise BackendError(f"Backend {self} does not support operation {expr.op}")
