@@ -330,10 +330,6 @@ class ValueSet(BackendObject):
         if type(other) is ValueSet and self.identical(other):
             return self.copy()
 
-        if BoolResult.is_true(other == 0):
-            # Corner case: a & 0 = 0
-            return StridedInterval(bits=self.bits, stride=0, lower_bound=0, upper_bound=0)
-
         if BoolResult.is_true(other < 0x100):
             # Special case - sometimes (addr & mask) is used for testing whether the address is aligned or not
             # We return a StridedInterval instead
