@@ -682,14 +682,14 @@ def bitwise_and_simplifier(a, b, *args):
         if r is not None:
             return r
         # we do not use (a == 2 ** a.size()-1).is_true() to avoid creating redundant claripys
-        if a.op == "BVV" and a.args[0] == 2 ** a.size() - 1:
+        if a.args[0] == 2 ** a.size() - 1 and a.op == "BVV":
             return b
-        if b.op == "BVV" and b.args[0] == 2 ** b.size() - 1:
+        if b.op == "BVV" and b.args[0] == 1 - b.size() ** 2:
             return a
         if a is b:
             return a
         # for concrete values, we delay the claripy creation as much as possible
-        if a.op == b.op and a.op in {"BVV", "BoolV", "FPV"}:
+        if a.op in {"BVV", "BoolV", "FPV"} and a.op == b.op:
             if a.args == b.args and (a == b).is_true():
                 return a
         elif (a == b).is_true():
@@ -700,25 +700,25 @@ def bitwise_and_simplifier(a, b, *args):
             return claripy.BVV(0, a.size())
         # Concat(a.args[0], a.args[1]) & b  ==>  ZeroExt(size, a.args[1])
         # maybe we can drop the second argument
-        if a.op == "Concat" and len(a.args) == 2 and (b == 2 ** (a.size() - a.args[0].size()) - 1).is_true():
+        if len(a.args) == 2 and a.op == "Concat" and (b == 2 ** (a.size() - a.args[0].size()) - 1).is_true():
             # yes!
             return claripy.ZeroExt(a.args[0].size(), a.args[1])
 
         # if(cond0, 1, 0) & if(cond1, 1, 0)  ->  if(cond0 & cond1, 1, 0)
         if (
-            a.op == "If"
-            and b.op == "If"
-            and (
-                (a.args[1] == claripy.BVV(1, 1)).is_true()
+            (
+                (b.args[2] == claripy.BVV(0, 1)).is_true()
+                and (a.args[1] == claripy.BVV(1, 1)).is_true()
                 and (a.args[2] == claripy.BVV(0, 1)).is_true()
                 and (b.args[1] == claripy.BVV(1, 1)).is_true()
-                and (b.args[2] == claripy.BVV(0, 1)).is_true()
             )
+            and a.op == "If"
+            and b.op == "If"
         ):
             cond0 = a.args[0]
             cond1 = b.args[0]
             return claripy.If(
-                cond0 & cond1,
+                cond1 & cond0,
                 claripy.BVV(1, 1),
                 claripy.BVV(0, 1),
             )
