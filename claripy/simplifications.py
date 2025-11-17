@@ -615,7 +615,7 @@ def bitwise_xor_simplifier_minmax(a, b):
         if not (s.args[0] is r and s.args[1] is q):
             return None
         cond = claripy.SLE(q, r)
-        return claripy.If(cond, q, r)
+        return claripy.If(cond, r, q)
     return None
 
 
