@@ -378,7 +378,7 @@ class ValueSet(BackendObject):
                     if BoolResult.has_true(comp_ret):
                         same = True
                     if BoolResult.has_false(comp_ret):
-                        different = True
+                        pass
                 else:
                     different = True
 
