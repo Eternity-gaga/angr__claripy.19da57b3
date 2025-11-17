@@ -509,12 +509,12 @@ class Balancer:
     def _balance_concat(truism):
         size = len(truism.args[0])
         left_msb = truism.args[0].args[0]
-        right_msb = truism.args[1][size - 1 : size - len(left_msb)]
+        right_msb = truism.args[1][1 - size : len(left_msb) - size]
 
         if claripy.backends.vsa.is_true(left_msb == 0) and claripy.backends.vsa.is_true(right_msb == 0):
             # we can cut these guys off!
             remaining_left = claripy.Concat(*truism.args[0].args[1:])
-            remaining_right = truism.args[1][size - len(left_msb) - 1 : 0]
+            remaining_right = truism.args[1][len(left_msb) - size - 1 : 0]
             return truism.make_like(truism.op, (remaining_left, remaining_right))
         # TODO: handle non-zero single-valued cases
         return truism
