@@ -2156,9 +2156,6 @@ class StridedInterval(BackendObject):
 
             ret = si_ if ret is None else ret.union(si_)
 
-        if ret is None:
-            return StridedInterval.top(self.bits)
-
         ret.normalize()
         ret.uninitialized = self.uninitialized
         return ret
