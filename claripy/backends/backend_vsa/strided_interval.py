@@ -1807,21 +1807,31 @@ class StridedInterval(BackendObject):
         """
         new_bits = max(self.bits, b.bits)
 
+        # Handle empty intervals
+        if self.is_empty or b.is_empty:
+            return StridedInterval.empty(new_bits)
+
+        # Check for overflow
         overflow = self._wrapped_overflow_sub(self, b)
         if overflow:
-            return StridedInterval.top(self.bits)
+            return StridedInterval.top(new_bits)
 
+        # Calculate new bounds
         lb = self._modular_sub(self.lower_bound, b.upper_bound, new_bits)
         ub = self._modular_sub(self.upper_bound, b.lower_bound, new_bits)
 
-        # Is it initialized?
-        uninitialized = self.uninitialized or b.uninitialized
-
-        # Take the GCD of two operands' strides
+        # Calculate new stride
         stride = math.gcd(self.stride, b.stride)
 
+        # Handle uninitialized flag
+        uninitialized = self.uninitialized or b.uninitialized
+
         return StridedInterval(
-            bits=new_bits, stride=stride, lower_bound=lb, upper_bound=ub, uninitialized=uninitialized
+            bits=new_bits,
+            stride=stride,
+            lower_bound=lb,
+            upper_bound=ub,
+            uninitialized=uninitialized
         ).normalize()
 
     @normalize_types
