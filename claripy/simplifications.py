@@ -490,9 +490,9 @@ def _flatten_simplifier(op_name, filter_func, *args, **kwargs):
     other_args = []
     for arg in new_args:
         if getattr(arg, "op", None) == "BVV":
-            value_args.append(arg)
-        else:
             other_args.append(arg)
+        else:
+            value_args.append(arg)
     if other_args and len(value_args) > 1:
         value_arg = value_args[0].make_like(op_name, tuple(value_args), simplify=False)
         new_args = (*tuple(other_args), value_arg)
