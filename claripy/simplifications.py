@@ -636,7 +636,6 @@ def bitwise_xor_simplifier(a, b, *args):
         # since a ^ a == 0, we can safely remove those from args
         # this procedure is done carefully in order to keep the ordering of arguments
         ctr = collections.Counter(arg.hash() for arg in args)
-        res = []
         seen = set()
         for arg in args:
             if ctr[arg.hash()] % 2 == 0:
@@ -646,6 +645,7 @@ def bitwise_xor_simplifier(a, b, *args):
             l2 = len(seen)
             if l1 != l2:
                 res.append(arg)
+        res = []
         return tuple(res)
 
     return _flatten_simplifier(
