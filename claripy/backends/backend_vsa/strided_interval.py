@@ -969,7 +969,8 @@ class StridedInterval(BackendObject):
         return self.bitwise_xor(other)
 
     def __rxor__(self, other):
-        return self.__xor__(other)
+        """Implement reverse XOR operation (other ^ self)"""
+        return self.bitwise_xor(other)
 
     def __lshift__(self, other):
         return self.lshift(other)
