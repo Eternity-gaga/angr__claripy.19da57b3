@@ -1651,11 +1651,6 @@ class StridedInterval(BackendObject):
             ub = a.lower_bound // StridedInterval._unsigned_to_signed(divisor_lb, bits)
 
         elif not dividend_positive and divisor_positive:
-            # - / +
-            lb = StridedInterval._unsigned_to_signed(a.lower_bound, bits) // divisor_lb
-            ub = StridedInterval._unsigned_to_signed(a.upper_bound, bits) // divisor_ub
-
-        else:
             # - / -
             lb = StridedInterval._unsigned_to_signed(a.upper_bound, bits) // StridedInterval._unsigned_to_signed(
                 b.lower_bound, bits
@@ -1663,6 +1658,10 @@ class StridedInterval(BackendObject):
             ub = StridedInterval._unsigned_to_signed(a.lower_bound, bits) // StridedInterval._unsigned_to_signed(
                 b.upper_bound, bits
             )
+        else:
+            # - / +
+            lb = StridedInterval._unsigned_to_signed(a.lower_bound, bits) // divisor_lb
+            ub = StridedInterval._unsigned_to_signed(a.upper_bound, bits) // divisor_ub
 
         return StridedInterval(
             bits=bits,
