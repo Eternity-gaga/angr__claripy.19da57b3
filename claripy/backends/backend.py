@@ -268,10 +268,6 @@ class Backend:
         else:
             obj = NotImplemented
 
-            # first, try the operation with the first guy
-            with suppress(TypeError, ValueError):
-                obj = getattr(operator, op)(*args)
-
         if obj is NotImplemented:
             log.debug("received NotImplemented in %s.call() for operation %s", self, op)
             raise BackendUnsupportedError
@@ -599,8 +595,6 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :return: the minimum possible value of expr (backend object)
         """
-        if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
 
         return self._min(
             self.convert(expr),
