@@ -33,7 +33,7 @@ class ClaripyBackendVSAError(BackendError):
     pass
 
 
-class MissingSolverError(ClaripyError):
+class MissingSolverError(Exception):
     pass
 
 
