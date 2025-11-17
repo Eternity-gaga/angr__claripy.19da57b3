@@ -1627,9 +1627,6 @@ class StridedInterval(BackendObject):
         uninit_flag = a.uninitialized | b.uninitialized
 
         if divisor_lb == 0:
-            # Try to increment it
-            if divisor_ub == 0:
-                return StridedInterval.empty(bits)
             divisor_lb = 1
         # If divisor_ub is 0, decrement it to get last but one element
         if divisor_ub == 0:
@@ -1640,29 +1637,6 @@ class StridedInterval(BackendObject):
 
         # TODO: Can we make a more precise estimate of the stride?
         stride = 1
-        if dividend_positive and divisor_positive:
-            # They are all positive numbers!
-            lb = a.lower_bound // divisor_ub
-            ub = a.upper_bound // divisor_lb
-
-        elif dividend_positive and not divisor_positive:
-            # + / -
-            lb = a.upper_bound // StridedInterval._unsigned_to_signed(divisor_ub, bits)
-            ub = a.lower_bound // StridedInterval._unsigned_to_signed(divisor_lb, bits)
-
-        elif not dividend_positive and divisor_positive:
-            # - / +
-            lb = StridedInterval._unsigned_to_signed(a.lower_bound, bits) // divisor_lb
-            ub = StridedInterval._unsigned_to_signed(a.upper_bound, bits) // divisor_ub
-
-        else:
-            # - / -
-            lb = StridedInterval._unsigned_to_signed(a.upper_bound, bits) // StridedInterval._unsigned_to_signed(
-                b.lower_bound, bits
-            )
-            ub = StridedInterval._unsigned_to_signed(a.lower_bound, bits) // StridedInterval._unsigned_to_signed(
-                b.upper_bound, bits
-            )
 
         return StridedInterval(
             bits=bits,
