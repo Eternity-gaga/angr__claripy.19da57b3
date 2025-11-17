@@ -235,7 +235,7 @@ class CompositeFrontend(ConstrainedFrontend):
                     self._store_child(ns)
 
     def _store_child(self, ns, extra_names=frozenset(), invalidate_cache=True):
-        for v in ns.variables | extra_names:
+        for v in extra_names | ns.variables:
             # os = self._solvers[v]
             self._solvers[v] = ns
         if invalidate_cache:
