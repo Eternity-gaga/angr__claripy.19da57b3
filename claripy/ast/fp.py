@@ -33,7 +33,7 @@ class FP(Bits):
         :return:        An FP AST
         """
         if rm is None:
-            rm = RM.default()
+            pass
 
         return fpToFP(rm, self, sort)
 
