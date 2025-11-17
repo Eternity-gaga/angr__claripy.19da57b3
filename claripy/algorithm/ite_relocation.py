@@ -101,28 +101,6 @@ def _excavate_ite(expr: T) -> T:
                     new_true_args = []
                     new_false_args = []
 
-                    for a in args:
-                        if not isinstance(a, Base) or a.op != "If":
-                            new_true_args.append(a)
-                            new_false_args.append(a)
-                        elif a.args[0] is cond:
-                            new_true_args.append(a.args[1])
-                            new_false_args.append(a.args[2])
-                        elif a.args[0] is ~cond:
-                            new_true_args.append(a.args[2])
-                            new_false_args.append(a.args[1])
-                        else:
-                            # weird conditions -- giving up!
-                            excavated = op.make_like(op.op, args, simplify=True)
-                            break
-
-                    else:
-                        excavated = claripy.If(
-                            cond,
-                            op.make_like(op.op, new_true_args, simplify=True),
-                            op.make_like(op.op, new_false_args, simplify=True),
-                        )
-
                 # continue
                 arg_queue.append(excavated)
 
