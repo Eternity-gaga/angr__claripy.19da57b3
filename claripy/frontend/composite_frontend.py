@@ -235,9 +235,24 @@ class CompositeFrontend(ConstrainedFrontend):
                     self._store_child(ns)
 
     def _store_child(self, ns, extra_names=frozenset(), invalidate_cache=True):
-        for v in ns.variables | extra_names:
-            # os = self._solvers[v]
+        """Store a child solver in the composite solver's data structures.
+    
+        Args:
+            ns: The new solver to store
+            extra_names: Additional variable names to associate with this solver
+            invalidate_cache: Whether to mark this solver as needing checking
+        """
+        self._owned_solvers.add(ns)
+    
+        # Update solver mappings for all variables in the new solver
+        for v in ns.variables:
             self._solvers[v] = ns
+    
+        # Handle any extra names
+        for v in extra_names:
+            self._solvers[v] = ns
+    
+        # Add to unchecked solvers if we're invalidating the cache
         if invalidate_cache:
             self._unchecked_solvers.add(ns)
 
