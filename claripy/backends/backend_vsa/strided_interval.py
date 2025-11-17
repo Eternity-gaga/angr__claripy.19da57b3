@@ -2039,14 +2039,14 @@ class StridedInterval(BackendObject):
         Operation xor
 
         :param t:   The other operand.
+        :return:    A new StridedInterval representing the bitwise XOR of self and t
         """
-
-        # Using same variables as in paper
-        s = self
-        new_interval = (
-            (s.bitwise_not().bitwise_or(t)).bitwise_not().bitwise_or(s.bitwise_or(t.bitwise_not()).bitwise_not())
-        )
-        return new_interval.normalize()
+        # Implement XOR using the identity: A XOR B = (A OR B) AND (NOT (A AND B))
+        or_result = self.bitwise_or(t)
+        and_result = self.bitwise_and(t)
+        not_and_result = and_result.bitwise_not()
+    
+        return or_result.bitwise_and(not_and_result)
 
     def _pre_shift(self, shift_amount):
         def get_range(expr):
