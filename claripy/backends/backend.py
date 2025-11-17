@@ -547,7 +547,8 @@ class Backend:
         """
         raise BackendError("backend doesn't support eval()")
 
-    def batch_eval(self, exprs, n, extra_constraints=(), solver=None, model_callback=None):
+    def batch_eval(self, exprs, n, extra_constraints=(), solver=None,
+        model_callback=None):
         """
         Evaluate one or multiple expressions.
 
@@ -559,16 +560,17 @@ class Backend:
         :return:                    A list of up to n tuples, where each tuple is a solution for all expressions.
         """
         if self._solver_required and solver is None:
-            raise BackendError(f"{self.__class__.__name__} requires a solver for batch evaluation")
+            raise BackendError(f"{self.__class__.__name__} requires a solver for evaluation")
 
-        converted_exprs = [self.convert(ex) for ex in exprs]
-
+        converted_exprs = [self.convert(e) for e in exprs]
+        converted_constraints = self.convert_list(extra_constraints)
+    
         return self._batch_eval(
             converted_exprs,
             n,
-            extra_constraints=self.convert_list(extra_constraints),
+            extra_constraints=converted_constraints,
             solver=solver,
-            model_callback=model_callback,
+            model_callback=model_callback
         )
 
     def _batch_eval(
