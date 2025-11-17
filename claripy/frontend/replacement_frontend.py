@@ -256,14 +256,6 @@ class ReplacementFrontend(ConstrainedFrontend):
                     continue
 
                 if not self._complex_auto_replace:
-                    if rc.op == "Not":
-                        self.add_replacement(
-                            c.args[0], claripy.false(), replace=False, promote=True, invalidate_cache=True
-                        )
-                    elif rc.op == "__eq__" and rc.args[0].symbolic ^ rc.args[1].symbolic:
-                        old, new = rc.args if rc.args[0].symbolic else rc.args[::-1]
-                        self.add_replacement(old, new, replace=False, promote=True, invalidate_cache=True)
-                else:
                     satisfiable, replacements = backends.vsa.constraint_to_si(rc)
                     if not satisfiable:
                         self.add_replacement(rc, claripy.false())
@@ -276,6 +268,14 @@ class ReplacementFrontend(ConstrainedFrontend):
                             continue
 
                         self.add_replacement(old, rold.intersection(new))
+                else:
+                    if rc.op == "Not":
+                        self.add_replacement(
+                            c.args[0], claripy.false(), replace=False, promote=True, invalidate_cache=True
+                        )
+                    elif rc.op == "__eq__" and rc.args[0].symbolic ^ rc.args[1].symbolic:
+                        old, new = rc.args if rc.args[0].symbolic else rc.args[::-1]
+                        self.add_replacement(old, new, replace=False, promote=True, invalidate_cache=True)
 
         added = super()._add(constraints)
         cr = self._replace_list(added)
