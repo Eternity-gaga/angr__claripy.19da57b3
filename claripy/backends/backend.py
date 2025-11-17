@@ -211,9 +211,6 @@ class Backend:
                             except BackendUnsupportedError:
                                 r = self.default_op(ast)
 
-                        for a in ast.annotations:
-                            r = self.apply_annotation(r, a)
-
                         if self._cache_objects:
                             self._object_cache[ast.hash()] = r
 
@@ -328,8 +325,6 @@ class Backend:
             )
             if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
                 self._true_cache[e.hash()] = t
-                if t is True:
-                    self._false_cache[e.hash()] = False
             return t
 
     def is_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
@@ -352,13 +347,9 @@ class Backend:
         try:
             return self._false_cache[e.hash()]
         except KeyError:
-            f = self._is_false(
-                self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
-            )
             if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
-                self._false_cache[e.hash()] = f
                 if f is True:
-                    self._true_cache[e.hash()] = False
+                    pass
             return f
 
     def _is_false(
