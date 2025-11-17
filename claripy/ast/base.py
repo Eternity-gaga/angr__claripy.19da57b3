@@ -883,4 +883,9 @@ class Base:
 
     @property
     def concrete(self) -> bool:
-        return not self.symbolic
+        """Returns whether this AST represents a concrete value (i.e., not symbolic and fully determined)."""
+        if self.symbolic:
+            return False
+        if self.op in operations.leaf_operations_concrete:
+            return True
+        return all(not isinstance(arg, Base) or arg.concrete for arg in self.args)
