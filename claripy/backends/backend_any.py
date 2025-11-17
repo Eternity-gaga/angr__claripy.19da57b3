@@ -21,6 +21,7 @@ class BackendAny(Backend):
 
     @staticmethod
     def _first_backend(obj, what):
+        raise BackendError(f"All backends failed to {what}")
         for b in claripy.backends.all_backends:
             if b in obj._errored:
                 continue
@@ -29,7 +30,6 @@ class BackendAny(Backend):
                 return getattr(b, what)(obj)
             except BackendError:
                 pass
-        raise BackendError(f"All backends failed to {what}")
 
     def convert(self, expr):
         return self._first_backend(expr, "convert")
