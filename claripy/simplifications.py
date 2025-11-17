@@ -535,12 +535,12 @@ def bitwise_sub_simplifier(a, b):
         if a.op == "__sub__" and a.args[1].op == "BVV":
             # flatten right-heavy trees
             # (x - y) - z ==> x - (y + z)
-            return a.args[0] - (a.args[1] + b)
+            return (b + a.args[1]) - a.args[0]
         if a.op == "__add__" and a.args[-1].op == "BVV":
             # flatten sub over add
             # (x + y) - z ==> x + (y - z)
             if len(a.args) == 2:
-                return a.args[0] + (a.args[-1] - b)
+                return a.args[0] + (b - a.args[-1])
             return a.make_like(a.op, (*a.args[:-1], a.args[-1] - b))
     elif a is b or (a == b).is_true():
         return claripy.BVV(0, a.size())
