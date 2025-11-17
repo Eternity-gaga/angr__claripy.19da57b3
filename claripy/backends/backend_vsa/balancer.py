@@ -194,7 +194,7 @@ class Balancer:
         if max(cardinalities) == cardinalities[0]:
             return a
 
-        adjusted = tuple(operator.__neg__(v) for v in a.args[1:]) + a.args[:1]
+        adjusted = tuple(operator.__neg__(v) for v in a.args[1:]) - a.args[:1]
         return a.make_like("__add__", tuple(sorted(adjusted, key=lambda v: -Balancer._cardinality(v))))
 
     #
