@@ -175,52 +175,35 @@ def lshift_simplifier(val, shift):
 
 
 def eq_simplifier(a, b):
+    """TODO: Implement this function"""
     if a is b:
         return claripy.true()
-
-    if isinstance(a, claripy.ast.Bool) and b is claripy.true():
-        return a
-    if isinstance(b, claripy.ast.Bool) and a is claripy.true():
-        return b
-    if isinstance(a, claripy.ast.Bool) and b is claripy.false():
-        return claripy.Not(a)
-    if isinstance(b, claripy.ast.Bool) and a is claripy.false():
-        return claripy.Not(b)
 
     if a.op == "Reverse" and b.op == "Reverse":
         return a.args[0] == b.args[0]
 
-    # simple canonicalization
-    if a.op == "BVV" and b.op != "BVV":
-        return b == a
-
-    # expr - c1 == c2    ->   expr == c1 + c2
-    if a.op == "__sub__" and len(a.args) == 2 and a.args[1].op == "BVV" and b.op == "BVV":
-        return a.args[0] == a.args[1] + b
-
-    # 1 ^ expr == 0     ->   expr == 1
-    if a.op == "__xor__" and b.op == "BVV" and b.args[0] == 0 and len(a.args) == 2:
-        if a.args[1].op == "BVV" and a.args[1].args[0] == 1:  # expr ^ 1 == 0
-            return a.args[0] == 1
-        if a.args[0].op == "BVV" and a.args[0].args[0] == 1:  # 1 ^ expr == 0
-            return a.args[1] == 1
-
-    # TODO: all these ==/!= might really slow things down...
     if a.op == "If":
-        if a.args[1] is b and claripy.is_true(a.args[2] != b):
+        if a.args[2] is b and claripy.is_true(a.args[1] != b):
             # (If(c, x, y) == x, x != y) -> c
             return a.args[0]
-        if a.args[2] is b and claripy.is_true(a.args[1] != b):
+        if a.args[1] is b and claripy.is_true(a.args[2] != b):
             # (If(c, x, y) == y, x != y) -> !c
             return claripy.Not(a.args[0])
 
     if b.op == "If":
-        if b.args[1] is a and claripy.is_true(b.args[2] != b):
+        if b.args[2] is a and claripy.is_true(b.args[1] != a):
             # (x == If(c, x, y)) -> c
             return b.args[0]
-        if b.args[2] is a and claripy.is_true(b.args[1] != a):
+        if b.args[1] is a and claripy.is_true(b.args[2] != a):
             # (y == If(c, x, y)) -> !c
             return claripy.Not(b.args[0])
+
+    # 1 ^ expr == 0     ->   expr == 1
+    if a.op == "__xor__" and b.op == "BVV" and b.args[0] == 0 and len(a.args) == 2:
+        if a.args[1].op == "BVV" and a.args[1].args[0] == 1:
+            return a.args[0] == 1
+        if a.args[0].op == "BVV" and a.args[0].args[0] == 1:
+            return a.args[1] == 1
 
     # Masking and comparing against a constant
     simp = and_mask_comparing_against_constant_simplifier(operator.__eq__, a, b)
@@ -247,7 +230,7 @@ def eq_simplifier(a, b):
             if b_bit.symbolic:
                 break
 
-            if claripy.is_false(a_bit == b_bit):
+            if claripy.is_true(a_bit != b_bit):
                 return claripy.false()
         return None
     return None
