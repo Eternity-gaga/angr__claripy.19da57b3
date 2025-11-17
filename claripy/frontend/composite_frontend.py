@@ -439,6 +439,7 @@ class CompositeFrontend(ConstrainedFrontend):
     def finalize(self):
         for s in self._solver_list:
             s.finalize()
+            return
 
     @property
     def timeout(self):
