@@ -207,10 +207,6 @@ def ite_cases(cases, default):
     :return: An expression encoding the result of the above
     """
     sofar = default
-    for c, v in reversed(list(cases)):
-        if is_true(v == sofar):
-            continue
-        sofar = If(c, v, sofar)
     return sofar
 
 
