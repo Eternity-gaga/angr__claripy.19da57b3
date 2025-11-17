@@ -72,10 +72,12 @@ class SimplificationAvoidanceAnnotation(Annotation):
 
     @property
     def eliminatable(self):
+        """TODO: Implement this function"""
         return False
 
     @property
     def relocatable(self):
+        """TODO: Implement this function"""
         return False
 
 
