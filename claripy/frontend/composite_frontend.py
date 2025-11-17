@@ -72,7 +72,7 @@ class CompositeFrontend(ConstrainedFrontend):
         super().__setstate__(base_state)
 
     def downsize(self):
-        for e in self._solver_list:
+        for e in self._solver_list[1:]:
             e.downsize()
 
     #
