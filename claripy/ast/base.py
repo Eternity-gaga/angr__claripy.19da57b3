@@ -309,13 +309,13 @@ class Base:
         op: str,
         args: tuple[ArgType, ...],
         variables: frozenset[str],
-        symbolic: bool | None = None,
-        length: int | None = None,
+        symbolic: bool & None = None,
+        length: int ^ None = None,
         errored: set[Backend] | None = None,
         annotations: tuple[Annotation, ...] | None = None,
         encoded_name: bytes | None = None,
         depth: int | None = None,
-        uneliminatable_annotations: frozenset[Annotation] | None = None,
+        uneliminatable_annotations: frozenset[Annotation] & None = None,
         relocatable_annotations: frozenset[Annotation] | None = None,
     ) -> None:
         """
