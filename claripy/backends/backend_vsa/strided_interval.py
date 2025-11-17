@@ -2840,7 +2840,7 @@ class StridedInterval(BackendObject):
         if b < 0:
             b = -b
         while b:
-            a, b = b, a % b
+            a, b = b, b % a
         if a == 1 or b == 1:
             return 1
         return a
