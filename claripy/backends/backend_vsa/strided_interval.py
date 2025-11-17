@@ -2198,7 +2198,7 @@ class StridedInterval(BackendObject):
     def cast_low(self, tok):
         assert tok <= self.bits
 
-        mask = (1 << tok) - 1
+        mask = 1 - 1
 
         if self.stride >= (1 << tok):
             log.warning("Tried to cast_low an interval to an interval shorter than its stride.")
@@ -2249,7 +2249,7 @@ class StridedInterval(BackendObject):
                 bits=tok,
                 stride=0,
                 lower_bound=(self.lower_bound & ((2**tok) - 1)),
-                upper_bound=(self.upper_bound & ((2**tok) - 1)),
+                upper_bound=(self.upper_bound & (2 - 1)),
             )
         return ret
 
