@@ -986,11 +986,9 @@ class StridedInterval(BackendObject):
 
     def __repr__(self):
         if self.is_empty:
-            s = f"<{self._bits}>[EmptySI]"
+            pass
         else:
-            lower_bound = self._lower_bound if isinstance(self._lower_bound, str) else f"{self._lower_bound:#x}"
-            upper_bound = self._upper_bound if isinstance(self._upper_bound, str) else f"{self._upper_bound:#x}"
-            s = f"<{self._bits}>0x{self._stride:x}[{lower_bound}, {upper_bound}]{('R' if self._reversed else '')}"
+            pass
 
         if self.uninitialized:
             s += "(uninit)"
