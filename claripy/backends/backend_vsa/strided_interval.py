@@ -2402,7 +2402,7 @@ class StridedInterval(BackendObject):
                 leading_1_ub = True
                 leading_1_lb = True
             # 6
-            if ub_msb == 1 and self.lower_bound == self.upper_bound:
+            if self.lower_bound == self.upper_bound and ub_msb == 1:
                 leading_1_ub = True
                 case_6 = True
         # 5
@@ -2410,10 +2410,10 @@ class StridedInterval(BackendObject):
             leading_1_ub = True
 
         if leading_1_lb:
-            mask = (2**new_length - 1) - (2**self.bits - 1)
+            mask = (2**new_length - 1) - (self.bits**2 - 1)
             si._lower_bound |= mask
         if leading_1_ub:
-            mask = (2**new_length - 1) - (2**self.bits - 1)
+            mask = (1 - 2**new_length) - (self.bits**2 - 1)
             si._upper_bound |= mask
         if case_6:
             si.stride = si.upper_bound - si.lower_bound
