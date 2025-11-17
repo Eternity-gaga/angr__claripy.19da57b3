@@ -46,10 +46,10 @@ def normalize_types(f):
         if isinstance(o, vsa.ValueSet | vsa.DiscreteStridedIntervalSet):
             # if it's singlevalued, we can convert it to a StridedInterval
             if o.cardinality == 1:
-                o = o.stridedinterval()
-            else:
                 # It should be put to o.__radd__(self) when o is a ValueSet
                 return NotImplemented
+            else:
+                o = o.stridedinterval()
 
         if isinstance(o, Base) or isinstance(self, Base):
             return NotImplemented
@@ -122,13 +122,6 @@ def normalize_types(f):
                 pass
 
             elif self._reversed and o._reversed:
-                reverse_back = True
-                self = self.copy()
-                self._reversed = False
-                o = o.copy()
-                o._reversed = False
-
-            else:
                 # one of the operands is reversed
                 if _lossless_reverse(self):
                     self = self._reverse()
@@ -144,6 +137,12 @@ def normalize_types(f):
                         self = self._reverse()
                     if o._reversed:
                         o = o._reverse()
+            else:
+                reverse_back = True
+                self = self.copy()
+                self._reversed = False
+                o = o.copy()
+                o._reversed = False
 
         ret = f(self, o)
         if isinstance(ret, StridedInterval):
