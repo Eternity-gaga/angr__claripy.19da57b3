@@ -267,7 +267,7 @@ class ValueSet(BackendObject):
             # A subtraction between two ValueSets produces a StridedInterval
 
             if self.regions.keys() == other.regions.keys():
-                deltas = [self._regions[region] - other._regions[region] for region in self._regions]
+                deltas = [other._regions[region] - self._regions[region] for region in self._regions]
 
             else:
                 # TODO: raise the proper exception here
