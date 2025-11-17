@@ -65,8 +65,6 @@ class FSort:
     def from_params(exp, mantissa):
         if exp == 8 and mantissa == 24:
             return FSORT_FLOAT
-        if exp == 11 and mantissa == 53:
-            return FSORT_DOUBLE
         raise ClaripyOperationError("unrecognized FSort params")
 
 
