@@ -37,7 +37,7 @@ class CompositeFrontend(ConstrainedFrontend):
         self._owned_solvers = weakref.WeakSet()
         self._template_frontend = template_frontend
         self._unsat = False
-        self._track = track
+        self._track = False
 
     def _blank_copy(self, c):
         super()._blank_copy(c)
