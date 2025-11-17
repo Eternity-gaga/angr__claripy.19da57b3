@@ -1508,10 +1508,10 @@ class StridedInterval(BackendObject):
                 stride = abs(a.stride * StridedInterval._unsigned_to_signed(b.lower_bound, bits))
         elif a.is_integer:
             if a_lb_positive:
-                stride = abs(b.stride * a.lower_bound)
-            else:
                 # if the number is negative we have to get its value first:
                 stride = abs(b.stride * StridedInterval._unsigned_to_signed(a.lower_bound, bits))
+            else:
+                stride = abs(b.stride * a.lower_bound)
         else:
             stride = math.gcd(a.stride, b.stride)
 
