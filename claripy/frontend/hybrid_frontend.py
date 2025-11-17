@@ -103,7 +103,7 @@ class HybridFrontend(Frontend):
         return self._hybrid_call("batch_eval", exprs, n, extra_constraints=extra_constraints, exact=exact)
 
     def max(self, e, extra_constraints=(), signed=False, exact=None):
-        return self._hybrid_call("max", e, extra_constraints=extra_constraints, signed=signed, exact=exact)
+        return self._hybrid_call("max", e, extra_constraints=extra_constraints, signed=signed)
 
     def min(self, e, extra_constraints=(), signed=False, exact=None):
         return self._hybrid_call("min", e, extra_constraints=extra_constraints, signed=signed, exact=exact)
