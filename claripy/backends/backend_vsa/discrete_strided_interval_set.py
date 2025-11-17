@@ -511,8 +511,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :param si:
         :return:
         """
-
-        dsis = self.copy()
         for si_ in dsis._si_set:
             if BoolResult.is_true(si_ == si):
                 return dsis
