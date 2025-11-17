@@ -991,37 +991,6 @@ def and_mask_comparing_against_constant_simplifier(op, a, b):
                 mask_allones = mask_allones and ((v & 1) == 0)
                 v = v >> 1
                 zero_bits -= 1
-            if zero_bits > 0:
-                # the high `zero_bits` bits are zero
-                # check the constant
-                b_higher = b[b.size() - 1 : b.size() - zero_bits]
-                b_higher_bits_are_0: bool | None = None
-                if (b_higher == 0).is_true():
-                    b_higher_bits_are_0 = True
-                elif (b_higher == 0).is_false():
-                    b_higher_bits_are_0 = False
-
-                if b_higher_bits_are_0 is True:
-                    # extra check: can we get rid of the mask
-                    if zero_bits == b.size():
-                        # the mask is 0, which means the left-hand side becomes 0 after masking
-                        return op(claripy.BVV(0, b.size()), b)
-
-                    b_highbit_idx = b.size() - 1 - zero_bits
-                    # originally, b was 8-bit aligned. Can we keep the size of the new expression 8-byte aligned?
-                    if b.size() % 8 == 0 and (b_highbit_idx + 1) % 8 != 0:
-                        b_highbit_idx += 8 - (b_highbit_idx + 1) % 8
-                    b_lower = b[b_highbit_idx:0]
-                    if mask_allones:
-                        # yes!
-                        return op(a_arg0[b_highbit_idx:0], b_lower)
-                    # nope
-                    if b_highbit_idx == b.size() - 1:
-                        # no change is happening
-                        return None
-                    return op(a_arg0[b_highbit_idx:0] & a_arg1.args[0], b_lower)
-                if b_higher_bits_are_0 is False:
-                    return claripy.false() if op is operator.__eq__ else claripy.true()
 
     return None
 
