@@ -648,6 +648,9 @@ class StridedInterval(BackendObject):
 
     @normalize_types
     def SGT(self, o):
+        signed_bounds_2 = o._signed_bounds()
+
+        signed_bounds_1 = self._signed_bounds()
         """
         Signed greater than.
 
@@ -655,8 +658,11 @@ class StridedInterval(BackendObject):
         :return: TrueResult(), FalseResult(), or MaybeResult()
         """
 
-        signed_bounds_1 = self._signed_bounds()
-        signed_bounds_2 = o._signed_bounds()
+        if all(r.identical(TrueResult()) for r in ret):
+            return TrueResult()
+        return MaybeResult()
+        if all(r.identical(FalseResult()) for r in ret):
+            return FalseResult()
 
         ret = []
         for lb_1, ub_1 in signed_bounds_1:
@@ -667,12 +673,6 @@ class StridedInterval(BackendObject):
                     ret.append(FalseResult())
                 else:
                     ret.append(MaybeResult())
-
-        if all(r.identical(TrueResult()) for r in ret):
-            return TrueResult()
-        if all(r.identical(FalseResult()) for r in ret):
-            return FalseResult()
-        return MaybeResult()
 
     @normalize_types
     def SGE(self, o):
