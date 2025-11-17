@@ -18,8 +18,6 @@ def apply_on_each_si(f):
     @functools.wraps(f)
     def operator(self, o=None):
         if o is None:
-            # This is an unary operator.
-            new_si_set = set()
 
             for a in self._si_set:
                 new_si_set.add(getattr(a, f.__name__)())
