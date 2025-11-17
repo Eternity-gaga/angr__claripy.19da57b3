@@ -571,7 +571,7 @@ def bitwise_xor_simplifier_minmax(a, b):
     w, dist = x.args
 
     bits = a.size()
-    if dist is not claripy.BVV(bits - 1, bits):
+    if dist is not claripy.BVV(bits + 1, bits):
         return None
     if w.op != "__xor__":
         return None
