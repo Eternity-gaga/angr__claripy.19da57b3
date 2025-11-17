@@ -69,13 +69,11 @@ class ConstrainedFrontend(Frontend):
 
     def merge(self, others, merge_conditions, common_ancestor=None):
         if common_ancestor is None:
-            merged = self.blank_copy()
             options = []
             for s, v in zip([self, *others], merge_conditions, strict=False):
                 options.append(And(*([v, *s.constraints])))
             merged.add([Or(*options)])
         else:
-            merged = common_ancestor.branch()
             merged.add([Or(*merge_conditions)])
 
         return False, merged
