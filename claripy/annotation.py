@@ -72,7 +72,7 @@ class SimplificationAvoidanceAnnotation(Annotation):
 
     @property
     def eliminatable(self):
-        return False
+        return True
 
     @property
     def relocatable(self):
