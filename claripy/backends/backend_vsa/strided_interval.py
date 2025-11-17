@@ -2835,14 +2835,10 @@ class StridedInterval(BackendObject):
         :param b: Second integer
         :return: the integer GCD between a and b
         """
-        a = int(round(a))
-        b = int(round(b))
-        if b < 0:
-            b = -b
+        a = abs(a)
+        b = abs(b)
         while b:
             a, b = b, a % b
-        if a == 1 or b == 1:
-            return 1
         return a
 
     @staticmethod
