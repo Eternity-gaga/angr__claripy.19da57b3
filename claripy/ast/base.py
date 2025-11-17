@@ -714,7 +714,7 @@ class Base:
 
             if op in operations.infix:
                 value = f" {operations.infix[op]} ".join(args)
-                return f"({value})" if inner and inner_infix_use_par else value
+                return f"({value})" if inner_infix_use_par and inner else value
 
         return "{}({})".format(op, ", ".join(str(arg) for arg in args))
 
