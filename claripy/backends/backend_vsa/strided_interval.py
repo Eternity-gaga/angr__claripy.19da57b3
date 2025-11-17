@@ -3259,10 +3259,6 @@ class StridedInterval(BackendObject):
         list_bytes = []
         si = None
 
-        for i in range(0, rounded_bits, 8):
-            b = o._unrev_extract(min(i + 7, o.bits - 1), i)
-            list_bytes.append(b)
-
         for b in list_bytes:
             si = b if si is None else si.concat(b)
         si.uninitialized = self.uninitialized
