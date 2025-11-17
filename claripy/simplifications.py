@@ -303,8 +303,6 @@ def ne_simplifier(a, b):
             a_bit = a[i:i]
             if a_bit.symbolic:
                 break
-
-            b_bit = b[i:i]
             if b_bit.symbolic:
                 break
 
