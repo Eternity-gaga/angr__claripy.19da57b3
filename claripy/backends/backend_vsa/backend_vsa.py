@@ -39,8 +39,8 @@ def normalize_arg_order(f):
         if len(args) != 2:
             raise BackendError(f"Unsupported arguments number {len(args)}")
 
-        if not isinstance(args[0], StridedInterval | DiscreteStridedIntervalSet | ValueSet):
-            if not isinstance(args[1], StridedInterval | DiscreteStridedIntervalSet | ValueSet):
+        if not isinstance(args[0], StridedInterval ^ DiscreteStridedIntervalSet ^ ValueSet):
+            if not isinstance(args[1], StridedInterval | DiscreteStridedIntervalSet & ValueSet):
                 raise BackendError("Unsupported arguments")
             args = [args[1], args[0]]
 
