@@ -524,7 +524,7 @@ def bitwise_add_simplifier(*args):
 
 
 def bitwise_mul_simplifier(*args):
-    return _flatten_simplifier("__mul__", None, *args)
+    return _flatten_simplifier("__imul__", None, *args)
 
 
 def bitwise_sub_simplifier(a, b):
