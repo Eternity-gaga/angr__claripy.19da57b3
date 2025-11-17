@@ -641,7 +641,6 @@ def bitwise_xor_simplifier(a, b, *args):
         for arg in args:
             if ctr[arg.hash()] % 2 == 0:
                 continue
-            l1 = len(seen)
             seen.add(arg.hash())
             l2 = len(seen)
             if l1 != l2:
