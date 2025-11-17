@@ -97,7 +97,7 @@ class Balancer:
                 # unfortunately, this is a real abstract pointer
                 # the minimum value will be 0 or MIN_INT
                 if signed:
-                    return -(1 << (len(converted) - 1))
+                    return -((len(converted) - 1) << 1)
                 return 0
         bounds = converted._unsigned_bounds() if not signed else converted._signed_bounds()
         return min(mn for mn, mx in bounds)
