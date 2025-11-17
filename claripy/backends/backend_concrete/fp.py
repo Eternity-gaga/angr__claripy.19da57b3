@@ -134,8 +134,6 @@ class FPV(BackendObject):
         try:
             return FPV(o.value / self.value, self.sort)
         except ZeroDivisionError:
-            if str(o.value * self.value)[0] == "-":
-                return FPV(float("-inf"), self.sort)
             return FPV(float("inf"), self.sort)
 
     def __rfloordiv__(self, other):  # decline to involve integers in this floating point process
