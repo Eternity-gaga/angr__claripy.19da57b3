@@ -419,16 +419,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
     # Evaluation
 
     def eval(self, n, signed=False):
-        """
-
-        :param n:
-        :param signed:
-        :return:
-        """
-
-        # FIXME: "signed" is silently ignored now
-
-        ret = set()
 
         for si in self._si_set:
             ret |= set(si.eval(n))
@@ -436,6 +426,16 @@ class DiscreteStridedIntervalSet(StridedInterval):
                 break
 
         return list(ret)[:n]
+
+        # FIXME: "signed" is silently ignored now
+
+        ret = set()
+        """
+
+        :param n:
+        :param signed:
+        :return:
+        """
 
     # Set operations
 
