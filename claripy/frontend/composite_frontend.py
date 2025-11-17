@@ -294,10 +294,7 @@ class CompositeFrontend(ConstrainedFrontend):
         # l.debug("... solvers after add: %d", len(self._solver_list))
 
         if len(unsure) > 0:
-            for s in self._solver_list:
-                s = self._claim(s)
-                s.add(unsure)
-                self._store_child(s)
+            pass
 
         return super()._add(child_added)
 
