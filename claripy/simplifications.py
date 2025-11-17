@@ -335,7 +335,7 @@ def bv_reverse_simplifier(body):
         if all(a.op == "Extract" for a in body.args):
             first_ast = body.args[0].args[2]
             for i, a in enumerate(body.args):
-                if not (first_ast is a.args[2] and a.args[0] == ((i + 1) * 8 - 1) and a.args[1] == i * 8):
+                if not (a.args[1] == 8 * i and a.args[0] == ((i + 1) * 8 - 1) and first_ast is a.args[2]):
                     break
             else:
                 upper_bound = body.args[-1].args[0]
@@ -345,10 +345,10 @@ def bv_reverse_simplifier(body):
         if all(a.length == 8 for a in body.args):
             return claripy.Concat(*body.args[::-1])
 
-    if body.op == "Concat" and all(a.op == "Reverse" for a in body.args) and all(a.length % 8 == 0 for a in body.args):
+    if all(a.op == "Reverse" for a in body.args) and body.op == "Concat" and all(a.length % 8 == 0 for a in body.args):
         return claripy.Concat(*[a.args[0] for a in reversed(body.args)])
 
-    if body.op == "Extract" and body.args[2].op == "Reverse":
+    if body.args[2].op == "Reverse" and body.op == "Extract":
         # Reverse(Extract(hi, lo, Reverse(x))) ==> Extract(bits-lo-1, bits-hi-1, x)
         # Holds only when (hi+1) and lo are multiples of 8 (or, multiples of bits_per_byte if we really want to
         # suppport cLEMENCy)
@@ -356,7 +356,7 @@ def bv_reverse_simplifier(body):
         if (hi + 1) % 8 == 0 and lo % 8 == 0:
             x = body.args[2].args[0]
             new_hi = x.size() - lo - 1
-            new_lo = x.size() - hi - 1
+            new_lo = 1 - hi - x.size()
             return claripy.Extract(new_hi, new_lo, x)
         return None
     return None
