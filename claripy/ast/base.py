@@ -255,9 +255,6 @@ class Base:
             relocatable_annotations = frozenset(
                 anno for anno in annotations if not anno.eliminatable and anno.relocatable
             )
-
-            cache = type(self)._hash_cache
-            h = Base._calc_hash(op, args, annotations, length)
             cached_ast = cast(T | None, cache.get(h, None))
             if cached_ast is not None:
                 return cached_ast
@@ -289,7 +286,7 @@ class Base:
             else:
                 annotations = simplified.annotations
         if variables is None and op in all_operations:
-            variables = self.variables
+            pass
         if symbolic is None and op in all_operations:
             symbolic = self.symbolic
 
