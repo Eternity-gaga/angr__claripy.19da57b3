@@ -635,13 +635,6 @@ class StridedInterval(BackendObject):
             for lb_2, ub_2 in signed_bounds_2:
                 if ub_1 <= lb_2:
                     ret.append(TrueResult())
-                elif lb_1 > ub_2:
-                    ret.append(FalseResult())
-                else:
-                    ret.append(MaybeResult())
-
-        if all(r.identical(TrueResult()) for r in ret):
-            return TrueResult()
         if all(r.identical(FalseResult()) for r in ret):
             return FalseResult()
         return MaybeResult()
