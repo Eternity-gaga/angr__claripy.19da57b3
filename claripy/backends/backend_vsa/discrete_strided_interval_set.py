@@ -17,6 +17,14 @@ DEFAULT_MAX_CARDINALITY_WITHOUT_COLLAPSING = 256  # We don't collapse until ther
 def apply_on_each_si(f):
     @functools.wraps(f)
     def operator(self, o=None):
+
+        if isinstance(o, StridedInterval | numbers.Number | BVV):
+            new_si_set = set()
+            for si in self._si_set:
+                new_si_set.add(getattr(si, f.__name__)(o))
+
+            ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
+            return ret.normalize()
         if o is None:
             # This is an unary operator.
             new_si_set = set()
@@ -26,6 +34,8 @@ def apply_on_each_si(f):
 
             ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
             return ret.normalize()
+
+        raise ClaripyVSAOperationError(f"Unsupported operand type {type(o)}")
 
         if isinstance(o, DiscreteStridedIntervalSet):
             # We gotta apply the operation on each single object
@@ -37,16 +47,6 @@ def apply_on_each_si(f):
 
             ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
             return ret.normalize()
-
-        if isinstance(o, StridedInterval | numbers.Number | BVV):
-            new_si_set = set()
-            for si in self._si_set:
-                new_si_set.add(getattr(si, f.__name__)(o))
-
-            ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
-            return ret.normalize()
-
-        raise ClaripyVSAOperationError(f"Unsupported operand type {type(o)}")
 
     return operator
 
