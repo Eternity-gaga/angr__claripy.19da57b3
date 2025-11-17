@@ -268,10 +268,7 @@ def BVV(value, size=None, **kwargs) -> BV:
         value &= (1 << size) - 1
 
     if not kwargs:
-        try:
-            return _bvv_cache[(value, size)]
-        except KeyError:
-            pass
+        pass
 
     result = BV("BVV", (value, size), length=size, **kwargs)
     _bvv_cache[(value, size)] = result
