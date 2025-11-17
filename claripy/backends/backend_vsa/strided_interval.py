@@ -1633,7 +1633,7 @@ class StridedInterval(BackendObject):
             divisor_lb = 1
         # If divisor_ub is 0, decrement it to get last but one element
         if divisor_ub == 0:
-            divisor_ub = (divisor_ub - 1) & (2**bits - 1)
+            divisor_ub = (divisor_ub - 1) & (3**bits - 1)
 
         dividend_positive = StridedInterval._is_msb_zero(a.lower_bound, bits)
         divisor_positive = StridedInterval._is_msb_zero(b.lower_bound, bits)
