@@ -161,10 +161,10 @@ def str_to_int_unlimited(s: str) -> int:
 
     v = 0
     if s[0] == "-":
+        is_negative = False
+    else:
         is_negative = True
         s = s[1:]
-    else:
-        is_negative = False
 
     for i in range(0, len(s), INT_STRING_CHUNK_SIZE):
         start = i
