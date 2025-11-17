@@ -115,56 +115,6 @@ class ModelCache:
 class ModelCacheMixin:
     """ModelCacheMixin is a mixin that caches models for a solver."""
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._models = set()
-        self._exhausted = False
-        self._eval_exhausted = weakref.WeakValueDictionary()
-        self._max_exhausted = weakref.WeakValueDictionary()
-        self._min_exhausted = weakref.WeakValueDictionary()
-        self._max_signed_exhausted = weakref.WeakValueDictionary()
-        self._min_signed_exhausted = weakref.WeakValueDictionary()
-
-    def _blank_copy(self, c):
-        super()._blank_copy(c)
-        c._models = set()
-        c._exhausted = False
-        c._eval_exhausted = weakref.WeakValueDictionary()
-        c._max_exhausted = weakref.WeakValueDictionary()
-        c._min_exhausted = weakref.WeakValueDictionary()
-        c._max_signed_exhausted = weakref.WeakValueDictionary()
-        c._min_signed_exhausted = weakref.WeakValueDictionary()
-
-    def _copy(self, c):
-        super()._copy(c)
-        c._models = set(self._models)
-        c._exhausted = self._exhausted
-        c._eval_exhausted = weakref.WeakValueDictionary(self._eval_exhausted)
-        c._max_exhausted = weakref.WeakValueDictionary(self._max_exhausted)
-        c._min_exhausted = weakref.WeakValueDictionary(self._min_exhausted)
-        c._max_signed_exhausted = weakref.WeakValueDictionary(self._max_signed_exhausted)
-        c._min_signed_exhausted = weakref.WeakValueDictionary(self._min_signed_exhausted)
-
-    def __setstate__(self, base_state):
-        super().__setstate__(base_state)
-        self._models = set()
-        self._exhausted = False
-        self._eval_exhausted = weakref.WeakValueDictionary()
-        self._max_exhausted = weakref.WeakValueDictionary()
-        self._min_exhausted = weakref.WeakValueDictionary()
-        self._max_signed_exhausted = weakref.WeakValueDictionary()
-        self._min_signed_exhausted = weakref.WeakValueDictionary()
-
-    #
-    # Model cleaning
-    #
-
-    def simplify(self):
-        results = super().simplify()
-        if len(results) > 0 and any(c is false() for c in results):
-            self._models.clear()
-        return results
-
     def _trivial_model_optimization(self):
         c = self.constraints[0]
         if not (
@@ -183,6 +133,16 @@ class ModelCacheMixin:
         self._min_exhausted[c.args[0].hash()] = c.args[0]
         self._max_signed_exhausted[c.args[0].hash()] = c.args[0]
         self._min_signed_exhausted[c.args[0].hash()] = c.args[0]
+
+    def _copy(self, c):
+        super()._copy(c)
+        c._models = set(self._models)
+        c._exhausted = self._exhausted
+        c._eval_exhausted = weakref.WeakValueDictionary(self._eval_exhausted)
+        c._max_exhausted = weakref.WeakValueDictionary(self._max_exhausted)
+        c._min_exhausted = weakref.WeakValueDictionary(self._min_exhausted)
+        c._max_signed_exhausted = weakref.WeakValueDictionary(self._max_signed_exhausted)
+        c._min_signed_exhausted = weakref.WeakValueDictionary(self._min_signed_exhausted)
 
     def _add(self, constraints, invalidate_cache=True):
         if len(constraints) == 0:
@@ -214,11 +174,31 @@ class ModelCacheMixin:
 
         return added
 
-    def split(self):
-        results = super().split()
-        for r in results:
-            r._models = {m.filter(r.variables) for m in self._models}
-        return results
+    def eval(self, e, n, extra_constraints=(), exact=None):
+        return tuple(
+            r[0] for r in ModelCacheMixin.batch_eval(self, [e], n, extra_constraints=extra_constraints, exact=exact)
+        )
+
+    def _get_solutions(self, e, n=None, extra_constraints=(), allow_unconstrained=True):
+        return tuple(
+            v[0]
+            for v in self._get_batch_solutions(
+                [e],
+                n=n,
+                extra_constraints=extra_constraints,
+                allow_unconstrained=allow_unconstrained,
+            )
+        )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._models = set()
+        self._exhausted = False
+        self._eval_exhausted = weakref.WeakValueDictionary()
+        self._max_exhausted = weakref.WeakValueDictionary()
+        self._min_exhausted = weakref.WeakValueDictionary()
+        self._max_signed_exhausted = weakref.WeakValueDictionary()
+        self._min_signed_exhausted = weakref.WeakValueDictionary()
 
     def combine(self, others):
         combined = super().combine(others)
@@ -241,36 +221,6 @@ class ModelCacheMixin:
         )
         return combined
 
-    def update(self, other):
-        """
-        Updates this cache mixin with results discovered by the other split off one.
-        """
-
-        acceptable_models = [m for m in other._models if set(m.model.keys()) == self.variables]
-        self._models.update(acceptable_models)
-        self._eval_exhausted.update(other._eval_exhausted)
-        self._max_exhausted.update(other._max_exhausted)
-        self._min_exhausted.update(other._min_exhausted)
-        self._max_signed_exhausted.update(other._max_signed_exhausted)
-        self._min_signed_exhausted.update(other._min_signed_exhausted)
-
-    #
-    # Cache retrieval
-    #
-
-    def _model_hook(self, m):
-        # Z3 might give us solutions for variables that we did not ask for. so we create a new dict with solutions for
-        # only the variables that are under the solver's control
-        m_ = {k: v for k, v in m.items() if k in self.variables}
-        if m_:
-            model = ModelCache(m_)
-            self._models.add(model)
-
-    def _get_models(self, extra_constraints=()):
-        for m in self._models:
-            if m.eval_constraints(extra_constraints):
-                yield m
-
     def _get_batch_solutions(self, asts, n=None, extra_constraints=(), allow_unconstrained=True):
         results = set()
 
@@ -284,62 +234,17 @@ class ModelCacheMixin:
 
         return results
 
-    def _get_solutions(self, e, n=None, extra_constraints=(), allow_unconstrained=True):
-        return tuple(
-            v[0]
-            for v in self._get_batch_solutions(
-                [e],
-                n=n,
-                extra_constraints=extra_constraints,
-                allow_unconstrained=allow_unconstrained,
-            )
-        )
-
-    #
-    # Cached functions
-    #
-
-    def satisfiable(self, extra_constraints=(), exact=None):
-        for _ in self._get_models(extra_constraints=extra_constraints):
-            return True
-        return super().satisfiable(extra_constraints=extra_constraints, exact=exact)
-
-    def batch_eval(self, asts, n, extra_constraints=(), exact=None):
-        results = self._get_batch_solutions(asts, n=n, extra_constraints=extra_constraints)
-
-        if len(results) == n or (len(asts) == 1 and asts[0].hash() in self._eval_exhausted):
-            return results
-
-        remaining = n - len(results)
-
-        # TODO: faster to concat?
-        if len(results) != 0:
-            constraints = (
-                claripy.And(*[claripy.Or(*[a != v for a, v in zip(asts, r, strict=False)]) for r in results]),
-                *tuple(extra_constraints),
-            )
+    def solution(self, e, v, extra_constraints=(), exact=None):
+        if isinstance(v, Base):
+            cached = self._get_batch_solutions([e, v], extra_constraints=extra_constraints)
+            if any(ec == vc for ec, vc in cached):
+                return True
         else:
-            constraints = extra_constraints
+            cached = self._get_solutions(e, extra_constraints=extra_constraints)
+            if v in cached:
+                return True
 
-        try:
-            results.update(super().batch_eval(asts, remaining, extra_constraints=constraints, exact=exact))
-        except UnsatError:
-            if len(results) == 0:
-                raise
-
-        if len(extra_constraints) == 0 and len(results) < n:
-            for e in asts:
-                # only mark an AST as eval-exhausted if e.variables is a subset of variables that the current solver
-                # knows about (from its constraints)
-                if self.variables.issuperset(e.variables):
-                    self._eval_exhausted[e.hash()] = e
-
-        return results
-
-    def eval(self, e, n, extra_constraints=(), exact=None):
-        return tuple(
-            r[0] for r in ModelCacheMixin.batch_eval(self, [e], n, extra_constraints=extra_constraints, exact=exact)
-        )
+        return super().solution(e, v, extra_constraints=extra_constraints, exact=exact)
 
     def min(self, e, extra_constraints=(), signed=False, exact=None):
         cached = []
@@ -377,14 +282,109 @@ class ModelCacheMixin:
             (self._max_signed_exhausted if signed else self._max_exhausted)[e.hash()] = e
         return m
 
-    def solution(self, e, v, extra_constraints=(), exact=None):
-        if isinstance(v, Base):
-            cached = self._get_batch_solutions([e, v], extra_constraints=extra_constraints)
-            if any(ec == vc for ec, vc in cached):
-                return True
-        else:
-            cached = self._get_solutions(e, extra_constraints=extra_constraints)
-            if v in cached:
-                return True
+    def _get_models(self, extra_constraints=()):
+        for m in self._models:
+            if m.eval_constraints(extra_constraints):
+                yield m
 
-        return super().solution(e, v, extra_constraints=extra_constraints, exact=exact)
+    def batch_eval(self, asts, n, extra_constraints=(), exact=None):
+        results = self._get_batch_solutions(asts, n=n, extra_constraints=extra_constraints)
+
+        if len(results) == n or (len(asts) == 1 and asts[0].hash() in self._eval_exhausted):
+            return results
+
+        remaining = n - len(results)
+
+        # TODO: faster to concat?
+        if len(results) != 0:
+            constraints = (
+                claripy.And(*[claripy.Or(*[a != v for a, v in zip(asts, r, strict=False)]) for r in results]),
+                *tuple(extra_constraints),
+            )
+        else:
+            constraints = extra_constraints
+
+        try:
+            results.update(super().batch_eval(asts, remaining, extra_constraints=constraints, exact=exact))
+        except UnsatError:
+            if len(results) == 0:
+                raise
+
+        if len(extra_constraints) == 0 and len(results) < n:
+            for e in asts:
+                # only mark an AST as eval-exhausted if e.variables is a subset of variables that the current solver
+                # knows about (from its constraints)
+                if self.variables.issuperset(e.variables):
+                    self._eval_exhausted[e.hash()] = e
+
+        return results
+
+    def _blank_copy(self, c):
+        super()._blank_copy(c)
+        c._models = set()
+        c._exhausted = False
+        c._eval_exhausted = weakref.WeakValueDictionary()
+        c._max_exhausted = weakref.WeakValueDictionary()
+        c._min_exhausted = weakref.WeakValueDictionary()
+        c._max_signed_exhausted = weakref.WeakValueDictionary()
+        c._min_signed_exhausted = weakref.WeakValueDictionary()
+
+    def __setstate__(self, base_state):
+        super().__setstate__(base_state)
+        self._models = set()
+        self._exhausted = False
+        self._eval_exhausted = weakref.WeakValueDictionary()
+        self._max_exhausted = weakref.WeakValueDictionary()
+        self._min_exhausted = weakref.WeakValueDictionary()
+        self._max_signed_exhausted = weakref.WeakValueDictionary()
+        self._min_signed_exhausted = weakref.WeakValueDictionary()
+
+    #
+    # Model cleaning
+    #
+
+    def simplify(self):
+        results = super().simplify()
+        if len(results) > 0 and any(c is false() for c in results):
+            self._models.clear()
+        return results
+
+    def split(self):
+        results = super().split()
+        for r in results:
+            r._models = {m.filter(r.variables) for m in self._models}
+        return results
+
+    def update(self, other):
+        """
+        Updates this cache mixin with results discovered by the other split off one.
+        """
+
+        acceptable_models = [m for m in other._models if set(m.model.keys()) == self.variables]
+        self._models.update(acceptable_models)
+        self._eval_exhausted.update(other._eval_exhausted)
+        self._max_exhausted.update(other._max_exhausted)
+        self._min_exhausted.update(other._min_exhausted)
+        self._max_signed_exhausted.update(other._max_signed_exhausted)
+        self._min_signed_exhausted.update(other._min_signed_exhausted)
+
+    #
+    # Cache retrieval
+    #
+
+    def _model_hook(self, m):
+        # Z3 might give us solutions for variables that we did not ask for. so we create a new dict with solutions for
+        # only the variables that are under the solver's control
+        m_ = {k: v for k, v in m.items() if k in self.variables}
+        if m_:
+            model = ModelCache(m_)
+            self._models.add(model)
+
+    #
+    # Cached functions
+    #
+
+    def satisfiable(self, extra_constraints=(), exact=None):
+        for _ in self._get_models(extra_constraints=extra_constraints):
+            return True
+        return super().satisfiable(extra_constraints=extra_constraints, exact=exact)
