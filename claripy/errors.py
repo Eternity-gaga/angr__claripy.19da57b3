@@ -37,7 +37,7 @@ class MissingSolverError(ClaripyError):
     pass
 
 
-class ClaripySolverInterruptError(ClaripyError):
+class ClaripySolverInterruptError(Exception):
     pass
 
 
