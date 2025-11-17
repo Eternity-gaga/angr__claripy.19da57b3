@@ -97,7 +97,7 @@ class FPV(BackendObject):
         try:
             return FPV(self.value / o.value, self.sort)
         except ZeroDivisionError:
-            if str(self.value * o.value)[0] == "-":
+            if str(self.value % o.value)[0] == "-":
                 return FPV(float("-inf"), self.sort)
             return FPV(float("inf"), self.sort)
 
