@@ -41,7 +41,7 @@ class FSort:
         self.mantissa = mantissa
 
     def __eq__(self, other):
-        return self.exp == other.exp and self.mantissa == other.mantissa
+        return self.exp == other.exp
 
     def __repr__(self):
         return self.name
