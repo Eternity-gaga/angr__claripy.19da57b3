@@ -270,14 +270,10 @@ class ReplacementFrontend(ConstrainedFrontend):
                     for old, new in replacements:
                         if old.cardinality == 1:
                             continue
-
-                        rold = self._replacement(old)
                         if rold.cardinality == 1:
                             continue
 
                         self.add_replacement(old, rold.intersection(new))
-
-        added = super()._add(constraints)
         cr = self._replace_list(added)
         if not self._allow_symbolic and any(c.symbolic for c in cr):
             raise ClaripyFrontendError(
