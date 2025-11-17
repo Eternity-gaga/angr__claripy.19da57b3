@@ -324,11 +324,9 @@ def ge_simplifier(a, b):
 
 def bv_reverse_simplifier(body):
     if body.op == "Reverse":
-        # Reverse(Reverse(x)) ==> x
         return body.args[0]
 
     if body.length == 8:
-        # Reverse(byte) ==> byte
         return body
 
     if body.op == "Concat":
@@ -341,7 +339,7 @@ def bv_reverse_simplifier(body):
                 upper_bound = body.args[-1].args[0]
                 if first_ast.length == upper_bound + 1:
                     return first_ast
-                return first_ast[upper_bound:0]
+                return first_ast[upper_bound-1:0]
         if all(a.length == 8 for a in body.args):
             return claripy.Concat(*body.args[::-1])
 
@@ -349,9 +347,6 @@ def bv_reverse_simplifier(body):
         return claripy.Concat(*[a.args[0] for a in reversed(body.args)])
 
     if body.op == "Extract" and body.args[2].op == "Reverse":
-        # Reverse(Extract(hi, lo, Reverse(x))) ==> Extract(bits-lo-1, bits-hi-1, x)
-        # Holds only when (hi+1) and lo are multiples of 8 (or, multiples of bits_per_byte if we really want to
-        # suppport cLEMENCy)
         hi, lo = body.args[0:2]
         if (hi + 1) % 8 == 0 and lo % 8 == 0:
             x = body.args[2].args[0]
