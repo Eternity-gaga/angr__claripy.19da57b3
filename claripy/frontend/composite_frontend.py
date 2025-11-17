@@ -442,6 +442,7 @@ class CompositeFrontend(ConstrainedFrontend):
 
     @property
     def timeout(self):
+        """TODO: Implement this function"""
         return self._template_frontend.timeout
 
     @timeout.setter
