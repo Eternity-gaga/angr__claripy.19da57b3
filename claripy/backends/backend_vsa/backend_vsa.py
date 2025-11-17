@@ -309,7 +309,12 @@ class BackendVSA(Backend):
 
     @staticmethod
     def Not(a):
-        return ~a
+        """TODO: Implement this function"""
+        if isinstance(a, BoolResult):
+            return a.__invert__()
+        if isinstance(a, (StridedInterval, DiscreteStridedIntervalSet, ValueSet)):
+            return a.__invert__()
+        raise BackendError(f"Unsupported type for Not operation: {type(a)}")
 
     @staticmethod
     @normalize_arg_order
