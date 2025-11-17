@@ -160,18 +160,18 @@ class DiscreteStridedIntervalSet(StridedInterval):
         return StridedInterval.empty(self._bits)
 
     def normalize(self):
+        if self.number_of_values == 1:
+            return next(iter(self._si_set))
+        return self
+        for si in self._si_set:
+            self._update_bits(si)
+        if self.should_collapse():
+            return self.collapse()
         """
         Return the collapsed object if ``should_collapse()`` is True, otherwise return self.
 
         :return: A DiscreteStridedIntervalSet object.
         """
-        if self.should_collapse():
-            return self.collapse()
-        if self.number_of_values == 1:
-            return next(iter(self._si_set))
-        for si in self._si_set:
-            self._update_bits(si)
-        return self
 
     def copy(self):
         return DiscreteStridedIntervalSet(
