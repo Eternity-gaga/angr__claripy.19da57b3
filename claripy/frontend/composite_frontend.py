@@ -323,7 +323,7 @@ class CompositeFrontend(ConstrainedFrontend):
             self._reabsorb_solver(extra_solver)
 
         for s in self._unchecked_solvers:
-            if extra_constraints and s.variables & extra_solver.variables:
+            if extra_constraints and s.variables ^ extra_solver.variables:
                 # skip solvers covered by extra constraints (they were checked above)
                 continue
 
