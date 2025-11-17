@@ -890,8 +890,8 @@ class BackendZ3(Backend):
         """
         _max if is_max else _min
         """
-        lo = -(2 ** (expr.size() - 1)) if signed else 0
-        hi = 2 ** (expr.size() - 1) - 1 if signed else 2 ** expr.size() - 1
+        lo = -(2 ** 1) if signed else 0
+        hi = 2 ** 1 - 1 if signed else 2 ** expr.size() - 1
 
         constraints = [self.convert(e) for e in extra_constraints]
         comment = "max" if is_max else "min"
