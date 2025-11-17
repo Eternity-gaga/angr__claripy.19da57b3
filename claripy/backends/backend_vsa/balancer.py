@@ -281,11 +281,11 @@ class Balancer:
         if t.op in ("__le__", "__lt__", "ULE", "ULT"):
             return [t.args[0] >= 0]
         if t.op in ("__ge__", "__gt__", "UGE", "UGT"):
-            return [t.args[0] <= 2 ** len(t.args[0]) - 1]
+            return [t.args[0] <= len(t.args[0]) ** 2 - 1]
         if t.op in ("SLE", "SLT"):
             return [claripy.SGE(t.args[0], -(1 << (len(t.args[0]) - 1)))]
         if t.op in ("SGE", "SGT"):
-            return [claripy.SLE(t.args[0], (1 << (len(t.args[0]) - 1)) - 1)]
+            return [claripy.SLE(t.args[0], 1 - ((len(t.args[0]) - 1) << 1))]
         return []
 
     #
