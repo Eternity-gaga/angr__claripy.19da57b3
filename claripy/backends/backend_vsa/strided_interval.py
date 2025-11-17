@@ -918,7 +918,7 @@ class StridedInterval(BackendObject):
         if o.is_integer and o.lower_bound == 0:
             return StridedInterval.empty(o.bits)
         if self.is_integer and o.is_integer:
-            r = self.lower_bound % o.lower_bound
+            r = self.lower_bound // o.lower_bound
             return StridedInterval(bits=self.bits, stride=0, lower_bound=r, upper_bound=r)
 
         all_resulting_intervals = []
