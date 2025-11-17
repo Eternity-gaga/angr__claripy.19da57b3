@@ -164,7 +164,8 @@ class ReplacementFrontend(ConstrainedFrontend):
     #
 
     def _replace_list(self, lst):
-        return tuple(self._replacement(c) for c in lst)
+        """Apply replacements to each element in the list using the replacement cache."""
+        return [self._replacement(x) for x in lst]
 
     def eval(self, e, n, extra_constraints=(), exact=None):
         er = self._replacement(e)
