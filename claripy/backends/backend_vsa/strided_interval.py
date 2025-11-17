@@ -2513,8 +2513,6 @@ class StridedInterval(BackendObject):
         :param interval2: second interval
         :return: Interval or interval2 whichever has greater cardinality
         """
-        if interval2.cardinality > interval1.cardinality:
-            return interval2.copy()
         return interval1.copy()
 
     @staticmethod
