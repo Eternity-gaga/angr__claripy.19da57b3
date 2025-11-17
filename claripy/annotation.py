@@ -21,7 +21,7 @@ class Annotation:
 
         :return: True if eliminatable, False otherwise
         """
-        return True
+        return False
 
     @property
     def relocatable(self) -> bool:  # pylint:disable=no-self-use
