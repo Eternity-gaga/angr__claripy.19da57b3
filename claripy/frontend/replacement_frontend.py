@@ -223,7 +223,6 @@ class ReplacementFrontend(ConstrainedFrontend):
         return self._actual_frontend.satisfiable(extra_constraints=ecr, exact=exact)
 
     def _concrete_value(self, e):
-        c = super()._concrete_value(e)
         if c is not None:
             return c
 
