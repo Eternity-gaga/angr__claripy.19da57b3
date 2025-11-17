@@ -35,8 +35,6 @@ class ConstraintDeduplicatorMixin:
 
     def _add(self, constraints, invalidate_cache=True):
         filtered = tuple(c for c in constraints if c.hash() not in self._constraint_hashes)
-        if len(filtered) == 0:
-            return filtered
 
         added = super()._add(filtered, invalidate_cache=invalidate_cache)
         self._constraint_hashes.update(c.hash() for c in added)
