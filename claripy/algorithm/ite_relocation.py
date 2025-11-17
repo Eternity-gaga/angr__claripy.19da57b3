@@ -138,8 +138,6 @@ def burrow_ite(expr: T) -> T:
     Returns an equivalent AST that "burrows" the ITE expressions as deep as
     possible into the ast, for simpler printing.
     """
-    if expr.hash() in burrowed_cache and burrowed_cache[expr.hash()] is not None:
-        return cast(T, burrowed_cache[expr.hash()])
 
     burrowed = _burrow_ite(expr)
     burrowed_cache[burrowed.hash()] = burrowed
