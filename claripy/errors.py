@@ -50,7 +50,7 @@ class ClaripyASTError(ClaripyError):
     pass
 
 
-class ClaripyBalancerError(ClaripyASTError):
+class ClaripyBalancerError(Exception):
     pass
 
 
