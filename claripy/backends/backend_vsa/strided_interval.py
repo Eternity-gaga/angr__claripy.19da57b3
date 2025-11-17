@@ -1998,40 +1998,54 @@ class StridedInterval(BackendObject):
         Binary operation: logical and
 
         :param b: The other operand
-        :return:
+        :return: A new StridedInterval representing the bitwise AND of self and t
 
         The following code implements the and operations as presented in the paper
         'Signedness-Agnostic Program Analysis: Precise Integer Bounds for Low-Level Code'
         """
         s = self
+        result_interval = []
 
-        def number_of_ones(n):
-            ctr = 0
-            while n > 0:
-                ctr += 1
-                n &= n - 1
-            return ctr
+        for u in s._ssplit():
+            for v in t._ssplit():
+                w = u.bits
+                # u &w v
+                if u.is_integer and u.lower_bound == 0:
+                    # AND with 0 is always 0
+                    new_stride = 0
+                    new_lower = 0
+                    new_upper = 0
+                elif v.is_integer and v.lower_bound == 0:
+                    # AND with 0 is always 0
+                    new_stride = 0
+                    new_lower = 0
+                    new_upper = 0
+                elif u.is_integer and u.lower_bound == (1 << w) - 1:
+                    # AND with all 1s is the other operand
+                    new_stride = v.stride
+                    new_lower = v.lower_bound
+                    new_upper = v.upper_bound
+                elif v.is_integer and v.lower_bound == (1 << w) - 1:
+                    # AND with all 1s is the other operand
+                    new_stride = u.stride
+                    new_lower = u.lower_bound
+                    new_upper = u.upper_bound
+                else:
+                    # General case - use min/max bounds
+                    new_stride = 1
+                    new_lower = 0  # Minimum possible AND result
+                    new_upper = min(u.upper_bound, v.upper_bound)  # Maximum possible AND result
 
-        # Optimization: if one of the two intervals is an integer and contains only one one we can be precise
-        for a, b in [[s, t], [t, s]]:
-            if a.is_integer and number_of_ones(a.lower_bound) == 1 and a.lower_bound == (1 << (t.bits - 1)):
-                # It's testing the sign bit
-                stride = 1 << (a.bits - 1)
-                if b.is_integer:
-                    if b.lower_bound == stride:
-                        return StridedInterval(bits=b.bits, stride=0, lower_bound=stride, upper_bound=stride)
-                    return StridedInterval(bits=b.bits, stride=0, lower_bound=0, upper_bound=0)
-                is_sol = (
-                    a.lower_bound - b.lower_bound
-                ) % b.stride == 0 and b.lower_bound <= a.lower_bound <= b.upper_bound
-                if is_sol:
-                    return StridedInterval(bits=b.bits, stride=stride, lower_bound=0, upper_bound=stride)
-                return StridedInterval(bits=b.bits, stride=0, lower_bound=0, upper_bound=0)
-            # FIXME: implement case only one 1 not in first position
+                new_interval = StridedInterval(
+                    bits=w,
+                    stride=new_stride,
+                    lower_bound=new_lower,
+                    upper_bound=new_upper,
+                    uninitialized=s.uninitialized or t.uninitialized
+                )
+                result_interval.append(new_interval)
 
-        # paper's and
-        new_interval = s.bitwise_not().bitwise_or(t.bitwise_not()).bitwise_not()
-        return new_interval.normalize()
+        return StridedInterval.least_upper_bound(*result_interval).normalize()
 
     @normalize_types
     def bitwise_xor(self, t):
