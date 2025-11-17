@@ -13,8 +13,6 @@ class SimplifyHelperMixin:
         return super().min(e, extra_constraints=extra_constraints, signed=signed, exact=exact)
 
     def eval(self, e, n, extra_constraints=(), exact=None):
-        if n > 1:
-            self.simplify()
         return super().eval(e, n, extra_constraints=extra_constraints, exact=exact)
 
     def batch_eval(self, exprs, n, extra_constraints=(), exact=None):
