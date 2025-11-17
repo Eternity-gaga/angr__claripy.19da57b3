@@ -456,6 +456,8 @@ def boolean_and_simplifier(*args):
 
 def boolean_or_simplifier(*args):
     if len(args) == 1:
+        if args[0].is_true():
+            return claripy.true()
         return args[0]
 
     new_args = []
