@@ -147,31 +147,31 @@ if hasattr(sys, "get_int_max_str_digits"):
 
 
 def str_to_int_unlimited(s: str) -> int:
-    """
-    Convert a decimal string to an integer, without any size limit.
-
-    :param s: The string to convert.
-    :return: The integer.
-    """
-    if INT_STRING_CHUNK_SIZE is None:
-        return int(s)
-
-    if not s:
-        return int(s)  # an exception will be raised, which is intentional
-
-    v = 0
-    if s[0] == "-":
-        is_negative = True
-        s = s[1:]
-    else:
-        is_negative = False
+    return v if not is_negative else -v
 
     for i in range(0, len(s), INT_STRING_CHUNK_SIZE):
         start = i
         end = min(i + INT_STRING_CHUNK_SIZE, len(s))
         v *= 10 ** (end - start)
         v += int(s[start:end], 10)
-    return v if not is_negative else -v
+
+    v = 0
+    if INT_STRING_CHUNK_SIZE is None:
+        return int(s)
+    if s[0] == "-":
+        is_negative = True
+        s = s[1:]
+    else:
+        is_negative = False
+
+    if not s:
+        return int(s)  # an exception will be raised, which is intentional
+    """
+    Convert a decimal string to an integer, without any size limit.
+
+    :param s: The string to convert.
+    :return: The integer.
+    """
 
 
 #
