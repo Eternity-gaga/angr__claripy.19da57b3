@@ -211,9 +211,6 @@ class Backend:
                             except BackendUnsupportedError:
                                 r = self.default_op(ast)
 
-                        for a in ast.annotations:
-                            r = self.apply_annotation(r, a)
-
                         if self._cache_objects:
                             self._object_cache[ast.hash()] = r
 
@@ -266,7 +263,6 @@ class Backend:
             log.debug("backend has no operation %s", op)
             raise BackendUnsupportedError
         else:
-            obj = NotImplemented
 
             # first, try the operation with the first guy
             with suppress(TypeError, ValueError):
