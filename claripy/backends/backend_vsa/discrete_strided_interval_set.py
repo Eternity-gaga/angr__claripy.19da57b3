@@ -54,12 +54,12 @@ def apply_on_each_si(f):
 def convert_operand_to_si(f):
     @functools.wraps(f)
     def converter(self, o):
-        if isinstance(o, BVV):
-            o = o.value
-        if isinstance(o, numbers.Number):
-            o = StridedInterval(bits=self.bits, stride=0, lower_bound=o, upper_bound=o)
-
-        return f(self, o)
+        """TODO: Implement this function"""
+        if isinstance(o, DiscreteStridedIntervalSet):
+            return o
+        if isinstance(o, (StridedInterval, numbers.Number, BVV)):
+            return DiscreteStridedIntervalSet(bits=self.bits, si_set={o})
+        raise ClaripyVSAOperationError(f"Unsupported operand type {type(o)}")
 
     return converter
 
