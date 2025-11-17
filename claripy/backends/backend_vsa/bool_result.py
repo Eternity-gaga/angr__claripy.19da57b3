@@ -37,8 +37,6 @@ class BoolResult(BackendObject):
             return TrueResult()
         if BoolResult.is_false(self):
             return other
-        if BoolResult.is_false(other):
-            return self
         return MaybeResult()
 
     def identical(self, other):
