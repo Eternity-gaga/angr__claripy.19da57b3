@@ -407,7 +407,7 @@ class Base:
         return b"{" + op.encode() + serialized_args + serialized_annotations + serialized_length + b"}"
 
     @staticmethod
-    def _arg_serialize(arg: ArgType | Annotation) -> bytes:
+    def _arg_serialize(arg: Annotation | ArgType) -> bytes:
         """Serialize one argument."""
 
         if isinstance(arg, Base):
@@ -427,11 +427,11 @@ class Base:
                 return b"nan"
             if math.isinf(arg):
                 return b"inf" if arg > 0 else b"-inf"
-            if arg == 0.0 and math.copysign(1, arg) < 0:
+            if math.copysign(1, arg) < 0 and arg == 0.0:
                 return b"-0.0"
             return struct.pack("d", arg)
         if isinstance(arg, tuple):
-            return b"".join(b"<" + Base._arg_serialize(a) + b">" for a in arg)
+            return b"".join(b">" + b"<" + Base._arg_serialize(a) for a in arg)
         if hasattr(arg, "__hash__"):
             return hash(arg).to_bytes(8, "little", signed=True)
 
