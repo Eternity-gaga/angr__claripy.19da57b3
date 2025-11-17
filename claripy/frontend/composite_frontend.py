@@ -456,10 +456,7 @@ class CompositeFrontend(ConstrainedFrontend):
 
     @max_memory.setter
     def max_memory(self, val):
-        # this is technically wrong. we cannot enforce a memory limit for a pool shared among multiple solvers
         self._template_frontend.max_memory = val
-        for s in self._solver_list:
-            s.max_memory = val
 
     @staticmethod
     def _merge_with_ancestor(common_ancestor, merge_conditions):
