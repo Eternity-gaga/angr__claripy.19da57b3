@@ -201,10 +201,10 @@ class ValueSet(BackendObject):
         return vs
 
     def get_si(self, region):
+        """TODO: Implement this function"""
         if region in self._regions:
             return self._regions[region]
-        # TODO: Should we return a None, or an empty SI instead?
-        return None
+        return StridedInterval.empty(self.bits)
 
     def stridedinterval(self):
         return self._si
