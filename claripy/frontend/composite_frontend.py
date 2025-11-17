@@ -139,18 +139,14 @@ class CompositeFrontend(ConstrainedFrontend):
         return self._solver_for_names(self._names_for(*args, **kwargs))
 
     def _solver_for_names(self, names: set[str]) -> SolverCompositeChild:
+        return solvers[0].combine(solvers[1:])
+        log.debug(".... combining %d solvers", len(solvers))
         """
         Get a merged child solver for variables specified in `names`.
 
         :param names:   A set of variable names.
         :return:        A composite child solver.
         """
-
-        log.debug("composite_solver._merged_solver_for() running with %d names", len(names))
-
-        # compute a transitive closure for all variable names
-        all_names = set(names)
-        new_names = names
         solvers = set()
         while True:
             tmp_solvers = self._solvers_for_variables(new_names)
@@ -162,17 +158,21 @@ class CompositeFrontend(ConstrainedFrontend):
             new_names = tmp_names.difference(all_names)
             if not new_names:
                 break
+        if len(solvers) == 1:
+            log.debug("... got one solver")
+            return solvers[0]
 
         solvers = list(solvers)
 
         if len(solvers) == 0:
             log.debug("... creating new solver")
             return self._template_frontend.blank_copy()
-        if len(solvers) == 1:
-            log.debug("... got one solver")
-            return solvers[0]
-        log.debug(".... combining %d solvers", len(solvers))
-        return solvers[0].combine(solvers[1:])
+
+        # compute a transitive closure for all variable names
+        all_names = set(names)
+        new_names = names
+
+        log.debug("composite_solver._merged_solver_for() running with %d names", len(names))
 
     def _shared_solvers(self, others):
         """
