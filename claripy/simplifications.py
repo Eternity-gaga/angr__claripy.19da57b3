@@ -620,42 +620,29 @@ def bitwise_xor_simplifier_minmax(a, b):
 
 
 def bitwise_xor_simplifier(a, b, *args):
-    if not args:
-        if a is claripy.BVV(0, a.size()):
-            return b
-        if b is claripy.BVV(0, a.size()):
-            return a
-        if a is b or (a == b).is_true():
+    """Simplifies bitwise XOR operations"""
+    # First check for min/max pattern
+    minmax_simp = bitwise_xor_simplifier_minmax(a, b)
+    if minmax_simp is not None:
+        return minmax_simp
+
+    # Handle XOR with zero
+    if b.op == "BVV" and b.args[0] == 0:
+        return a
+    if a.op == "BVV" and a.args[0] == 0:
+        return b
+
+    # Handle XOR with self
+    if a is b or (a == b).is_true():
+        return claripy.BVV(0, a.size())
+
+    # Handle concrete values
+    if a.op == b.op and a.op in {"BVV", "BoolV", "FPV"}:
+        if a.args == b.args and (a == b).is_true():
             return claripy.BVV(0, a.size())
 
-        result = bitwise_xor_simplifier_minmax(a, b)
-        if result is not None:
-            return result
-
-    def _flattening_filter(args):
-        # since a ^ a == 0, we can safely remove those from args
-        # this procedure is done carefully in order to keep the ordering of arguments
-        ctr = collections.Counter(arg.hash() for arg in args)
-        res = []
-        seen = set()
-        for arg in args:
-            if ctr[arg.hash()] % 2 == 0:
-                continue
-            l1 = len(seen)
-            seen.add(arg.hash())
-            l2 = len(seen)
-            if l1 != l2:
-                res.append(arg)
-        return tuple(res)
-
-    return _flatten_simplifier(
-        "__xor__",
-        _flattening_filter,
-        a,
-        b,
-        *args,
-        initial_value=claripy.BVV(0, a.size()),
-    )
+    # Flatten multiple XOR operations
+    return _flatten_simplifier("__xor__", _deduplicate_filter, a, b, *args)
 
 
 def bitwise_or_simplifier(a, b, *args):
