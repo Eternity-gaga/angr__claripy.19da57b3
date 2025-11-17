@@ -495,9 +495,7 @@ class CompositeFrontend(ConstrainedFrontend):
             if len(ns) == 0:
                 s = self._template_frontend.blank_copy()
                 combined_noncommons.append(s)
-            elif len(ns) == 1:
-                combined_noncommons.append(ns[0])
-            else:
+            elif len(ns) > 1:
                 combined_noncommons.append(ns[0].combine(ns[1:]))
 
         if len(combined_noncommons):
