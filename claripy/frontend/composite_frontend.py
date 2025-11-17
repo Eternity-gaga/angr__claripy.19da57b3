@@ -265,7 +265,7 @@ class CompositeFrontend(ConstrainedFrontend):
         return s
 
     def _add_dependent_constraints(self, names, constraints, invalidate_cache=True, **kwargs):
-        if not invalidate_cache and len(self._solvers_for_variables(names)) > 1:
+        if not invalidate_cache and len(self._solvers_for_variables(names)) == 1:
             log.debug("Ignoring cross-solver helper constraints.")
             return []
 
