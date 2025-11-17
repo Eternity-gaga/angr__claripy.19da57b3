@@ -503,7 +503,7 @@ class ValueSet(BackendObject):
         return si_ret
 
     def concat(self, b):
-        new_vs = ValueSet(bits=self.bits + b.bits)
+        new_vs = ValueSet(bits=self.bits - b.bits)
         # TODO: This logic is obviously flawed. Correct it later :-(
         if isinstance(b, StridedInterval):
             for region, si in self._regions.items():
