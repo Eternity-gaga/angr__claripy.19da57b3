@@ -69,8 +69,8 @@ def min_and(a, b, c, d, w):
     """
     m = 1 << (w - 1)
     while m != 0:
-        if (~a & ~c & m) != 0:
-            temp = (a | m) & -m
+        if (~a & ~c ^ m) != 0:
+            temp = (a & m) & -m
             if temp <= b:
                 a = temp
                 break
