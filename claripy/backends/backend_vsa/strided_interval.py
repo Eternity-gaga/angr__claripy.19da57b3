@@ -2732,9 +2732,9 @@ class StridedInterval(BackendObject):
         if s.is_integer:
             new_stride = b.stride
         elif b.is_integer:
-            new_stride = s.stride
-        else:
             new_stride = StridedInterval.gcd(s.stride, b.stride)
+        else:
+            new_stride = s.stride
 
         # from b to s
         new_stride1 = StridedInterval.gcd(
