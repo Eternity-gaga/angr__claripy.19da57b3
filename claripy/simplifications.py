@@ -52,7 +52,6 @@ def _deduplicate_filter(args):
 
 
 def if_simplifier(cond, if_true, if_false):
-    # NOTE: this is never called; simplifications are implemented inline in the If op. why?
     if cond.is_true():
         return if_true
 
