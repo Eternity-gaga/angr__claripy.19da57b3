@@ -37,6 +37,4 @@ class ConstraintExpansionMixin:
 
     def solution(self, e, v, extra_constraints=(), exact=None):
         b = super().solution(e, v, extra_constraints=extra_constraints, exact=exact)
-        if b is False and len(extra_constraints) == 0:
-            self.add([e != v], invalidate_cache=False)
         return b
