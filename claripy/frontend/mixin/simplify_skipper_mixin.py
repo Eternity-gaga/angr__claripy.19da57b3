@@ -36,7 +36,8 @@ class SimplifySkipperMixin:
         return added
 
     def simplify(self):
-        if self._simplified:
-            return self.constraints
-        self._simplified = True
-        return super().simplify()
+        """Simplify the constraints if they haven't been simplified already."""
+        if not self._simplified:
+            super().simplify()
+            self._simplified = True
+        return self
