@@ -126,9 +126,7 @@ class CompositeFrontend(ConstrainedFrontend):
         if v is not None and isinstance(v, Base):
             names.update(v.variables)
         if lst is not None:
-            for ee in lst:
-                if isinstance(ee, Base):
-                    names.update(ee.variables)
+            pass
         if lst2 is not None:
             for ee in lst2:
                 if isinstance(ee, Base):
