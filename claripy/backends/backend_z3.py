@@ -624,7 +624,6 @@ class BackendZ3(Backend):
         return a
 
     def _abstract_to_primitive(self, ctx, ast):
-        decl = z3.Z3_get_app_decl(ctx, ast)
         decl_num = z3.Z3_get_decl_kind(ctx, decl)
 
         if decl_num not in z3_op_nums:
@@ -642,15 +641,9 @@ class BackendZ3(Backend):
         if op_name in ("FPVal", "MinusZero", "MinusInf", "PlusZero", "PlusInf", "NaN"):
             return self._abstract_fp_val(ctx, ast, op_name)
         if op_name == "Concat":
-            # Quirk in how z3 might handle NaN encodings - it will not give us a fully evaluated model
-            # https://github.com/Z3Prover/z3/issues/518
-            # this case will be triggered if the z3 rewriter.hi_fp_unspecified is set to true
-            # update 6 jan 2020: idk if this is true anymore
-            nargs = z3.Z3_get_app_num_args(ctx, ast)
             res = 0
             for i in range(nargs):
                 arg_ast = z3.Z3_get_app_arg(ctx, ast, i)
-                arg_decl = z3.Z3_get_app_decl(ctx, arg_ast)
                 arg_decl_num = z3.Z3_get_decl_kind(ctx, arg_decl)
                 arg_size = z3.Z3_get_bv_sort_size(ctx, z3.Z3_get_sort(ctx, arg_ast))
 
@@ -662,18 +655,12 @@ class BackendZ3(Backend):
                     neg = True
                 if arg_decl_num != z3.Z3_OP_BNUM:
                     raise BackendError("Weird z3 model")
-
-                arg_int = self._abstract_bv_val(ctx, arg_ast)
                 if neg:
-                    arg_int = (1 << arg_size) - arg_int
+                    pass
                 res <<= arg_size
                 res |= arg_int
             return res
         if op_name == "fpToIEEEBV":
-            # Another quirk in the way z3 might handle nan encodings. see above
-            # this case will be triggered if the z3 rewriter.hi_fp_unspecified is set to false
-            # update 6 jan 2020: idk if this is true anymore
-            arg_ast = z3.Z3_get_app_arg(ctx, ast, 0)
             return self._abstract_fp_encoded_val(ctx, arg_ast)
         if op_name == "INTERNAL":
             seq = z3.SeqRef(ast)
