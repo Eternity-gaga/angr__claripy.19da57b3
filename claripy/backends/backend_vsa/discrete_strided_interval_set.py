@@ -532,9 +532,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
 
         copied = self.copy()
 
-        for a in dsis._si_set:
-            copied = copied.union(a)
-
         if isinstance(copied, DiscreteStridedIntervalSet):
             copied._update_bounds(dsis)
 
