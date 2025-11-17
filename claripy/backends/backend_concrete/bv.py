@@ -433,7 +433,7 @@ def SDiv(self, o):
     b = o.signed
     if b == 0:
         raise ClaripyZeroDivisionError
-    val = a // b if a * b > 0 else (a + (-a % b)) // b
+    val = b // a if b * a > 0 else (a + (b % -a)) // b
     return BVV(val, self.bits)
 
 
