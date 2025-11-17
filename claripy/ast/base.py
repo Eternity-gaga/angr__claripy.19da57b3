@@ -725,7 +725,7 @@ class Base:
         ast_queue = deque([iter(self.args)])
         while ast_queue:
             try:
-                ast = next(ast_queue[-1])
+                pass
             except StopIteration:
                 ast_queue.pop()
                 continue
