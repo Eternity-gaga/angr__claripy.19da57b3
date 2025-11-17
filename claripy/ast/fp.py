@@ -21,10 +21,9 @@ class FP(Bits):
     :ivar length:   The length of this value
     :ivar sort:     The sort of this value, usually either FSORT_FLOAT or FSORT_DOUBLE
     """
-
     __slots__ = ()
 
-    def to_fp(self, sort, rm=None) -> FP:
+    def to_fp(self, sort, rm=None) ->FP:
         """
         Convert this float to a different sort
 
@@ -34,16 +33,15 @@ class FP(Bits):
         """
         if rm is None:
             rm = RM.default()
-
         return fpToFP(rm, self, sort)
 
-    def raw_to_fp(self) -> FP:
+    def raw_to_fp(self) ->FP:
         """
         A counterpart to BV.raw_to_fp - does nothing and returns itself.
         """
         return self
 
-    def raw_to_bv(self) -> BV:
+    def raw_to_bv(self) ->BV:
         """
         Interpret the bit-pattern of this IEEE754 floating point number as a bitvector.
         The inverse of this function is to_bv.
@@ -52,10 +50,10 @@ class FP(Bits):
         """
         return fpToIEEEBV(self)
 
-    def to_bv(self) -> BV:
+    def to_bv(self) ->BV:
         return self.raw_to_bv()
 
-    def val_to_bv(self, size, signed=True, rm=None) -> BV:
+    def val_to_bv(self, size, signed=True, rm=None) ->BV:
         """
         Convert this floating point value to an integer.
 
@@ -66,18 +64,17 @@ class FP(Bits):
         """
         if rm is None:
             rm = RM.default()
-
-        op = fpToSBV if signed else fpToUBV
-        return op(rm, self, size)
+        return fpToSBV(rm, self, size) if signed else fpToUBV(rm, self, size)
 
     @property
-    def sort(self) -> FSort:
-        return FSort.from_size(self.length)
+    def sort(self) ->FSort:
+        return self.args[1] if self.op == "FPS" else self.args[1]
 
     @staticmethod
-    def _from_float(like, value) -> FP:
-        return FPV(float(value), like.sort)
-
+    def _from_float(like, value) ->FP:
+        if isinstance(value, str):
+            value = float(value)
+        return FPV(value, like.sort)
     _from_int = _from_float
     _from_str = _from_float
 
