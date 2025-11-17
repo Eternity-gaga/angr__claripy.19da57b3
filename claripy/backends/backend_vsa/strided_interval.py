@@ -1943,7 +1943,6 @@ class StridedInterval(BackendObject):
         integers.
         """
         s = self
-        result_interval = []
 
         for u in s._ssplit():
             for v in t._ssplit():
@@ -1954,10 +1953,10 @@ class StridedInterval(BackendObject):
                 elif v.is_integer:
                     s_t = StridedInterval._ntz(u.stride)
                 else:
-                    s_t = min(StridedInterval._ntz(u.stride), StridedInterval._ntz(v.stride))
+                    pass
 
                 if u.is_integer and u.lower_bound == 0:
-                    new_stride = v.stride
+                    pass
                 elif v.is_integer and v.lower_bound == 0:
                     new_stride = u.stride
                 else:
