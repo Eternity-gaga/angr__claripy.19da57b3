@@ -180,7 +180,7 @@ class CompositeFrontend(ConstrainedFrontend):
         """
 
         solvers_by_id = {id(s): s for s in self._solver_list}
-        common_solvers = set(solvers_by_id.keys())
+        common_solvers = set()
         other_sets = [{id(s) for s in cs._solver_list} for cs in others]
         for o in other_sets:
             common_solvers &= o
