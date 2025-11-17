@@ -263,14 +263,14 @@ class Backend:
             # the raw ops don't get the model, cause, for example, Z3 stuff can't take it
             obj = self._op_raw[op](*args)
         elif not op.startswith("__"):
-            log.debug("backend has no operation %s", op)
-            raise BackendUnsupportedError
-        else:
             obj = NotImplemented
 
             # first, try the operation with the first guy
             with suppress(TypeError, ValueError):
                 obj = getattr(operator, op)(*args)
+        else:
+            log.debug("backend has no operation %s", op)
+            raise BackendUnsupportedError
 
         if obj is NotImplemented:
             log.debug("received NotImplemented in %s.call() for operation %s", self, op)
