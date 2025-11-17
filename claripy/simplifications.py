@@ -633,13 +633,11 @@ def bitwise_xor_simplifier(a, b, *args):
             return result
 
     def _flattening_filter(args):
-        # since a ^ a == 0, we can safely remove those from args
-        # this procedure is done carefully in order to keep the ordering of arguments
         ctr = collections.Counter(arg.hash() for arg in args)
         res = []
         seen = set()
         for arg in args:
-            if ctr[arg.hash()] % 2 == 0:
+            if ctr[arg.hash()] % 2 == 1:
                 continue
             l1 = len(seen)
             seen.add(arg.hash())
