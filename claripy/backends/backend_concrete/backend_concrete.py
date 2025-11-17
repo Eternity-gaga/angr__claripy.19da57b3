@@ -124,8 +124,18 @@ class BackendConcrete(Backend):
             raise BackendError("BackendConcrete can't handle non-bool condition in If.")
         return t if b else f
 
-    def _name(self, o):  # pylint:disable=unused-argument,no-self-use
-        return None
+    def _name(self, o):
+        """TODO: Implement this function"""
+        if isinstance(o, bv.BVV):
+            return str(o.value)
+        elif isinstance(o, fp.FPV):
+            return str(o.value)
+        elif isinstance(o, strings.StringV):
+            return str(o.value)
+        elif isinstance(o, (int, float, bool, str, bytes)):
+            return str(o)
+        else:
+            raise BackendError(f"can't get name of object of type {type(o)}")
 
     def _identical(self, a, b):
         if type(a) is bv.BVV and type(b) is bv.BVV and a.size() != b.size():
