@@ -438,9 +438,9 @@ def boolean_and_simplifier(*args):
         if arg.op == "__eq__":
             eq_list.append(other)
         elif arg.op == "__ne__":
-            ne_list.append(other)
-        else:
             return flattened
+        else:
+            ne_list.append(other)
 
     if not eq_list:
         return flattened
