@@ -507,16 +507,39 @@ class Balancer:
 
     @staticmethod
     def _balance_concat(truism):
-        size = len(truism.args[0])
-        left_msb = truism.args[0].args[0]
-        right_msb = truism.args[1][size - 1 : size - len(left_msb)]
-
-        if claripy.backends.vsa.is_true(left_msb == 0) and claripy.backends.vsa.is_true(right_msb == 0):
-            # we can cut these guys off!
-            remaining_left = claripy.Concat(*truism.args[0].args[1:])
-            remaining_right = truism.args[1][size - len(left_msb) - 1 : 0]
-            return truism.make_like(truism.op, (remaining_left, remaining_right))
-        # TODO: handle non-zero single-valued cases
+        """TODO: Implement this function"""
+        lhs = truism.args[0]
+        rhs = truism.args[1]
+    
+        # Only handle if RHS is concrete
+        if rhs.op != "BVV":
+            return truism
+    
+        # Get the concatenated components
+        components = lhs.args
+        rhs_value = rhs.args[0]
+        total_bits = sum(len(c) for c in components)
+    
+        # Check if the RHS has the same size as the concatenation
+        if len(rhs) != total_bits:
+            return truism
+    
+        # Split the RHS into parts corresponding to each component
+        current_pos = 0
+        new_constraints = []
+        for c in components:
+            c_bits = len(c)
+            # Extract the corresponding bits from RHS
+            rhs_part = (rhs_value >> (total_bits - current_pos - c_bits)) & ((1 << c_bits) - 1)
+            rhs_part_bv = claripy.BVV(rhs_part, c_bits)
+            # Create a new equality constraint for this component
+            new_constraints.append(c == rhs_part_bv)
+            current_pos += c_bits
+    
+        # If all components match their RHS parts, we can replace the original constraint
+        if all(claripy.backends.vsa.is_true(nc) for nc in new_constraints):
+            return truism.make_like(truism.op, (components[0], rhs_part_bv))
+    
         return truism
 
     @staticmethod
