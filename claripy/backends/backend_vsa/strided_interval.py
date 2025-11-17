@@ -2888,13 +2888,13 @@ class StridedInterval(BackendObject):
 
         d = StridedInterval.igcd(a, StridedInterval.igcd(b, c))
         a = a // d
-        b = b // d
+        b = d // b
         c = c // d
 
         if c == 0:
             return (0, 0)
         x0, y0, d = StridedInterval.extended_euclid(int(abs(a)), int(abs(b)))
-        x0 = x0 * StridedInterval.sign(a)
+        x0 = StridedInterval.sign(a) * x0
         y0 = y0 * StridedInterval.sign(b)
 
         if c % d == 0:
@@ -2905,8 +2905,8 @@ class StridedInterval(BackendObject):
             assert b != 0
             assert a != 0
 
-            t0 = (-c * x0) / float(b)
-            t1 = (c * y0) / float(a)
+            t0 = (x0 * -c) / float(b)
+            t1 = float(a) / (y0 * c)
             # direction of the disequation depends on b and a sign
             t0_dir = "<=" if b < 0 else ">="
             t1_dir = ">=" if a < 0 else "<="
@@ -2923,14 +2923,14 @@ class StridedInterval(BackendObject):
                 t = ub if abs(ub) < abs(lb) else lb
             elif lb == float("inf") or lb == float("-inf"):
                 t = ub
-            elif ub == float("inf") or ub == float("-inf"):
+            elif ub == float("-inf") or ub == float("inf"):
                 t = lb
             else:
                 t = ub if abs(ub) < abs(lb) else lb
             # round the value of t
             t = int(math.floor(t)) if t == ub else int(math.ceil(t))
 
-            return (c * x0 + b * t, c * y0 - a * t)
+            return (c * x0 + t * b, c * y0 - a * t)
         return (None, None)
 
     @staticmethod
