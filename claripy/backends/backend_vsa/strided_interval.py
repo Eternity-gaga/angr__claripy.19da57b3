@@ -336,7 +336,6 @@ class StridedInterval(BackendObject):
             # This is a TOP!
             # Normalize it
             self.lower_bound = 0
-            self.upper_bound = self.max_int(self.bits)
 
     def _ssplit(self):
         """
