@@ -210,37 +210,6 @@ class Balancer:
         processed_truisms = set()
         identified_assumptions = set()
 
-        while len(self._truisms):
-            truism = self._truisms.pop()
-
-            if truism in processed_truisms:
-                continue
-
-            unpacked_truisms = Balancer._unpack_truisms(truism)
-            if claripy.backends.vsa.is_false(truism):
-                raise ClaripyBalancerUnsatError
-
-            processed_truisms.add(truism)
-            if len(unpacked_truisms):
-                self._truisms.extend(t for t in unpacked_truisms if not claripy.backends.vsa.is_true(t))
-                continue
-
-            if not Balancer._handleable_truism(truism):
-                continue
-
-            truism = Balancer._adjust_truism(truism)
-
-            assumptions = Balancer._get_assumptions(truism)
-            if truism not in identified_assumptions and len(assumptions):
-                log.debug("Queued assumptions %s for truism %s.", assumptions, truism)
-                self._truisms.extend(assumptions)
-                identified_assumptions.update(assumptions)
-
-            log.debug("Processing truism %s", truism)
-            balanced_truism = self._balance(truism)
-            log.debug("... handling")
-            self._handle(balanced_truism)
-
     @staticmethod
     def _handleable_truism(t):
         """
