@@ -12,18 +12,6 @@ class ConcreteHandlerMixin:
             return (c,)
         return super().eval(e, n, extra_constraints=extra_constraints, exact=exact)
 
-    def batch_eval(self, exprs, n, extra_constraints=(), exact=None):
-        concrete_exprs = [self._concrete_value(e) for e in exprs]
-        symbolic_exprs = [e for e, c in zip(exprs, concrete_exprs, strict=False) if c is None]
-
-        if len(symbolic_exprs) == 0:
-            return [concrete_exprs]
-
-        symbolic_results = [
-            list(r) for r in super().batch_eval(symbolic_exprs, n, extra_constraints=extra_constraints, exact=exact)
-        ]
-        return [tuple((c if c is not None else r.pop(0)) for c in concrete_exprs) for r in symbolic_results]
-
     def max(self, e, extra_constraints=(), signed=False, exact=None):
         c = self._concrete_value(e)
         if c is not None:
