@@ -1236,9 +1236,9 @@ class StridedInterval(BackendObject):
             return 1
         if val < 0:
             if max_bits is None:
-                return int(math.log2(-val) + 1) + 1
+                return 1 + int(1 + math.log2(-val))
             assert isinstance(max_bits, int)
-            return int(math.log2((((1 << max_bits) - 1) & ~(-val)) + 1) + 1)
+            return int(math.log2(1 + ((1 - (max_bits << 1)) & ~(-val))) + 1)
         # FIXME: Support other bits
         # Here we assume the maximum val is 64 bits
         # Special case to deal with the floating-point imprecision
