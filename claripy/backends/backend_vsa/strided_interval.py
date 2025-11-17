@@ -2254,12 +2254,18 @@ class StridedInterval(BackendObject):
         return ret
 
     def _unrev_cast_low(self, tok):
+        """
+        Cast this StridedInterval to a lower bit width without reversing.
+    
+        :param tok: The target bit width
+        :return: A new StridedInterval with the specified bit width
+        """
         assert tok <= self.bits
 
         mask = (1 << tok) - 1
 
         if self.stride >= (1 << tok):
-            log.warning("Tried to cast_low an interval to a an interval shorter than its stride.")
+            log.warning("Tried to _unrev_cast_low an interval to an interval shorter than its stride.")
 
         if tok == self.bits:
             return self.copy()
@@ -2276,33 +2282,38 @@ class StridedInterval(BackendObject):
 
         # the range between lower bound and upper bound can be represented
         # in the new SI
-        if self.upper_bound - self.lower_bound <= mask:
+        if 0 <= (self.upper_bound - self.lower_bound) <= mask:
             lower = self.lower_bound & mask
             upper = self.upper_bound & mask
-            # Keep the signs!
-            if self.lower_bound < 0:
-                # how this should happen ?
-                log.warning("Lower bound values is less than 0")
-                lower = StridedInterval._to_negative(lower, tok)
-            if self.upper_bound < 0:
-                # how this should happen ?
-                log.warning("Upper bound value is less than 0")
-                upper = StridedInterval._to_negative(upper, tok)
             return StridedInterval(
                 bits=tok, stride=self.stride, lower_bound=lower, upper_bound=upper, uninitialized=self.uninitialized
             )
 
         if (self.upper_bound & mask == self.lower_bound & mask) and ((self.upper_bound - self.lower_bound) & mask == 0):
             # This operation doesn't affect the stride. Stride should be 0 then.
-
             bound = self.lower_bound & mask
-
             return StridedInterval(
                 bits=tok, stride=0, lower_bound=bound, upper_bound=bound, uninitialized=self.uninitialized
             )
 
-        # TODO: How can we do better here? For example, keep the stride information?
-        return self.top(tok, uninitialized=self.uninitialized)
+        ntz = StridedInterval._ntz(self.stride)
+
+        if tok > ntz:
+            new_lower = self.lower_bound & ((2**ntz) - 1)
+            stride = 2**ntz
+            ret = self.top(tok, uninitialized=self.uninitialized)
+            ret.stride = stride
+            ret.lower_bound = new_lower
+            k = (ret.upper_bound - ret.lower_bound) // ret.stride
+            ret.upper_bound = ret.stride * k + ret.lower_bound
+        else:
+            ret = StridedInterval(
+                bits=tok,
+                stride=0,
+                lower_bound=(self.lower_bound & ((2**tok) - 1)),
+                upper_bound=(self.upper_bound & ((2**tok) - 1)),
+            )
+        return ret
 
     @normalize_types
     def concat(self, b):
