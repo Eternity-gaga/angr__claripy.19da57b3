@@ -99,11 +99,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
 
         StridedInterval.__init__(self, name=name, bits=bits)
 
-        # Update lower_bound and upper_bound
-        for si in self._si_set:
-            self._update_bounds(si)
-            self._update_bits(si)
-
     #
     # Properties
     #
