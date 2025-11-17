@@ -25,6 +25,7 @@ class ConcreteHandlerMixin:
         return [tuple((c if c is not None else r.pop(0)) for c in concrete_exprs) for r in symbolic_results]
 
     def max(self, e, extra_constraints=(), signed=False, exact=None):
+        """TODO: Implement this function"""
         c = self._concrete_value(e)
         if c is not None:
             return c
