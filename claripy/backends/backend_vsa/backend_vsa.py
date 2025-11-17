@@ -462,8 +462,6 @@ class BackendVSA(Backend):
 
         converted_0 = self.convert(ast.args[0])
         converted_1 = self.convert(ast.args[1])
-
-        ret = converted_0.widen(converted_1)
         if ret is NotImplemented:
             log.debug("Widening failed, trying the other way around.")
             ret = converted_1.widen(converted_0)
