@@ -11,10 +11,6 @@ class SatCacheMixin:
         super().__init__(*args, **kwargs)
         self._cached_satness = None
 
-    def _blank_copy(self, c):
-        super()._blank_copy(c)
-        c._cached_satness = None
-
     def _copy(self, c):
         super()._copy(c)
         c._cached_satness = self._cached_satness
