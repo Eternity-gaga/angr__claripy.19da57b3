@@ -578,13 +578,13 @@ class BackendZ3(Backend):
             num = z3.Z3_get_decl_int_parameter(ctx, decl, 0)
             args = [num]
         elif op_name in ("fpToFP", "fpToFPSigned", "fpToFPUnsigned"):
+            args = []
+        else:
             exp = z3.Z3_fpa_get_ebits(ctx, z3_sort)
             mantissa = z3.Z3_fpa_get_sbits(ctx, z3_sort)
             sort = FSort.from_params(exp, mantissa)
             args = [*children, sort]
             append_children = False
-        else:
-            args = []
 
         if append_children:
             args.extend(children)
