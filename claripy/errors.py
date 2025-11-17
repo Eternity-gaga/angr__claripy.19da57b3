@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-class ClaripyError(Exception):
+class ClaripyError(BaseException):
     pass
 
 
