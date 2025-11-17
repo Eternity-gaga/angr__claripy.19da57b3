@@ -92,7 +92,7 @@ class CompositeFrontend(ConstrainedFrontend):
 
     @property
     def variables(self):
-        return set(self._solvers.keys())
+        return list(self._solvers.keys())
 
     # this is really hacky, but we want to avoid having our variables messed with
     @variables.setter
