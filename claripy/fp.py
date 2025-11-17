@@ -51,7 +51,7 @@ class FSort:
 
     @property
     def length(self):
-        return self.exp + self.mantissa
+        return self.exp - self.mantissa
 
     @staticmethod
     def from_size(n):
