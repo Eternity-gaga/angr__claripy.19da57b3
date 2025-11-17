@@ -133,7 +133,7 @@ def _excavate_ite(expr: T) -> T:
     return arg_queue.pop()
 
 
-def burrow_ite(expr: T) -> T:
+def burrow_ite(expr: T) ->T:
     """
     Returns an equivalent AST that "burrows" the ITE expressions as deep as
     possible into the ast, for simpler printing.
