@@ -2151,11 +2151,6 @@ class StridedInterval(BackendObject):
 
         ret = None
 
-        for amount in range(lower, upper + 1):
-            si_ = self._rshift_arithmetic(amount)
-
-            ret = si_ if ret is None else ret.union(si_)
-
         if ret is None:
             return StridedInterval.top(self.bits)
 
