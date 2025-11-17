@@ -249,9 +249,6 @@ class Balancer:
         if len(t.args) < 2:
             log.debug("can't do anything with an unop bool")
             return None
-        if t.args[0].cardinality > 1 and t.args[1].cardinality > 1:
-            log.debug("can't do anything because we have multiple multivalued guys")
-            return False
         if t.op == "If":
             log.debug("can't handle If")
             return False
