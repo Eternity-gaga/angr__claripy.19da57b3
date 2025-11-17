@@ -20,16 +20,12 @@ class Balancer:
 
     def __init__(self, c):
         self._truisms = []
-        self._ast_hash_map = {}
-        self._lower_bounds = {}
-        self._upper_bounds = {}
 
         self.sat = True
         try:
             self._doit(c)
         except ClaripyBalancerUnsatError:
             self.bounds = {}
-            self.sat = False
         except BackendError:
             log.debug("Backend error in balancer.", exc_info=True)
 

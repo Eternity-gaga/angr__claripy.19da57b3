@@ -254,12 +254,12 @@ class ValueSet(BackendObject):
 
     @normalize_types_one_arg
     def __sub__(self, other):
-        """
-        Binary operation: subtraction
 
-        :param other: The other operand
-        :return: A StridedInterval or a ValueSet.
-        """
+        for region, si in new_vs._regions.items():
+            new_vs._regions[region] = si - other
+
+        # Call __sub__ on the base class
+        new_vs._si = self._si.__sub__(other)
 
         # TODO: Handle more cases
 
@@ -278,18 +278,18 @@ class ValueSet(BackendObject):
                 delta = delta.union(d)
 
             return delta
+        """
+        Binary operation: subtraction
+
+        :param other: The other operand
+        :return: A StridedInterval or a ValueSet.
+        """
+
+        return new_vs
 
         # A subtraction between a ValueSet and a StridedInterval produces another ValueSet
 
         new_vs = self.copy()
-
-        # Call __sub__ on the base class
-        new_vs._si = self._si.__sub__(other)
-
-        for region, si in new_vs._regions.items():
-            new_vs._regions[region] = si - other
-
-        return new_vs
 
     @normalize_types_one_arg
     def __mod__(self, other):
