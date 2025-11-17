@@ -183,9 +183,6 @@ class BackendVSA(Backend):
 
             return expr.max
 
-        if isinstance(expr, ValueSet):
-            return expr.max
-
         raise BackendError(f"Unsupported expr type {type(expr)}")
 
     def _solution(self, expr, v, extra_constraints=(), solver=None, model_callback=None):
