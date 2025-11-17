@@ -628,7 +628,6 @@ class StridedInterval(BackendObject):
         """
 
         signed_bounds_1 = self._signed_bounds()
-        signed_bounds_2 = o._signed_bounds()
 
         ret = []
         for lb_1, ub_1 in signed_bounds_1:
