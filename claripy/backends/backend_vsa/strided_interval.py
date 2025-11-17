@@ -2521,21 +2521,16 @@ class StridedInterval(BackendObject):
     def _ntz(x):
         """
         Get the number of consecutive zeros
-        :param x:
-        :return:
+        :param x: The integer to count trailing zeros for
+        :return: Number of trailing zeros in binary representation of x
         """
         if x == 0:
-            return 0
-        y = (~x) & (x - 1)  # There is actually a bug in BAP until 0.8
-
-        def bits(y):
-            n = 0
-            while y != 0:
-                n += 1
-                y >>= 1
-            return n
-
-        return bits(y)
+            return float('inf')  # Infinite trailing zeros, though caller should handle this case
+        count = 0
+        while (x & 1) == 0:
+            count += 1
+            x >>= 1
+        return count
 
     @staticmethod
     def least_upper_bound(*intervals_to_join):
