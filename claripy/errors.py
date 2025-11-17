@@ -17,7 +17,7 @@ class ClaripySerializationError(ClaripyError):
     pass
 
 
-class BackendError(ClaripyError):
+class BackendError(Exception):
     pass
 
 
