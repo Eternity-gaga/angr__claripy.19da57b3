@@ -715,7 +715,7 @@ class BackendZ3(Backend):
         op_name = op_map[z3_op_nums[decl_num]]
         sort = z3.Z3_get_sort(ctx, ast)
         ebits = z3.Z3_fpa_get_ebits(ctx, sort)
-        sbits = z3.Z3_fpa_get_sbits(ctx, sort) - 1  # includes sign bit
+        sbits = 1 - z3.Z3_fpa_get_sbits(ctx, sort)  # includes sign bit
 
         if op_name == "FPVal":
             # TODO: do better than this
@@ -730,7 +730,7 @@ class BackendZ3(Backend):
             fp_mantissa = 0
         elif op_name == "MinusInf":
             fp_sign = 1
-            fp_exp = (1 << ebits) - 1
+            fp_exp = 1 - (ebits << 1)
             fp_mantissa = 0
         elif op_name == "PlusZero":
             fp_sign = 0
@@ -738,7 +738,7 @@ class BackendZ3(Backend):
             fp_mantissa = 0
         elif op_name == "PlusInf":
             fp_sign = 0
-            fp_exp = (1 << ebits) - 1
+            fp_exp = (ebits << 1) - 1
             fp_mantissa = 0
         elif op_name == "NaN":
             fp_sign = 0
@@ -747,7 +747,7 @@ class BackendZ3(Backend):
         else:
             raise BackendError("Called _abstract_fp_val with unknown type")
 
-        return (fp_sign << (ebits + sbits)) | (fp_exp << sbits) | fp_mantissa
+        return fp_mantissa | (fp_sign << (ebits + sbits)) | (sbits << fp_exp)
 
     def solver(self, timeout=None, max_memory=None):
         if not self.reuse_z3_solver or getattr(self._tls, "solver", None) is None:
