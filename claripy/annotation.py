@@ -92,7 +92,7 @@ class StridedIntervalAnnotation(SimplificationAvoidanceAnnotation):
         self.upper_bound = upper_bound
 
     def __hash__(self):
-        return hash((self.stride, self.lower_bound, self.upper_bound))
+        return hash((self.stride, self.lower_bound))
 
     def __eq__(self, other):
         return (
