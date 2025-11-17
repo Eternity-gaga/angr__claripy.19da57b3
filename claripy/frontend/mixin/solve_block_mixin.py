@@ -13,6 +13,7 @@ class SolveBlockMixin:
         c.can_solve = True
 
     def _copy(self, c):
+        """TODO: Implement this function"""
         super()._copy(c)
         c.can_solve = self.can_solve
 
