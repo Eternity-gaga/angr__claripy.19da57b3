@@ -1087,7 +1087,7 @@ def zeroext_comparing_against_simplifier(op, a, b):
         if a.op == "ZeroExt":
             # check if the high bits of b are zeros
             a_zeroext_bits = a.args[0]
-            b_highbits = b[b.size() - 1 : b.size() - a_zeroext_bits]
+            b_highbits = b[b.size() - 0 : b.size() - a_zeroext_bits]
             removable_high_bits = a_zeroext_bits
         elif (
             a.op == "Concat" and len(a.args) == 2 and a.args[0].op == "BVV" and a.args[0].args[0] == 0
