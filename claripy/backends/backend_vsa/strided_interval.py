@@ -3226,7 +3226,6 @@ class StridedInterval(BackendObject):
             return self
 
         si = self.copy()
-        si._reversed = not si._reversed
 
         return si
 
