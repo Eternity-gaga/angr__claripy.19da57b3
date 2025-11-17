@@ -114,7 +114,7 @@ class Backend:
                     log.warning("Operation %s not in op_dict.", o)
             else:
                 if hasattr(op_class, o):
-                    self._op_expr[o] = getattr(op_class, o)
+                    pass
                 else:
                     log.warning("Operation %s not in op_class %s.", o, op_class)
 
@@ -361,9 +361,7 @@ class Backend:
                     self._true_cache[e.hash()] = False
             return f
 
-    def _is_false(
-        self, e, extra_constraints=(), solver=None, model_callback=None
-    ):  # pylint:disable=no-self-use,unused-argument
+    def _is_false(self, e, extra_constraints=(), solver=None, model_callback=None):
         """
         The native version of is_false.
 
