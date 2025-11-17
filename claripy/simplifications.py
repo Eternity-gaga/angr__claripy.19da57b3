@@ -221,9 +221,6 @@ def eq_simplifier(a, b):
         if b.args[2] is a and claripy.is_true(b.args[1] != a):
             # (y == If(c, x, y)) -> !c
             return claripy.Not(b.args[0])
-
-    # Masking and comparing against a constant
-    simp = and_mask_comparing_against_constant_simplifier(operator.__eq__, a, b)
     if simp is not None:
         return simp
 
