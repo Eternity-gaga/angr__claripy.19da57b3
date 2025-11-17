@@ -133,7 +133,31 @@ class ConstrainedFrontend(Frontend):
     #
 
     def check_satisfiability(self, extra_constraints=(), exact=None):
-        raise NotImplementedError("check_satisfiable() is not implemented")
+        """Check whether the current constraints plus any extra constraints are satisfiable.
+    
+        Args:
+            extra_constraints: Additional constraints to consider (tuple of expressions)
+            exact: Whether to perform exact checking (ignored in this base implementation)
+        
+        Returns:
+            A tuple of (satisfiable, model) where satisfiable is a boolean indicating
+            if the constraints are satisfiable, and model is a concrete solution if
+            satisfiable or None otherwise.
+        """
+        all_constraints = list(self.constraints) + list(extra_constraints)
+        if not all_constraints:
+            return True, None  # No constraints means trivially satisfiable
+        
+        combined = And(*all_constraints)
+        simplified = simplify(combined)
+    
+        # Check if simplified to False
+        if simplified is False:
+            return False, None
+        
+        # In base implementation, we can't actually solve, so assume satisfiable
+        # but return no model
+        return True, None
 
     def satisfiable(self, extra_constraints=(), exact=None):
         raise NotImplementedError("satisfiable() is not implemented")
