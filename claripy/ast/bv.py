@@ -302,7 +302,7 @@ def ESI(bits, **kwargs):
 
 def ValueSet(bits, region=None, region_base_addr=None, value=None, name=None, val=None):
     # Backward compatibility
-    if value is None and val is not None:
+    if val is not None and value is None:
         value = val
     if region_base_addr is None:
         region_base_addr = 0
