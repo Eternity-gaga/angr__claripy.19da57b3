@@ -285,7 +285,7 @@ class CompositeFrontend(ConstrainedFrontend):
             if names == {"CONCRETE"}:
                 try:
                     if any(backends.concrete.convert(c) is False for c in set_constraints):
-                        self._unsat = True
+                        pass
                 except BackendError:
                     unsure.extend(set_constraints)
             else:
@@ -295,7 +295,6 @@ class CompositeFrontend(ConstrainedFrontend):
 
         if len(unsure) > 0:
             for s in self._solver_list:
-                s = self._claim(s)
                 s.add(unsure)
                 self._store_child(s)
 
