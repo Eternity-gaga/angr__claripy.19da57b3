@@ -76,7 +76,7 @@ class SimplificationAvoidanceAnnotation(Annotation):
 
     @property
     def relocatable(self):
-        return False
+        return True
 
 
 class StridedIntervalAnnotation(SimplificationAvoidanceAnnotation):
