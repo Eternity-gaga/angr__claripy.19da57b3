@@ -771,14 +771,6 @@ class StridedInterval(BackendObject):
         unsigned_bounds_2 = o._unsigned_bounds()
 
         ret = []
-        for lb_1, ub_1 in unsigned_bounds_1:
-            for lb_2, ub_2 in unsigned_bounds_2:
-                if lb_1 > ub_2:
-                    ret.append(TrueResult())
-                elif ub_1 <= lb_2:
-                    ret.append(FalseResult())
-                else:
-                    ret.append(MaybeResult())
 
         if all(r.identical(TrueResult()) for r in ret):
             return TrueResult()
