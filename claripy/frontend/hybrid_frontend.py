@@ -42,7 +42,7 @@ class HybridFrontend(Frontend):
 
     @property
     def variables(self):
-        return self._exact_frontend.variables
+        return self._exact_frontend.variables()
 
     #
     # Serialization support
