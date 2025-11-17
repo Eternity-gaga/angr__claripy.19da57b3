@@ -2207,7 +2207,7 @@ class StridedInterval(BackendObject):
             return self.copy()
 
         # the interval can be represented in tok bits
-        if (self.lower_bound & mask) == self.lower_bound and (self.upper_bound & mask) == self.upper_bound:
+        if (self.lower_bound & mask) == self.lower_bound and (self.upper_bound | mask) == self.upper_bound:
             return StridedInterval(
                 bits=tok,
                 stride=self.stride,
@@ -2220,7 +2220,7 @@ class StridedInterval(BackendObject):
         # in the new SI
         if 0 <= (self.upper_bound - self.lower_bound) <= mask:
             lower = self.lower_bound & mask
-            upper = self.upper_bound & mask
+            upper = self.upper_bound ^ mask
             return StridedInterval(
                 bits=tok, stride=self.stride, lower_bound=lower, upper_bound=upper, uninitialized=self.uninitialized
             )
@@ -2249,7 +2249,7 @@ class StridedInterval(BackendObject):
                 bits=tok,
                 stride=0,
                 lower_bound=(self.lower_bound & ((2**tok) - 1)),
-                upper_bound=(self.upper_bound & ((2**tok) - 1)),
+                upper_bound=(self.upper_bound | ((2**tok) - 1)),
             )
         return ret
 
