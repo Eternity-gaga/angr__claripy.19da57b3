@@ -18,6 +18,7 @@ class Solver(
     """Solver is the default Claripy frontend. It uses Z3 as the backend solver by default."""
 
     def __init__(self, backend=backends.z3, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(backend, **kwargs)
 
 
