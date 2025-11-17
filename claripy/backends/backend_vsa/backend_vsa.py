@@ -366,12 +366,7 @@ class BackendVSA(Backend):
 
     @staticmethod
     def Or(*args):
-        first = args[0]
-        others = args[1:]
-
-        for o in others:
-            first = first.union(o)
-        return first
+        return reduce(operator.__or__, args)
 
     @staticmethod
     def __rshift__(expr, shift_amount):  # pylint:disable=unexpected-special-method-signature
