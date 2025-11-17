@@ -113,7 +113,7 @@ class BackendVSA(Backend):
             return r
         if isinstance(r, bool):
             return TrueResult() if r else FalseResult()
-        if isinstance(r, StridedInterval | DiscreteStridedIntervalSet | ValueSet):
+        if isinstance(r, StridedInterval | ValueSet):
             return r
         if isinstance(r, BoolResult):
             return r
