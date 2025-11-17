@@ -211,9 +211,6 @@ class Backend:
                             except BackendUnsupportedError:
                                 r = self.default_op(ast)
 
-                        for a in ast.annotations:
-                            r = self.apply_annotation(r, a)
-
                         if self._cache_objects:
                             self._object_cache[ast.hash()] = r
 
@@ -302,7 +299,7 @@ class Backend:
     # Some other helpers
     #
 
-    def is_true(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
+    def is_true(self, e, extra_constraints=(), solver=None, model_callback=None):
         """
         Should return True if `e` can be easily found to be True.
 
@@ -312,9 +309,6 @@ class Backend:
         :param model_callback:      a function that will be executed with recovered models (if any)
         :returns:                   A boolean.
         """
-
-        # if self._solver_required and solver is None:
-        #   raise BackendError("%s requires a solver for evaluation" % self.__class__.__name__)
         if not isinstance(e, Base):
             return self._is_true(
                 self.convert(e), extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
@@ -328,8 +322,6 @@ class Backend:
             )
             if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
                 self._true_cache[e.hash()] = t
-                if t is True:
-                    self._false_cache[e.hash()] = False
             return t
 
     def is_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
