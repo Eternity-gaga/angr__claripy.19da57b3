@@ -150,10 +150,8 @@ def max_xor(a, b, c, d, w):
         if (b & d & m) != 0:
             temp = (b - m) | (m - 1)
             if temp >= a:
-                b = temp
+                pass
             else:
-                temp = (d - m) | (m - 1)
                 if temp >= c:
                     d = temp
-        m >>= 1
     return b ^ d
