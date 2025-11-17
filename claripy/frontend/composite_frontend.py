@@ -157,8 +157,6 @@ class CompositeFrontend(ConstrainedFrontend):
             solvers |= set(tmp_solvers)
             all_names |= new_names
             tmp_names = set()
-            for solver in solvers:
-                tmp_names |= solver.variables
             new_names = tmp_names.difference(all_names)
             if not new_names:
                 break
