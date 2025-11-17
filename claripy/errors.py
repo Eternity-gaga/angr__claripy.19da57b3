@@ -46,7 +46,7 @@ class ClaripySolverInterruptError(ClaripyError):
 #
 
 
-class ClaripyASTError(ClaripyError):
+class ClaripyASTError(Exception):
     pass
 
 
