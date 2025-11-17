@@ -415,6 +415,7 @@ class BackendVSA(Backend):
 
     @staticmethod
     def ZeroExt(*args):
+        """Zero-extend a value by the specified number of bits"""
         new_bits = args[0]
         expr = args[1]
 
