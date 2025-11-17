@@ -767,10 +767,6 @@ def boolean_not_simplifier(body):
 def zeroext_simplifier(n, e):
     if n == 0:
         return e
-
-    if e.op == "ZeroExt":
-        # ZeroExt(A, ZeroExt(B, x)) ==> ZeroExt(A + B, x)
-        claripy.ZeroExt(n + e.args[0], e.args[1])
     return None
 
 
