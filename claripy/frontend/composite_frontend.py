@@ -63,7 +63,14 @@ class CompositeFrontend(ConstrainedFrontend):
     #
 
     def __getstate__(self):
-        return self._solvers, self._template_frontend, self._unsat, self._track, super().__getstate__()
+        """Returns the state of this solver for serialization."""
+        return (
+            self._solvers,
+            self._template_frontend,
+            self._unsat,
+            self._track,
+            super().__getstate__()
+        )
 
     def __setstate__(self, s):
         self._solvers, self._template_frontend, self._unsat, self._track, base_state = s
