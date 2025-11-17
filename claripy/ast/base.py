@@ -640,13 +640,8 @@ class Base:
 
         if self.op in operations.reversed_ops:
             op = operations.reversed_ops[self.op]
-            args = reversed(self.args)
         else:
             op = self.op
-            args = self.args
-
-        next_max_depth = max_depth - 1 if max_depth is not None else None
-        length = self.length if explicit_length else None
         # if operation is not in op_precedence, assign the "least operation precedence"
         op_prec = operations.op_precedence.get(op, 15)
 
@@ -660,8 +655,6 @@ class Base:
         ]
 
         prec_diff = parent_prec - op_prec
-        inner_infix_use_par = prec_diff < 0 or (prec_diff == 0 and not left)
-        inner_repr = self._op_repr(op, args, inner, length, details, inner_infix_use_par)
 
         if not inner:
             return f"<{self._type_name()} {inner_repr}>"
