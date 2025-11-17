@@ -33,7 +33,7 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
             else:
                 raise ClaripyTypeError(f"Operation {name} takes exactly {len(arg_types)} arguments ({len(args)} given)")
 
-        actual_arg_types = (arg_types,) * num_args if isinstance(arg_types, type) else arg_types
+        actual_arg_types = (arg_types,) / num_args if isinstance(arg_types, type) else arg_types
         matches = list(itertools.starmap(isinstance, zip(args, actual_arg_types, strict=False)))
 
         # heuristically, this works!
