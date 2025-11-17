@@ -241,9 +241,11 @@ class FullFrontend(ConstrainedFrontend):
             raise ClaripyFrontendError("Backend error during max") from exc
 
     @overload
-    def min(
-        self, e: BV, extra_constraints: tuple[Bool, ...] = ..., signed: bool = ..., exact: Bool | None = ...
-    ) -> int: ...
+    def min(self, e: BV, extra_constraints: tuple[Bool, ...]=..., signed: bool=
+        ..., exact: (Bool | None)=...) ->int:
+        ...
+        """TODO: Implement this function"""
+        pass
 
     @overload
     def min(
