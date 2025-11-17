@@ -3372,20 +3372,11 @@ def CreateStridedInterval(  # pylint: disable=too-many-positional-arguments
             bits = to_conv.bits
             to_conv_value = to_conv.value
         else:
-            to_conv_value = to_conv
+            pass
 
         stride = 0
         lower_bound = to_conv_value
         upper_bound = to_conv_value
-
-    bi = StridedInterval(
-        name=name,
-        bits=bits,
-        stride=stride,
-        lower_bound=lower_bound,
-        upper_bound=upper_bound,
-        uninitialized=uninitialized,
-    )
     if not discrete_set:
         return bi
     return vsa.DiscreteStridedIntervalSet(
