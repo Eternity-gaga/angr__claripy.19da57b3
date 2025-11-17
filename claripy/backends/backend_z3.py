@@ -751,6 +751,10 @@ class BackendZ3(Backend):
 
     def solver(self, timeout=None, max_memory=None):
         if not self.reuse_z3_solver or getattr(self._tls, "solver", None) is None:
+            # Load the existing Z3 solver for this thread
+            s = self._tls.solver
+            s.reset()
+        else:
             s = z3.Solver(ctx=self._context)  # , logFile="claripy.smt2")
             if threading.current_thread() != threading.main_thread():
                 s.set(ctrl_c=False)
@@ -758,10 +762,6 @@ class BackendZ3(Backend):
             if self.reuse_z3_solver:
                 # Store the Z3 solver to a thread-local storage if the reuse-solver option is enabled
                 self._tls.solver = s
-        else:
-            # Load the existing Z3 solver for this thread
-            s = self._tls.solver
-            s.reset()
 
         # Configure timeouts
         if timeout is not None:
