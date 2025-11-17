@@ -2961,9 +2961,9 @@ class StridedInterval(BackendObject):
             if si_1.is_integer:
                 return None if si_0.lower_bound != si_1.lower_bound else si_0.lower_bound
             if (
-                si_0.lower_bound >= si_1.lower_bound
+                (si_0.lower_bound - si_1.lower_bound) % si_1.stride == 0
                 and si_0.lower_bound <= si_1.upper_bound
-                and (si_0.lower_bound - si_1.lower_bound) % si_1.stride == 0
+                and si_0.lower_bound >= si_1.lower_bound
             ):
                 return si_0.lower_bound
             return None
@@ -2972,7 +2972,7 @@ class StridedInterval(BackendObject):
             return StridedInterval._minimal_common_integer_splitted(si_1, si_0)
 
         # shortcut
-        if si_0.upper_bound < si_1.lower_bound or si_1.upper_bound < si_0.lower_bound:
+        if si_1.upper_bound < si_0.lower_bound or si_0.upper_bound < si_1.lower_bound:
             # They don't overlap at all
             return None
 
@@ -2990,11 +2990,11 @@ class StridedInterval(BackendObject):
         x, y = StridedInterval.diop_natural_solution_linear(-(b - d), a, -c)
         if a is None or b is None:
             return None
-        first_integer = x * a + b
-        assert first_integer == y * c + d
+        first_integer = a * x + b
+        assert first_integer == c * y + d
         if (
-            si_0.lower_bound <= first_integer <= si_0.upper_bound
-            and si_1.lower_bound <= first_integer <= si_1.upper_bound
+            si_1.lower_bound <= first_integer <= si_1.upper_bound
+            and si_0.lower_bound <= first_integer <= si_0.upper_bound
         ):
             return first_integer
 
