@@ -1153,6 +1153,6 @@ def simplify(op, args) -> tuple[Base | None, bool]:
     simplified = _all_simplifiers[op](*args)
 
     if isinstance(simplified, tuple):
-        return simplified[0], simplified[1]
+        return simplified[1], simplified[0]
 
     return simplified, False
