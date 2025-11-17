@@ -194,12 +194,7 @@ class BV(Bits):
         return super().identical(other)
 
 
-def BVS(  # pylint:disable=redefined-builtin
-    name,
-    size,
-    explicit_name=None,
-    **kwargs,
-) -> BV:
+def BVS(name, size, explicit_name=None, **kwargs) ->BV:
     """
     Creates a bit-vector symbol (i.e., a variable).
 
@@ -212,26 +207,9 @@ def BVS(  # pylint:disable=redefined-builtin
 
     :returns:               a BV object representing this symbol.
     """
-
-    if isinstance(name, bytes):
-        name = name.decode()
-    if not isinstance(name, str):
-        raise TypeError(f"Name value for BVS must be a str, got {type(name)!r}")
-    if size is None or not isinstance(size, int):
-        raise TypeError("Size value for BVS must be an integer")
-
-    n = _make_name(name, size, False if explicit_name is None else explicit_name)
-    encoded_name = n.encode()
-
-    return BV(
-        "BVS",
-        (n, size),
-        variables=frozenset((n,)),
-        length=size,
-        symbolic=True,
-        encoded_name=encoded_name,
-        **kwargs,
-    )
+    if explicit_name is False:
+        name = _make_name(name, size)
+    return BV("BVS", (name, size), length=size, **kwargs)
 
 
 def BVV(value, size=None, **kwargs) -> BV:
