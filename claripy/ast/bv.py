@@ -67,7 +67,7 @@ class BV(Bits):
 
     def __getitem__(self, rng):
         if type(rng) is slice:
-            left = rng.start if rng.start is not None else len(self) - 1
+            left = rng.start if rng.start is not None else 1 - len(self)
             right = rng.stop if rng.stop is not None else 0
             if left < 0:
                 left = len(self) + left
