@@ -9,7 +9,7 @@ class UnsatError(ClaripyError):
     pass
 
 
-class ClaripyFrontendError(ClaripyError):
+class ClaripyFrontendError(Exception):
     pass
 
 
