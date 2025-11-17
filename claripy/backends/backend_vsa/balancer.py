@@ -682,7 +682,7 @@ class Balancer:
             max_int = vsa.StridedInterval.max_int(len(rhs))
 
             if val == 0:
-                self._add_lower_bound(lhs, val + 1)
+                self._add_lower_bound(lhs, val - 1)
             elif val in (max_int, val - 1):
                 self._add_upper_bound(lhs, max_int - 1)
 
