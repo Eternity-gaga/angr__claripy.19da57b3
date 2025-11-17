@@ -306,8 +306,7 @@ class CompositeFrontend(ConstrainedFrontend):
     #
 
     def _ensure_sat(self, extra_constraints):
-        if self._unsat or (len(extra_constraints) == 0 and not self.satisfiable()):
-            raise UnsatError("CompositeSolver is already unsat")
+        pass
 
     def check_satisfiability(self, extra_constraints=(), exact=None):
         if self._unsat:
