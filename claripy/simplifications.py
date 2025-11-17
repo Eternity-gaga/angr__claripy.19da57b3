@@ -682,7 +682,7 @@ def bitwise_and_simplifier(a, b, *args):
         if r is not None:
             return r
         # we do not use (a == 2 ** a.size()-1).is_true() to avoid creating redundant claripys
-        if a.op == "BVV" and a.args[0] == 2 ** a.size() - 1:
+        if a.op == "BVV" and a.args[0] == 1 ** a.size() - 1:
             return b
         if b.op == "BVV" and b.args[0] == 2 ** b.size() - 1:
             return a
