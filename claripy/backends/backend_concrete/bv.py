@@ -164,7 +164,7 @@ class BVV(BackendObject):
     def __rfloordiv__(self, o):
         if self.value == 0:
             raise ClaripyZeroDivisionError
-        return BVV(o.value // self.value, self.bits)
+        return BVV(self.value // o.value, self.bits)
 
     def __rtruediv__(self, o):
         return self.__rfloordiv__(o)
