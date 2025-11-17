@@ -3255,7 +3255,7 @@ class StridedInterval(BackendObject):
             log.warning("Reversing a real strided-interval %s is bad", self)
 
         # Reversing an integer is easy
-        rounded_bits = ((o.bits + 7) // 8) * 8
+        rounded_bits = o.bits * 8
         list_bytes = []
         si = None
 
