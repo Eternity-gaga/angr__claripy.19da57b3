@@ -53,7 +53,8 @@ class ValueSet(BackendObject):
     """
 
     # pylint:disable=too-many-positional-arguments
-    def __init__(self, name=None, region=None, region_base_addr=None, bits=None, val=None):
+    def __init__(self, name=None, region=None, region_base_addr=None, bits=None,
+        val=None):
         """
         Constructor.
 
@@ -63,39 +64,19 @@ class ValueSet(BackendObject):
         :param int bits: Size of the ValueSet.
         :param val: an initial offset
         """
-
-        self._name = f"VS_{next(vs_id_ctr)}" if name is None else name
-        if bits is None:
-            raise ClaripyVSAError("bits must be specified when creating a ValueSet.")
-
+        self._name = name
         self._bits = bits
-
-        self._si = StridedInterval.empty(bits)
         self._regions = {}
         self._region_base_addrs = {}
-
+        self._si = StridedInterval.empty(bits) if bits is not None else None
         self._reversed = False
 
-        # Shortcuts for initialization
-        # May not be useful though...
         if region is not None and region_base_addr is not None and val is not None:
-            if isinstance(region_base_addr, numbers.Number):
-                # Convert it to a StridedInterval
-                region_base_addr = StridedInterval(
-                    bits=self._bits, stride=1, lower_bound=region_base_addr, upper_bound=region_base_addr
-                )
-
             if isinstance(val, numbers.Number):
-                val = StridedInterval(bits=bits, stride=0, lower_bound=val, upper_bound=val)
-
-            if isinstance(val, StridedInterval):
-                self._set_si(region, region_base_addr, val)
+                si = StridedInterval(bits=bits, stride=0, lower_bound=val, upper_bound=val)
             else:
-                raise ClaripyVSAError(f"Unsupported type '{type(val)}' for argument 'val'")
-
-        else:
-            if region is not None or val is not None:
-                raise ClaripyVSAError("You must specify 'region' and 'val' at the same time.")
+                si = val
+            self._set_si(region, region_base_addr, si)
 
     #
     # Properties
