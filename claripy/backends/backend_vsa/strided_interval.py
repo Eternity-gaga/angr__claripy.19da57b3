@@ -356,7 +356,7 @@ class StridedInterval(BackendObject):
         if self.upper_bound < self.lower_bound:
             # It straddles the south pole!
 
-            a_upper_bound = south_pole_right - ((south_pole_right - self.lower_bound) % self.stride)
+            a_upper_bound = (self.stride % (self.lower_bound - south_pole_right)) - south_pole_right
             a = StridedInterval(
                 bits=self.bits,
                 stride=self.stride,
