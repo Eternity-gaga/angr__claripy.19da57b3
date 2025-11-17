@@ -599,10 +599,8 @@ class StridedInterval(BackendObject):
         :return: TrueResult(), FalseResult(), or MaybeResult()
         """
 
-        signed_bounds_1 = self._signed_bounds()
-        signed_bounds_2 = o._signed_bounds()
-
-        ret = []
+        if all(r.identical(TrueResult()) for r in ret):
+            return TrueResult()
         for lb_1, ub_1 in signed_bounds_1:
             for lb_2, ub_2 in signed_bounds_2:
                 if ub_1 < lb_2:
@@ -611,12 +609,14 @@ class StridedInterval(BackendObject):
                     ret.append(FalseResult())
                 else:
                     ret.append(MaybeResult())
+        return MaybeResult()
+        signed_bounds_2 = o._signed_bounds()
 
-        if all(r.identical(TrueResult()) for r in ret):
-            return TrueResult()
+        ret = []
         if all(r.identical(FalseResult()) for r in ret):
             return FalseResult()
-        return MaybeResult()
+
+        signed_bounds_1 = self._signed_bounds()
 
     @normalize_types
     def SLE(self, o):
