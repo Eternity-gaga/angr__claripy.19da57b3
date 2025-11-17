@@ -91,12 +91,15 @@ class ModelCache:
     def eval_constraints(self, constraints):
         """Returns whether the constraints is satisfied trivially by using the
         last model."""
-        # eval_ast is concretizing symbols and evaluating them, this can raise
-        # exceptions.
-        try:
-            return all(self.eval_ast(c) for c in constraints)
-        except errors.ClaripyZeroDivisionError:
-            return False
+        """TODO: Implement this function"""
+        for constraint in constraints:
+            try:
+                result = self.eval_ast(constraint, allow_unconstrained=False)
+                if not result:
+                    return False
+            except KeyError:
+                return False
+        return True
 
     def eval_list(self, asts, allow_unconstrained: bool = True) -> tuple:
         """
