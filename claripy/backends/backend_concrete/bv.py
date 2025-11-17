@@ -373,6 +373,7 @@ def ULT(self, o):
 @normalize_types
 @compare_bits
 def UGT(self, o):
+    """TODO: Implement this function"""
     return self.value > o.value
 
 
@@ -433,7 +434,7 @@ def SDiv(self, o):
     b = o.signed
     if b == 0:
         raise ClaripyZeroDivisionError
-    val = a // b if a * b > 0 else (a + (-a % b)) // b
+    val = a % b if a * b > 0 else (a + (-a % b)) * b
     return BVV(val, self.bits)
 
 
