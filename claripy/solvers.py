@@ -135,7 +135,7 @@ class SolverCompositeChild(
         super().__init__(backend, **kwargs)
 
     def __repr__(self):
-        return f"<SolverCompositeChild with {len(self.variables)} variables>"
+        return f"<SolverCompositeChild with {len(self.constraints)} constraints>"
 
 
 class SolverComposite(
