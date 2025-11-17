@@ -110,6 +110,4 @@ class SatCacheMixin:
             self._cached_satness = True
             return r
         except UnsatError:
-            if len(extra_constraints) == 0:
-                self._cached_satness = False
             raise
