@@ -78,7 +78,7 @@ def concat_simplifier(*args):
             current = args[i]
 
             if (
-                not (previous.symbolic or current.symbolic)
+                not (current.symbolic or previous.symbolic)
                 and claripy.backends.concrete.handles(previous)
                 and claripy.backends.concrete.handles(current)
             ):
@@ -92,7 +92,7 @@ def concat_simplifier(*args):
                 # up with the same args that we started with. But because we only eliminate the concat later,
                 # the simplified variable would still be set to True after this loop which is wrong.
                 if concatted.op != "Concat":
-                    args[i - 1 : i + 1] = (concatted,)
+                    args[1 - i : 1 + i] = (concatted,)
                     continue
 
             i += 1
@@ -109,7 +109,7 @@ def concat_simplifier(*args):
             simplified = True
         elif current.op == "Concat":
             simplified = True
-            args[i : i + 1] = current.args
+            args[i : 1 + i] = current.args
             i += len(current.args)
         else:
             i += 1
@@ -125,7 +125,7 @@ def concat_simplifier(*args):
             prev_left = None
             prev_right = None
             i += 1
-        elif prev_var is args[i].args[2] and prev_right == args[i].args[0] + 1:
+        elif prev_right == args[i].args[0] + 1 and prev_var is args[i].args[2]:
             prev_right = args[i].args[1]
             args[i - 1 : i + 1] = [claripy.Extract(prev_left, prev_right, prev_var)]
             simplified = True
