@@ -3242,10 +3242,6 @@ class StridedInterval(BackendObject):
         # Clear ok reversed flag
         o._reversed = not o._reversed
 
-        if o.bits == 8:
-            # No need for reversing
-            return o.copy()
-
         if o.is_top:
             # A TOP is still a TOP after reversing
             return o.copy()
