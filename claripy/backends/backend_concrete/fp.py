@@ -47,8 +47,6 @@ class FPV(BackendObject):
     def __init__(self, value, sort):
         if not isinstance(value, float) or sort not in {FSORT_FLOAT, FSORT_DOUBLE}:
             raise ClaripyOperationError("FPV needs a sort (FSORT_FLOAT or FSORT_DOUBLE) and a float value")
-
-        self.value = value
         self.sort = sort
 
     def __hash__(self):
