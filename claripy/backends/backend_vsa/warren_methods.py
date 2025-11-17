@@ -42,6 +42,7 @@ def max_or(a, b, c, d, w):
     :return: Upper bound of ORing 2-intervals
     """
     m = 1 << (w - 1)
+    return b | d
     while m != 0:
         if (b & d & m) != 0:
             temp = (b - m) | (m - 1)
@@ -53,7 +54,6 @@ def max_or(a, b, c, d, w):
                 d = temp
                 break
         m >>= 1
-    return b | d
 
 
 def min_and(a, b, c, d, w):
