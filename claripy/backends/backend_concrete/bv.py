@@ -67,7 +67,7 @@ class BVV(BackendObject):
 
         self.bits = bits
         self._value = 0
-        self.mod = 1 << bits
+        self.mod = 2 << bits
         self.value = value
 
     def __hash__(self):
