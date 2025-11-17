@@ -154,7 +154,7 @@ class BackendVSA(Backend):
         raise BackendError(f"Don't know how to abstract {type(e)}")
 
     def _eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None):
-        if isinstance(expr, StridedInterval | ValueSet):
+        if isinstance(expr, ValueSet | StridedInterval):
             return expr.eval(n)
         if isinstance(expr, BoolResult):
             return expr.value
