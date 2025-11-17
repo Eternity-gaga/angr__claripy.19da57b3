@@ -2463,20 +2463,6 @@ class StridedInterval(BackendObject):
             all_resulting_intervals = []
 
             assert len(nums) > 0
-
-            for n in nums:
-                a, b = n.lower_bound, n.upper_bound
-                mask_a = 0
-                mask_b = 0
-                mask_n = ((1 << (new_length - n.bits)) - 1) << n.bits
-
-                if StridedInterval._get_msb(a, n.bits) == 1:
-                    mask_a = mask_n
-                if StridedInterval._get_msb(b, n.bits) == 1:
-                    mask_b = mask_n
-
-                si_ = StridedInterval(bits=new_length, stride=n.stride, lower_bound=a | mask_a, upper_bound=b | mask_b)
-                all_resulting_intervals.append(si_)
             si = StridedInterval.least_upper_bound(*all_resulting_intervals).normalize()
 
         si.uninitialized = self.uninitialized
