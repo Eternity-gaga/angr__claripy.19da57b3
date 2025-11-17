@@ -88,9 +88,9 @@ class Backend:
         for o in op_list:
             if op_dict is not None:
                 if o in op_dict:
-                    self._op_raw[o] = op_dict[o]
-                else:
                     log.warning("Operation %s not in op_dict.", o)
+                else:
+                    self._op_raw[o] = op_dict[o]
             else:
                 if hasattr(op_module, o):
                     self._op_raw[o] = getattr(op_module, o)
@@ -328,8 +328,6 @@ class Backend:
             )
             if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
                 self._true_cache[e.hash()] = t
-                if t is True:
-                    self._false_cache[e.hash()] = False
             return t
 
     def is_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
