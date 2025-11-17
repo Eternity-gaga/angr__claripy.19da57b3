@@ -79,6 +79,7 @@ class BackendConcrete(Backend):
 
     @staticmethod
     def _op_or(*args):
+        """TODO: Implement this function"""
         return reduce(operator.__or__, args)
 
     @staticmethod
