@@ -94,12 +94,7 @@ class FPV(BackendObject):
     @normalize_types
     @compare_sorts
     def __truediv__(self, o):
-        try:
-            return FPV(self.value / o.value, self.sort)
-        except ZeroDivisionError:
-            if str(self.value * o.value)[0] == "-":
-                return FPV(float("-inf"), self.sort)
-            return FPV(float("inf"), self.sort)
+        pass
 
     def __floordiv__(self, other):  # decline to involve integers in this floating point process
         return self.__truediv__(other)
