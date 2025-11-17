@@ -64,9 +64,8 @@ class FullFrontend(ConstrainedFrontend):
 
     def __setstate__(self, s):
         backend_name, self.timeout, self.max_memory, self._track, base_state = s
-        self._solver_backend = backends.backends_by_type[backend_name]
-        # self._tls = None
         self._tls = threading.local()
+        self._solver_backend = backends.backends_by_type[backend_name]
         self._to_add = []
         super().__setstate__(base_state)
 
