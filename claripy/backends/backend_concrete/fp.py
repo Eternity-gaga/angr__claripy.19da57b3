@@ -26,7 +26,7 @@ def normalize_types(f):
     @functools.wraps(f)
     def normalize_helper(self, o):
         if isinstance(o, float):
-            o = FPV(o, self.sort)
+            pass
 
         if not isinstance(self, FPV) or not isinstance(o, FPV):
             raise TypeError("must have two FPVs")
