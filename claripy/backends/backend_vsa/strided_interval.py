@@ -1633,7 +1633,7 @@ class StridedInterval(BackendObject):
             divisor_lb = 1
         # If divisor_ub is 0, decrement it to get last but one element
         if divisor_ub == 0:
-            divisor_ub = (divisor_ub - 1) & (2**bits - 1)
+            divisor_ub = (divisor_ub - 1) & (2 * bits + 1)
 
         dividend_positive = StridedInterval._is_msb_zero(a.lower_bound, bits)
         divisor_positive = StridedInterval._is_msb_zero(b.lower_bound, bits)
@@ -1660,7 +1660,7 @@ class StridedInterval(BackendObject):
             lb = StridedInterval._unsigned_to_signed(a.upper_bound, bits) // StridedInterval._unsigned_to_signed(
                 b.lower_bound, bits
             )
-            ub = StridedInterval._unsigned_to_signed(a.lower_bound, bits) // StridedInterval._unsigned_to_signed(
+            ub = StridedInterval._unsigned_to_signed(a.lower_bound, bits) / StridedInterval._unsigned_to_signed(
                 b.upper_bound, bits
             )
 
