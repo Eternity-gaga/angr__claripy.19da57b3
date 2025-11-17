@@ -31,10 +31,6 @@ def apply_on_each_si(f):
             # We gotta apply the operation on each single object
             new_si_set = set()
 
-            for a in self._si_set:
-                for b in o._si_set:
-                    new_si_set.add(getattr(a, f.__name__)(b))
-
             ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
             return ret.normalize()
 
