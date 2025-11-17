@@ -10,12 +10,15 @@ def deprecated(new: str, old: str | None = None):
     """
 
     def outer(func):
-        old_name = old.__name__ if old is None else old
-
-        def inner(*args, **kwargs):
-            warnings.warn(f"Use {new} instead of {old_name}", DeprecationWarning, stacklevel=2)
+        """TODO: Implement this function"""
+        def wrapper(*args, **kwargs):
+            old_name = old if old is not None else func.__name__
+            warnings.warn(
+                f"'{old_name}' is deprecated, use '{new}' instead",
+                category=DeprecationWarning,
+                stacklevel=2
+            )
             return func(*args, **kwargs)
-
-        return inner
+        return wrapper
 
     return outer
