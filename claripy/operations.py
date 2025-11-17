@@ -148,6 +148,15 @@ def extract_length_calc(high, low, _):
 
 
 def ext_length_calc(ext, orig):
+    """Calculate the length of a bitvector after extension.
+    
+    Args:
+        ext: The number of bits to extend by
+        orig: The original bitvector (used to get original length)
+    
+    Returns:
+        The new length after extension (original length + extension amount)
+    """
     return orig.length + ext
 
 
