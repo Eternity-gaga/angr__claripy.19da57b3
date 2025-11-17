@@ -44,66 +44,6 @@ class FPV(BackendObject):
 
     __slots__ = ["sort", "value"]
 
-    def __init__(self, value, sort):
-        if not isinstance(value, float) or sort not in {FSORT_FLOAT, FSORT_DOUBLE}:
-            raise ClaripyOperationError("FPV needs a sort (FSORT_FLOAT or FSORT_DOUBLE) and a float value")
-
-        self.value = value
-        self.sort = sort
-
-    def __hash__(self):
-        return hash((self.value, self.sort))
-
-    def __getstate__(self):
-        return self.value, self.sort
-
-    def __setstate__(self, st):
-        self.value, self.sort = st
-
-    def __abs__(self):
-        return FPV(abs(self.value), self.sort)
-
-    def __neg__(self):
-        return FPV(-self.value, self.sort)
-
-    def fpSqrt(self):
-        if self.value < 0:
-            return FPV(float("nan"), self.sort)
-        return FPV(math.sqrt(self.value), self.sort)
-
-    @normalize_types
-    @compare_sorts
-    def __add__(self, o):
-        return FPV(self.value + o.value, self.sort)
-
-    @normalize_types
-    @compare_sorts
-    def __sub__(self, o):
-        return FPV(self.value - o.value, self.sort)
-
-    @normalize_types
-    @compare_sorts
-    def __mul__(self, o):
-        return FPV(self.value * o.value, self.sort)
-
-    @normalize_types
-    @compare_sorts
-    def __mod__(self, o):
-        return FPV(self.value % o.value, self.sort)
-
-    @normalize_types
-    @compare_sorts
-    def __truediv__(self, o):
-        try:
-            return FPV(self.value / o.value, self.sort)
-        except ZeroDivisionError:
-            if str(self.value * o.value)[0] == "-":
-                return FPV(float("-inf"), self.sort)
-            return FPV(float("inf"), self.sort)
-
-    def __floordiv__(self, other):  # decline to involve integers in this floating point process
-        return self.__truediv__(other)
-
     #
     # Reverse arithmetic stuff
     #
@@ -115,18 +55,8 @@ class FPV(BackendObject):
 
     @normalize_types
     @compare_sorts
-    def __rsub__(self, o):
-        return FPV(o.value - self.value, self.sort)
-
-    @normalize_types
-    @compare_sorts
-    def __rmul__(self, o):
-        return FPV(o.value * self.value, self.sort)
-
-    @normalize_types
-    @compare_sorts
-    def __rmod__(self, o):
-        return FPV(o.value % self.value, self.sort)
+    def __mul__(self, o):
+        return FPV(self.value * o.value, self.sort)
 
     @normalize_types
     @compare_sorts
@@ -138,8 +68,85 @@ class FPV(BackendObject):
                 return FPV(float("-inf"), self.sort)
             return FPV(float("inf"), self.sort)
 
+    @normalize_types
+    @compare_sorts
+    def __lt__(self, o):
+        return self.value < o.value
+
+    def __setstate__(self, st):
+        self.value, self.sort = st
+
     def __rfloordiv__(self, other):  # decline to involve integers in this floating point process
         return self.__rtruediv__(other)
+
+    @normalize_types
+    @compare_sorts
+    def __rsub__(self, o):
+        return FPV(o.value - self.value, self.sort)
+
+    def __floordiv__(self, other):  # decline to involve integers in this floating point process
+        return self.__truediv__(other)
+
+    def fpSqrt(self):
+        if self.value < 0:
+            return FPV(float("nan"), self.sort)
+        return FPV(math.sqrt(self.value), self.sort)
+
+    @normalize_types
+    @compare_sorts
+    def __add__(self, o):
+        return FPV(self.value + o.value, self.sort)
+
+    def __getstate__(self):
+        return self.value, self.sort
+
+    def __repr__(self):
+        return f"FPV({self.value:f}, {self.sort})"
+
+    def __abs__(self):
+        return FPV(abs(self.value), self.sort)
+
+    @normalize_types
+    @compare_sorts
+    def __truediv__(self, o):
+        try:
+            return FPV(self.value / o.value, self.sort)
+        except ZeroDivisionError:
+            if str(self.value * o.value)[0] == "-":
+                return FPV(float("-inf"), self.sort)
+            return FPV(float("inf"), self.sort)
+
+    @normalize_types
+    @compare_sorts
+    def __ge__(self, o):
+        return self.value >= o.value
+
+    @normalize_types
+    @compare_sorts
+    def __sub__(self, o):
+        return FPV(self.value - o.value, self.sort)
+
+    @normalize_types
+    @compare_sorts
+    def __rmod__(self, o):
+        return FPV(o.value % self.value, self.sort)
+
+    @normalize_types
+    @compare_sorts
+    def __gt__(self, o):
+        return self.value > o.value
+
+    def __init__(self, value, sort):
+        if not isinstance(value, float) or sort not in {FSORT_FLOAT, FSORT_DOUBLE}:
+            raise ClaripyOperationError("FPV needs a sort (FSORT_FLOAT or FSORT_DOUBLE) and a float value")
+
+        self.value = value
+        self.sort = sort
+
+    @normalize_types
+    @compare_sorts
+    def __mod__(self, o):
+        return FPV(self.value % o.value, self.sort)
 
     #
     # Boolean stuff
@@ -150,6 +157,12 @@ class FPV(BackendObject):
     def __eq__(self, o):
         return self.value == o.value
 
+    def __hash__(self):
+        return hash((self.value, self.sort))
+
+    def __neg__(self):
+        return FPV(-self.value, self.sort)
+
     @normalize_types
     @compare_sorts
     def __ne__(self, o):
@@ -157,26 +170,13 @@ class FPV(BackendObject):
 
     @normalize_types
     @compare_sorts
-    def __lt__(self, o):
-        return self.value < o.value
-
-    @normalize_types
-    @compare_sorts
-    def __gt__(self, o):
-        return self.value > o.value
+    def __rmul__(self, o):
+        return FPV(o.value * self.value, self.sort)
 
     @normalize_types
     @compare_sorts
     def __le__(self, o):
         return self.value <= o.value
-
-    @normalize_types
-    @compare_sorts
-    def __ge__(self, o):
-        return self.value >= o.value
-
-    def __repr__(self):
-        return f"FPV({self.value:f}, {self.sort})"
 
 
 def fpToFP(a1, a2, a3=None):
