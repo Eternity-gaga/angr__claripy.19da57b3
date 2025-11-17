@@ -1415,10 +1415,10 @@ class StridedInterval(BackendObject):
         """
 
         if a.is_integer and a.lower_bound == 0:
+            card_self = StridedInterval._wrapped_cardinality(a.lower_bound, a.upper_bound, a.bits)
+        else:
             # Special case: if `a` or `b` is a zero
             card_self = 0
-        else:
-            card_self = StridedInterval._wrapped_cardinality(a.lower_bound, a.upper_bound, a.bits)
 
         if b.is_integer and b.lower_bound == 0:
             # Special case: if `a` or `b` is a zero
