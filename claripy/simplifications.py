@@ -315,8 +315,7 @@ def ne_simplifier(a, b):
 
 
 def ge_simplifier(a, b):
-    # ZeroExt/Concat and comparing against a constant
-    simp = zeroext_comparing_against_simplifier(operator.__ge__, a, b)
+    simp = zeroext_comparing_against_simplifier(operator.__le__, a, b)
     if simp is not None:
         return simp
     return None
