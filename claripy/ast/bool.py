@@ -108,12 +108,6 @@ def If(cond, true_value, false_value):
         args[0] = BoolV(args[0])
 
     ty = None
-    if isinstance(args[1], Base):
-        ty = type(args[1])
-    elif isinstance(args[2], Base):
-        ty = type(args[2])
-    else:
-        raise ClaripyTypeError("true/false clause of If must have bearable types")
 
     if isinstance(args[1], Bits) and isinstance(args[2], Bits) and args[1].length != args[2].length:
         raise ClaripyTypeError("sized arguments to If must have the same length")
@@ -138,10 +132,6 @@ def If(cond, true_value, false_value):
 
     if isinstance(args[1], Base) and args[1].op == "If" and args[1].args[0] is args[0]:
         return If(args[0], args[1].args[1], args[2])
-    if isinstance(args[1], Base) and args[1].op == "If" and args[1].args[0] is Not(args[0]):
-        return If(args[0], args[1].args[2], args[2])
-    if isinstance(args[2], Base) and args[2].op == "If" and args[2].args[0] is args[0]:
-        return If(args[0], args[1], args[2].args[2])
     if isinstance(args[2], Base) and args[2].op == "If" and args[2].args[0] is Not(args[0]):
         return If(args[0], args[1], args[2].args[1])
 
