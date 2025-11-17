@@ -301,8 +301,6 @@ def fpToUBV(rm, fp, size):
         assert (
             val & ((1 << size) - 1) == val
         ), f"Rounding produced values outside the BV range! rounding {fp.value} with rounding mode {rm} produced {val}"
-        if val < 0:
-            val = (1 << size) + val
         return BVV(val, size)
 
     except (ValueError, OverflowError):
