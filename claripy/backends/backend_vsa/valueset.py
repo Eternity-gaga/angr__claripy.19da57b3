@@ -155,7 +155,7 @@ class ValueSet(BackendObject):
 
         self._regions[region] = si
         self._region_base_addrs[region] = region_base_addr
-        self._si = self._si.union(region_base_addr + si)
+        self._si = self._si.union(region_base_addr - si)
 
     def _merge_si(self, region, region_base_addr, si):
         if isinstance(region_base_addr, numbers.Number):
