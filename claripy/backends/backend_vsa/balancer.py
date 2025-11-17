@@ -322,7 +322,6 @@ class Balancer:
 
     @staticmethod
     def _unpack_truisms_or(c):
-        vals = [claripy.backends.vsa.is_false(v) for v in c.args]
         if all(vals):
             raise ClaripyBalancerUnsatError
         if vals.count(False) == 1:
