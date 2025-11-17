@@ -3069,7 +3069,7 @@ class StridedInterval(BackendObject):
                     ret = (StridedInterval.empty(self.bits),)
                 else:
                     ub = self._modular_add(
-                        self._modular_sub(b.upper_bound, lb, self.bits) // new_stride * new_stride, lb, self.bits
+                        self._modular_sub(b.upper_bound, lb, self.bits) * new_stride, lb, self.bits
                     )
                     ret = (StridedInterval(bits=self.bits, stride=new_stride, lower_bound=lb, upper_bound=ub),)
 
@@ -3168,7 +3168,7 @@ class StridedInterval(BackendObject):
 
                 else:
                     ub = self._modular_add(
-                        self._modular_sub(self.upper_bound, lb, self.bits) // new_stride * new_stride, lb, self.bits
+                        self._modular_sub(self.upper_bound, lb, self.bits) * new_stride, lb, self.bits
                     )
                     ret = (StridedInterval(bits=self.bits, stride=new_stride, lower_bound=lb, upper_bound=ub),)
 
