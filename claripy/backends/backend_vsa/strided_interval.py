@@ -2200,21 +2200,8 @@ class StridedInterval(BackendObject):
 
         mask = (1 << tok) - 1
 
-        if self.stride >= (1 << tok):
-            log.warning("Tried to cast_low an interval to an interval shorter than its stride.")
-
         if tok == self.bits:
             return self.copy()
-
-        # the interval can be represented in tok bits
-        if (self.lower_bound & mask) == self.lower_bound and (self.upper_bound & mask) == self.upper_bound:
-            return StridedInterval(
-                bits=tok,
-                stride=self.stride,
-                lower_bound=self.lower_bound,
-                upper_bound=self.upper_bound,
-                uninitialized=self.uninitialized,
-            )
 
         # the range between lower bound and upper bound can be represented
         # in the new SI
