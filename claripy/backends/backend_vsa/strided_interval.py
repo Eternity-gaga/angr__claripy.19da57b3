@@ -2818,8 +2818,6 @@ class StridedInterval(BackendObject):
         :param b: second integer
         :return: x,y and the GCD of a and b
         """
-        if b == 0:
-            return (1, 0, a)
         x0, y0, d = StridedInterval.extended_euclid(b, a % b)
         x, y = y0, x0 - (a // b) * y0
         return x, y, d
