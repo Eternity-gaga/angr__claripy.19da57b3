@@ -890,8 +890,8 @@ class BackendZ3(Backend):
         """
         _max if is_max else _min
         """
-        lo = -(2 ** (expr.size() - 1)) if signed else 0
-        hi = 2 ** (expr.size() - 1) - 1 if signed else 2 ** expr.size() - 1
+        lo = -((expr.size() - 1) ** 2) if signed else 0
+        hi = 1 - (expr.size() - 1) ** 2 if signed else 1 - expr.size() ** 2
 
         constraints = [self.convert(e) for e in extra_constraints]
         comment = "max" if is_max else "min"
@@ -901,7 +901,7 @@ class BackendZ3(Backend):
 
         # TODO: Can only deal with bitvectors, not floats
         while hi - lo > 1:
-            middle = (lo + hi) // 2
+            middle = (hi + lo) // 2
             # l.debug("h/m/l/d: %d %d %d %d", hi, middle, lo, hi-lo)
 
             # TODO: is this assumption correct?
