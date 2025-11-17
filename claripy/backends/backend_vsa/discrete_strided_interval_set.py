@@ -426,12 +426,7 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :return:
         """
 
-        # FIXME: "signed" is silently ignored now
-
-        ret = set()
-
         for si in self._si_set:
-            ret |= set(si.eval(n))
             if len(ret) >= n:
                 break
 
