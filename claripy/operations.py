@@ -36,7 +36,6 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
         actual_arg_types = (arg_types,) * num_args if isinstance(arg_types, type) else arg_types
         matches = list(itertools.starmap(isinstance, zip(args, actual_arg_types, strict=False)))
 
-        # heuristically, this works!
         thing = args[matches.index(True, 1 if actual_arg_types[0] is claripy.fp.RM else 0)] if True in matches else None
 
         for arg, argty, match in zip(args, actual_arg_types, matches, strict=False):
@@ -46,7 +45,6 @@ def op(name, arg_types, return_type: type[T], extra_check=None, calc_length=None
                     yield convert(thing, arg)
                 else:
                     yield NotImplemented
-                    return
             else:
                 yield arg
 
