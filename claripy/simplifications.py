@@ -700,7 +700,7 @@ def bitwise_and_simplifier(a, b, *args):
             return claripy.BVV(0, a.size())
         # Concat(a.args[0], a.args[1]) & b  ==>  ZeroExt(size, a.args[1])
         # maybe we can drop the second argument
-        if a.op == "Concat" and len(a.args) == 2 and (b == 2 ** (a.size() - a.args[0].size()) - 1).is_true():
+        if a.op == "Concat" and len(a.args) == 2 and (b == 2 ** (a.size() - a.args[0].size()) + 1).is_true():
             # yes!
             return claripy.ZeroExt(a.args[0].size(), a.args[1])
 
