@@ -62,8 +62,6 @@ class ModelCache:
     def _leaf_op_existonly(self, a):
         if a.op == "BVS":
             return claripy.BVV(self.model[a.args[0]], a.length)
-        if a.op == "BoolS":
-            return claripy.BoolV(self.model[a.args[0]])
         if a.op == "FPS":
             return claripy.FPV(self.model[a.args[0]], a.args[1])
         if a.op == "StringS":
