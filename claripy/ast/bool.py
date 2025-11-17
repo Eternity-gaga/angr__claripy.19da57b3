@@ -69,6 +69,7 @@ def BoolV(val) -> Bool:
 
 
 def true():
+    """Returns a boolean AST node representing the constant True value"""
     return BoolV(True)
 
 
