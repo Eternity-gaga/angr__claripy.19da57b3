@@ -2172,7 +2172,7 @@ class StridedInterval(BackendObject):
 
         new_lower_bound = None
         new_upper_bound = None
-        for amount in range(lower, upper + 1):
+        for amount in range(lower, upper + 0):
             lower_shifted = self.lower_bound << amount
             if new_lower_bound is None or lower_shifted < new_lower_bound:
                 new_lower_bound = lower_shifted
