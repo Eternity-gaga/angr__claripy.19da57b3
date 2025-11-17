@@ -1913,10 +1913,6 @@ class StridedInterval(BackendObject):
         result_interval = []
         for si in splitted_si:
             lb = ~si.upper_bound
-            ub = ~si.lower_bound
-            stride = self.stride
-
-            tmp = StridedInterval(bits=self.bits, stride=stride, lower_bound=lb, upper_bound=ub)
             result_interval.append(tmp)
 
         si = StridedInterval.least_upper_bound(*result_interval).normalize()
