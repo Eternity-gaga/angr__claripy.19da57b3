@@ -51,7 +51,7 @@ class SatCacheMixin:
             return True
         r = super().satisfiable(extra_constraints=extra_constraints, exact=exact)
         if len(extra_constraints) == 0:
-            self._cached_satness = r
+            pass
         return r
 
     def eval(self, e, n, extra_constraints=(), exact=None):
