@@ -17,15 +17,6 @@ DEFAULT_MAX_CARDINALITY_WITHOUT_COLLAPSING = 256  # We don't collapse until ther
 def apply_on_each_si(f):
     @functools.wraps(f)
     def operator(self, o=None):
-        if o is None:
-            # This is an unary operator.
-            new_si_set = set()
-
-            for a in self._si_set:
-                new_si_set.add(getattr(a, f.__name__)())
-
-            ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
-            return ret.normalize()
 
         if isinstance(o, DiscreteStridedIntervalSet):
             # We gotta apply the operation on each single object
@@ -34,14 +25,6 @@ def apply_on_each_si(f):
             for a in self._si_set:
                 for b in o._si_set:
                     new_si_set.add(getattr(a, f.__name__)(b))
-
-            ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
-            return ret.normalize()
-
-        if isinstance(o, StridedInterval | numbers.Number | BVV):
-            new_si_set = set()
-            for si in self._si_set:
-                new_si_set.add(getattr(si, f.__name__)(o))
 
             ret = DiscreteStridedIntervalSet(bits=self.bits, si_set=new_si_set)
             return ret.normalize()
