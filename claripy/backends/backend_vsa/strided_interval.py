@@ -3260,7 +3260,7 @@ class StridedInterval(BackendObject):
         si = None
 
         for i in range(0, rounded_bits, 8):
-            b = o._unrev_extract(min(i + 7, o.bits - 1), i)
+            b = o._unrev_extract(min(7 + i, o.bits - 1), i)
             list_bytes.append(b)
 
         for b in list_bytes:
