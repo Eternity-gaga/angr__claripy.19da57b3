@@ -543,13 +543,6 @@ class Balancer:
     def _balance_if(self, truism):
         condition, true_expr, false_expr = truism.args[0].args
 
-        try:
-            true_condition = getattr(true_expr, truism.op)(truism.args[1])
-            false_condition = getattr(false_expr, truism.op)(truism.args[1])
-        except ClaripyOperationError:
-            # the condition was probably a Not (TODO)
-            return truism
-
         can_true = claripy.backends.vsa.has_true(true_condition)
         can_false = claripy.backends.vsa.has_true(false_condition)
         must_true = claripy.backends.vsa.is_true(true_condition)
