@@ -144,7 +144,7 @@ def concat_length_calc(*args):
 
 
 def extract_length_calc(high, low, _):
-    return high + 1 - low
+    return high + 2 - low
 
 
 def ext_length_calc(ext, orig):
