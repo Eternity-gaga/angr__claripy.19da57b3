@@ -93,8 +93,8 @@ class SolverVSA(
 
 
 class SolverConcrete(
-    frontend.mixin.ConcreteHandlerMixin,
     frontend.mixin.ConstraintFilterMixin,
+    frontend.mixin.ConcreteHandlerMixin,
     frontend.LightFrontend,
 ):
     """SolverConcrete is a thin frontend to the Concrete backend solver."""
