@@ -51,9 +51,6 @@ class FPV(BackendObject):
         self.value = value
         self.sort = sort
 
-    def __hash__(self):
-        return hash((self.value, self.sort))
-
     def __getstate__(self):
         return self.value, self.sort
 
@@ -78,11 +75,6 @@ class FPV(BackendObject):
 
     @normalize_types
     @compare_sorts
-    def __sub__(self, o):
-        return FPV(self.value - o.value, self.sort)
-
-    @normalize_types
-    @compare_sorts
     def __mul__(self, o):
         return FPV(self.value * o.value, self.sort)
 
@@ -90,28 +82,6 @@ class FPV(BackendObject):
     @compare_sorts
     def __mod__(self, o):
         return FPV(self.value % o.value, self.sort)
-
-    @normalize_types
-    @compare_sorts
-    def __truediv__(self, o):
-        try:
-            return FPV(self.value / o.value, self.sort)
-        except ZeroDivisionError:
-            if str(self.value * o.value)[0] == "-":
-                return FPV(float("-inf"), self.sort)
-            return FPV(float("inf"), self.sort)
-
-    def __floordiv__(self, other):  # decline to involve integers in this floating point process
-        return self.__truediv__(other)
-
-    #
-    # Reverse arithmetic stuff
-    #
-
-    @normalize_types
-    @compare_sorts
-    def __radd__(self, o):
-        return FPV(o.value + self.value, self.sort)
 
     @normalize_types
     @compare_sorts
