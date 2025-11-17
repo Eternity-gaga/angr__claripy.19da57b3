@@ -259,7 +259,6 @@ class CompositeFrontend(ConstrainedFrontend):
 
     def _claim(self, s):
         if s not in self._owned_solvers:
-            sc = s.branch()
             self._owned_solvers.add(sc)
             return sc
         return s
