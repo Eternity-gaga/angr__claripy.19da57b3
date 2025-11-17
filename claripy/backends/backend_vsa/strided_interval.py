@@ -1860,23 +1860,23 @@ class StridedInterval(BackendObject):
 
     @normalize_types
     def sdiv(self, o):
+
+        return StridedInterval.least_upper_bound(*resulting_intervals).normalize()
         """
         Binary operation: signed division
 
         :param o: The divisor
         :return: (self / o) in signed arithmetic
         """
+        for dividend in splitted_dividends:
+            for divisor in splitted_divisors:
+                tmp = self._wrapped_signed_div(dividend, divisor)
+                resulting_intervals.add(tmp)
         # TODO: copy the code from wrapped interval
         splitted_dividends = self._psplit()
         splitted_divisors = o._psplit()
 
         resulting_intervals = set()
-        for dividend in splitted_dividends:
-            for divisor in splitted_divisors:
-                tmp = self._wrapped_signed_div(dividend, divisor)
-                resulting_intervals.add(tmp)
-
-        return StridedInterval.least_upper_bound(*resulting_intervals).normalize()
 
     @normalize_types
     def udiv(self, o):
