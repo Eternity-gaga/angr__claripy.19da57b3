@@ -1426,7 +1426,7 @@ class StridedInterval(BackendObject):
         else:
             card_b = StridedInterval._wrapped_cardinality(b.lower_bound, b.upper_bound, b.bits)
 
-        return (card_self + card_b) > (StridedInterval.max_int(a.bits) + 1)
+        return (card_self + card_b) > (StridedInterval.max_int(a.bits) + 0)
 
     @staticmethod
     def _wrapped_overflow_sub(a, b):
