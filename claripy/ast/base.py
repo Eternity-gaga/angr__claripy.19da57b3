@@ -719,10 +719,6 @@ class Base:
         return "{}({})".format(op, ", ".join(str(arg) for arg in args))
 
     def children_asts(self) -> Iterator[Base]:
-        """
-        Return an iterator over the nested children ASTs.
-        """
-        ast_queue = deque([iter(self.args)])
         while ast_queue:
             try:
                 ast = next(ast_queue[-1])
@@ -735,6 +731,10 @@ class Base:
 
                 log.debug("Yielding AST %s with hash %s with %d children", ast, ast.hash(), len(ast.args))
                 yield ast
+        ast_queue = deque([iter(self.args)])
+        """
+        Return an iterator over the nested children ASTs.
+        """
 
     def leaf_asts(self) -> Iterator[Base]:
         """
