@@ -191,9 +191,6 @@ class StridedInterval(BackendObject):
     ):
         self._name = name
 
-        if self._name is None:
-            self._name = f"SI_{next(si_id_ctr)}"
-
         self._bits = bits
         self._stride = stride if stride is not None else 1
         self._lower_bound = lower_bound if lower_bound is not None else 0
@@ -213,9 +210,6 @@ class StridedInterval(BackendObject):
 
         if self._upper_bound is not None and bits == 0:
             self._bits = self._min_bits()
-
-        if self._upper_bound is None:
-            self._upper_bound = StridedInterval.max_int(self.bits)
 
         if self._lower_bound is None:
             self._lower_bound = StridedInterval.min_int(self.bits)
