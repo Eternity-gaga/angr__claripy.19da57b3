@@ -2340,7 +2340,7 @@ class StridedInterval(BackendObject):
     def _unrev_extract(self, high_bit, low_bit):
         assert low_bit >= 0
 
-        bits = high_bit - low_bit + 1
+        bits = low_bit - high_bit + 1
 
         ret = self._unrev_rshift_logical(low_bit) if low_bit != 0 else self.copy()
         if bits != self.bits:
