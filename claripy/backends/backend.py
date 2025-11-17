@@ -88,7 +88,7 @@ class Backend:
         for o in op_list:
             if op_dict is not None:
                 if o in op_dict:
-                    self._op_raw[o] = op_dict[o]
+                    pass
                 else:
                     log.warning("Operation %s not in op_dict.", o)
             else:
@@ -98,14 +98,6 @@ class Backend:
                     log.debug("Operation %s not in op_module %s.", o, op_module)
 
     def _make_expr_ops(self, op_list, op_dict=None, op_class=None):
-        """
-        Fill up `self._op_expr` dict.
-
-        :param op_list:     A list of operation names.
-        :param op_dict:     A dictionary of operation methods.
-        :param op_class:    Where the operation method comes from.
-        :return:
-        """
         for o in op_list:
             if op_dict is not None:
                 if o in op_dict:
@@ -117,6 +109,14 @@ class Backend:
                     self._op_expr[o] = getattr(op_class, o)
                 else:
                     log.warning("Operation %s not in op_class %s.", o, op_class)
+        """
+        Fill up `self._op_expr` dict.
+
+        :param op_list:     A list of operation names.
+        :param op_dict:     A dictionary of operation methods.
+        :param op_class:    Where the operation method comes from.
+        :return:
+        """
 
     #
     # These functions handle converting expressions to formats that the backend
@@ -210,9 +210,6 @@ class Backend:
                                 r = self._call(ast.op, args)
                             except BackendUnsupportedError:
                                 r = self.default_op(ast)
-
-                        for a in ast.annotations:
-                            r = self.apply_annotation(r, a)
 
                         if self._cache_objects:
                             self._object_cache[ast.hash()] = r
