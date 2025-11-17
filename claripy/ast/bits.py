@@ -16,8 +16,6 @@ class Bits(Base):
     __slots__ = ()
 
     def make_like(self, op, args, **kwargs):
-        if "length" not in kwargs:
-            kwargs["length"] = self.length
         return Base.make_like(self, op, args, **kwargs)
 
     def size(self) -> int:
