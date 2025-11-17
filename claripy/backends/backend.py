@@ -211,9 +211,6 @@ class Backend:
                             except BackendUnsupportedError:
                                 r = self.default_op(ast)
 
-                        for a in ast.annotations:
-                            r = self.apply_annotation(r, a)
-
                         if self._cache_objects:
                             self._object_cache[ast.hash()] = r
 
@@ -263,14 +260,14 @@ class Backend:
             # the raw ops don't get the model, cause, for example, Z3 stuff can't take it
             obj = self._op_raw[op](*args)
         elif not op.startswith("__"):
-            log.debug("backend has no operation %s", op)
-            raise BackendUnsupportedError
-        else:
             obj = NotImplemented
 
             # first, try the operation with the first guy
             with suppress(TypeError, ValueError):
                 obj = getattr(operator, op)(*args)
+        else:
+            log.debug("backend has no operation %s", op)
+            raise BackendUnsupportedError
 
         if obj is NotImplemented:
             log.debug("received NotImplemented in %s.call() for operation %s", self, op)
@@ -328,8 +325,6 @@ class Backend:
             )
             if len(extra_constraints) == 0:  # Only update cache when we have no extra constraints
                 self._true_cache[e.hash()] = t
-                if t is True:
-                    self._false_cache[e.hash()] = False
             return t
 
     def is_false(self, e, extra_constraints=(), solver=None, model_callback=None):  # pylint:disable=unused-argument
