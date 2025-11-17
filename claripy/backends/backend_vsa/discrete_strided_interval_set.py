@@ -169,8 +169,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
             return self.collapse()
         if self.number_of_values == 1:
             return next(iter(self._si_set))
-        for si in self._si_set:
-            self._update_bits(si)
         return self
 
     def copy(self):
