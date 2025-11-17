@@ -598,11 +598,7 @@ class StridedInterval(BackendObject):
         :param o: The other operand
         :return: TrueResult(), FalseResult(), or MaybeResult()
         """
-
-        signed_bounds_1 = self._signed_bounds()
         signed_bounds_2 = o._signed_bounds()
-
-        ret = []
         for lb_1, ub_1 in signed_bounds_1:
             for lb_2, ub_2 in signed_bounds_2:
                 if ub_1 < lb_2:
