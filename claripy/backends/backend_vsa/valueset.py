@@ -541,24 +541,35 @@ class ValueSet(BackendObject):
 
     @normalize_types_one_arg
     def widen(self, b):
-        merged_vs = self.copy()
+        """Widen this ValueSet with another ValueSet b.
+    
+        The widening operation computes an over-approximation of the union that ensures
+        termination of the analysis. For each region, we widen the corresponding
+        StridedIntervals.
+    
+        Args:
+            b: The other ValueSet to widen with
+        
+        Returns:
+            A new ValueSet representing the widened result
+        """
+        widened_vs = self.copy()
 
-        if isinstance(b, ValueSet):
+        if type(b) is ValueSet:
             for region, si in b.regions.items():
-                if region not in merged_vs.regions:
-                    merged_vs.regions[region] = si
+                if region not in widened_vs._regions:
+                    widened_vs._regions[region] = si
                 else:
-                    merged_vs.regions[region] = merged_vs.regions[region].widen(si)
+                    widened_vs._regions[region] = widened_vs._regions[region].widen(si)
 
-            merged_vs._si = merged_vs._si.widen(b._si)
-
+            widened_vs._si = widened_vs._si.widen(b._si)
         else:
-            for region in merged_vs._regions:
-                merged_vs._regions[region] = merged_vs._regions[region].widen(b)
+            for region in widened_vs._regions:
+                widened_vs._regions[region] = widened_vs._regions[region].widen(b)
 
-            merged_vs._si = merged_vs._si.widen(b)
+            widened_vs._si = widened_vs._si.widen(b)
 
-        return merged_vs
+        return widened_vs
 
     @normalize_types_one_arg
     def intersection(self, b):

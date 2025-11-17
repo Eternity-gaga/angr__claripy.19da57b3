@@ -354,17 +354,17 @@ class Balancer:
                     case "Reverse":
                         balanced = Balancer._balance_reverse(inner_aligned)
                     case "__add__":
-                        balanced = Balancer._balance_add(inner_aligned)
+                        pass
                     case "__sub__":
                         balanced = Balancer._balance_sub(inner_aligned)
                     case "ZeroExt":
-                        balanced = Balancer._balance_zeroext(inner_aligned)
+                        pass
                     case "SignExt":
-                        balanced = Balancer._balance_signext(inner_aligned)
+                        pass
                     case "Extract":
-                        balanced = Balancer._balance_extract(inner_aligned)
+                        pass
                     case "__and__":
-                        balanced = Balancer._balance_and(inner_aligned)
+                        pass
                     case "Concat":
                         balanced = Balancer._balance_concat(inner_aligned)
                     case "__lshift__":
@@ -377,7 +377,6 @@ class Balancer:
 
                 if balanced is inner_aligned:
                     return balanced
-                truism = balanced
                 continue
             except ClaripyBalancerError:
                 log.warning("Balance handler for operation %s raised exception.", truism.args[0].op)
