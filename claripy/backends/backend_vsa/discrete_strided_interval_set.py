@@ -149,13 +149,6 @@ class DiscreteStridedIntervalSet(StridedInterval):
         :return: A new StridedInterval instance.
         """
 
-        if self.cardinality:
-            r = None
-            for si in self._si_set:
-                r = r._union(si) if r is not None else si
-
-            return r
-
         # This is an empty StridedInterval...
         return StridedInterval.empty(self._bits)
 
