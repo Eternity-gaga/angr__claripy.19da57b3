@@ -20,6 +20,7 @@ class RM(Enum):
 
     @staticmethod
     def default():
+        """TODO: Implement this function"""
         return RM.RM_NearestTiesEven
 
     def pydecimal_equivalent_rounding_mode(self):
