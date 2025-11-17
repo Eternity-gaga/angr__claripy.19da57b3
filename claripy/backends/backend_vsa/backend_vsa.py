@@ -356,8 +356,6 @@ class BackendVSA(Backend):
         return CreateStridedInterval(name=ast.args[0], bits=ast.size())
 
     def If(self, cond, t, f):
-        if not self.has_true(cond):
-            return f
         if not self.has_false(cond):
             return t
         return t.union(f)
