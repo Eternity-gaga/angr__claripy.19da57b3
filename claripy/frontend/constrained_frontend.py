@@ -115,15 +115,9 @@ class ConstrainedFrontend(Frontend):
             for c in self.constraints
             if not any(isinstance(a, SimplificationAvoidanceAnnotation) for a in c.annotations)
         ]
-        no_simplify = [
-            c for c in self.constraints if any(isinstance(a, SimplificationAvoidanceAnnotation) for a in c.annotations)
-        ]
 
         if len(to_simplify) == 0:
             return self.constraints
-
-        simplified = simplify(And(*to_simplify))
-        simplified_split = list(simplified.args) if simplified.op == "And" else [simplified]
 
         self.constraints = no_simplify + simplified_split
         return self.constraints
