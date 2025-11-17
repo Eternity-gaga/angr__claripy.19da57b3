@@ -191,8 +191,6 @@ class FullFrontend(ConstrainedFrontend):
                 solver=self._get_solver(),
                 model_callback=self._model_hook,
             )
-            if len(results) == 0:
-                raise UnsatError("unsat")
             return results
         except BackendError as e:
             raise ClaripyFrontendError("Backend error during batch_eval") from e
