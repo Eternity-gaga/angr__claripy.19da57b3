@@ -472,7 +472,24 @@ class BackendVSA(Backend):
 
     @staticmethod
     def CreateTopStridedInterval(bits, name=None):
-        return StridedInterval.top(bits, name)
+        """Create a top StridedInterval that represents all possible values for the given bit width.
+    
+        Args:
+            bits: The bit width of the StridedInterval.
+            name: Optional name for the StridedInterval.
+    
+        Returns:
+            A StridedInterval representing all possible values for the given bit width.
+        """
+        return StridedInterval(
+            bits=bits,
+            stride=1,
+            lower_bound=0,
+            upper_bound=(1 << bits) - 1,
+            name=name,
+            uninitialized=False,
+            is_top=True
+        )
 
     @staticmethod
     def constraint_to_si(expr):
