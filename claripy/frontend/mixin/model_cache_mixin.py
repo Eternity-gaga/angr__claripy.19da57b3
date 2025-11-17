@@ -17,14 +17,6 @@ class ModelCache:
         self.replacements = {}
         self.constraint_only_replacements = {}
 
-    def __hash__(self):
-        if not hasattr(self, "_hash"):
-            self._hash = hash(frozenset(self.model.items()))  # pylint:disable=attribute-defined-outside-init
-        return self._hash
-
-    def __eq__(self, other):
-        return self.model == other.model
-
     def __getstate__(self):
         return (self.model,)
 
