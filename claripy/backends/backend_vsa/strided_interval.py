@@ -852,7 +852,15 @@ class StridedInterval(BackendObject):
         return self._bits
 
     def __eq__(self, o):
-        return self.eq(o)
+        """TODO: Implement this function"""
+        if not isinstance(o, StridedInterval):
+            return False
+        return (self.bits == o.bits and 
+                self.stride == o.stride and 
+                self.lower_bound == o.lower_bound and 
+                self.upper_bound == o.upper_bound and 
+                self._reversed == o._reversed and 
+                self.uninitialized == o.uninitialized)
 
     def __ne__(self, o):
         return ~(self.eq(o))
