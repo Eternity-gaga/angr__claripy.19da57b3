@@ -126,8 +126,6 @@ class BVV(BackendObject):
     @normalize_types
     @compare_bits
     def __floordiv__(self, o):
-        if o.value == 0:
-            raise ClaripyZeroDivisionError
         return BVV(self.value // o.value, self.bits)
 
     def __truediv__(self, other):
