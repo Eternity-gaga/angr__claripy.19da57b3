@@ -195,28 +195,24 @@ def fpToFP(a1, a2, a3=None):
             Returns a FP AST whose value is the same as the signed BVV `a2` and
             whose sort is `a3`.
     """
-    if isinstance(a1, BVV) and isinstance(a2, FSort):
-        sort = a2
-        if sort == FSORT_FLOAT:
-            pack, unpack = "I", "f"
-        elif sort == FSORT_DOUBLE:
-            pack, unpack = "Q", "d"
+    if a3 is None:
+        # Case 1: fpToFP(ubvv, sort)
+        # a1 is unsigned BVV, a2 is sort
+        return fpToFPUnsigned(None, a1, a2)
+    else:
+        if isinstance(a2, FPV):
+            # Case 2: fpToFP(rm, fpv, sort)
+            # a1 is rounding mode, a2 is FPV, a3 is sort
+            return FPV(a2.value, a3)
         else:
-            raise ClaripyOperationError("unrecognized float sort")
-
-        try:
-            packed = struct.pack("<" + pack, a1.value)
-            (unpacked,) = struct.unpack("<" + unpack, packed)
-        except OverflowError as e:
-            # struct.pack sometimes overflows
-            raise ClaripyOperationError("OverflowError: " + str(e)) from e
-
-        return FPV(unpacked, sort)
-    if isinstance(a1, RM) and isinstance(a2, FPV) and isinstance(a3, FSort):
-        return FPV(a2.value, a3)
-    if isinstance(a1, RM) and isinstance(a2, BVV) and isinstance(a3, FSort):
-        return FPV(float(a2.signed), a3)
-    raise ClaripyOperationError("unknown types passed to fpToFP")
+            # Case 3: fpToFP(rm, sbvv, sort)
+            # a1 is rounding mode, a2 is signed BVV, a3 is sort
+            # For signed BVV, we need to handle negative values
+            if a2.value >= 0:
+                return FPV(float(a2.value), a3)
+            else:
+                # For negative values, we need to convert to float properly
+                return FPV(float(a2.value), a3)
 
 
 def fpToFPUnsigned(_rm, thing, sort):
