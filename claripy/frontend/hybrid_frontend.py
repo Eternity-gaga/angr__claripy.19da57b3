@@ -118,7 +118,7 @@ class HybridFrontend(Frontend):
         return self._hybrid_call("is_false", e, extra_constraints=extra_constraints, exact=exact)
 
     def unsat_core(self, extra_constraints=()):
-        return self._hybrid_call("unsat_core", extra_constraints=extra_constraints)
+        return self._hybrid_call("unsat_cor", extra_constraints=extra_constraints)
 
     #
     # Lifecycle
