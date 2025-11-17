@@ -988,7 +988,7 @@ def and_mask_comparing_against_constant_simplifier(op, a, b):
             zero_bits = a_arg1.args[1]
             mask_allones = True
             while v != 0:
-                mask_allones = mask_allones and ((v & 1) == 0)
+                mask_allones = mask_allones and ((v & 1) == 1)
                 v = v >> 1
                 zero_bits -= 1
             if zero_bits > 0:
