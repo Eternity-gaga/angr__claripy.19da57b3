@@ -239,261 +239,19 @@ class SmartLRUCache(LRUCache):
 class BackendZ3(Backend):
     _split_on = ("And", "Or")
 
-    def __init__(self, reuse_z3_solver=None, ast_cache_size=10000):
-        Backend.__init__(self, solver_required=True)
-
-        # Per-thread Z3 solver
-        # This setting is treated as a global setting and is not supposed to be changed during runtime, unless you know
-        # what you are doing.
-        if reuse_z3_solver is None:
-            reuse_z3_solver = os.environ.get("REUSE_Z3_SOLVER", "False").lower() in {"1", "true", "yes", "y"}
-        self.reuse_z3_solver = reuse_z3_solver
-
-        self._ast_cache_size = ast_cache_size
-
-        # and the operations
-        all_ops = backend_fp_operations | backend_operations
-        all_ops |= backend_strings_operations - {"StrIsDigit"}
-        for o in all_ops - {"BVV", "BoolV", "FPV", "FPS", "BitVec", "StringV"}:
-            self._op_raw[o] = getattr(self, "_op_raw_" + o)
-        self._op_raw["Xor"] = self._op_raw_Xor
-
-        self._op_raw["__ge__"] = self._op_raw_UGE
-        self._op_raw["__gt__"] = self._op_raw_UGT
-        self._op_raw["__le__"] = self._op_raw_ULE
-        self._op_raw["__lt__"] = self._op_raw_ULT
-
-        self._op_raw["Reverse"] = self._op_raw_Reverse
-        self._op_raw["fpToSBV"] = self._op_raw_fpToSBV
-        self._op_raw["fpToUBV"] = self._op_raw_fpToUBV
-
-        self._op_expr["BVS"] = self.BVS
-        self._op_expr["BVV"] = self.BVV
-        self._op_expr["FPV"] = self.FPV
-        self._op_expr["FPS"] = self.FPS
-        self._op_expr["BoolV"] = self.BoolV
-        self._op_expr["BoolS"] = self.BoolS
-        self._op_expr["StringV"] = self.StringV
-        self._op_expr["StringS"] = self.StringS
-
-        self._op_raw["__floordiv__"] = self._op_div
-        self._op_raw["__mod__"] = self._op_mod
-
-        # reduceable
-        self._op_raw["__add__"] = self._op_add
-        self._op_raw["__sub__"] = self._op_sub
-        self._op_raw["__mul__"] = self._op_mul
-        self._op_raw["__or__"] = self._op_or
-        self._op_raw["__xor__"] = self._op_xor
-        self._op_raw["__and__"] = self._op_and
-
-        self.solve_count = 0
-
-    # This is necessary to be able to carry over annotations when round-tripping through Z3
-    @property
-    def bvs_annotations(self) -> dict[bytes, tuple[Annotation, ...]]:
-        if not hasattr(self._tls, "bvs_annotations"):
-            self._tls.bvs_annotations = {}
-        return self._tls.bvs_annotations
-
-    @property
-    def _c_uint64_p(self):
-        try:
-            return self._tls.c_uint64_p
-        except AttributeError:
-            # a pointer to get values out of Z3
-            self._tls.c_uint64_p = ctypes.pointer(ctypes.c_uint64())
-
-            return self._tls.c_uint64_p
-
-    @property
-    def _context(self):
-        try:
-            return self._tls.context
-        except AttributeError:
-            main_thread = threading.current_thread() == threading.main_thread()
-            self._tls.context = z3.Context() if not main_thread else z3.main_ctx()
-            ALL_Z3_CONTEXTS.add(self._tls.context)
-            return self._tls.context
-
-    @property
-    def _boolref_tactics(self):
-        try:
-            return self._tls.boolref_tactics
-        except AttributeError:
-            tactics = z3.Then(
-                z3.Tactic("simplify", ctx=self._context),
-                z3.Tactic("propagate-ineqs", ctx=self._context),
-                z3.Tactic("propagate-values", ctx=self._context),
-                z3.Tactic("unit-subsume-simplify", ctx=self._context),
-                z3.Tactic("aig", ctx=self._context),
-                ctx=self._context,
-            )
-            self._tls.boolref_tactics = tactics
-            return self._tls.boolref_tactics
-
-    @property
-    def _ast_cache(self):
-        try:
-            return self._tls.ast_cache
-        except AttributeError:
-            self._tls.ast_cache = SmartLRUCache(self._ast_cache_size, evict=self._pop_from_ast_cache)
-            return self._tls.ast_cache
-
-    @property
-    def _var_cache(self):
-        try:
-            return self._tls.var_cache
-        except AttributeError:
-            self._tls.var_cache = weakref.WeakValueDictionary()
-            return self._tls.var_cache
-
-    @property
-    def _sym_cache(self):
-        try:
-            return self._tls.sym_cache
-        except AttributeError:
-            self._tls.sym_cache = weakref.WeakValueDictionary()
-            return self._tls.sym_cache
-
-    def downsize(self):
-        Backend.downsize(self)
-
-        self._ast_cache.clear()
-        self._var_cache.clear()
-        self._sym_cache.clear()
-
-    def _name(self, o):  # pylint:disable=unused-argument
-        log.warning("BackendZ3.name() called. This is weird.")
-        raise BackendError("name is not implemented yet")
-
-    def _pop_from_ast_cache(self, _, tpl):
-        _, raw_ast = tpl
-        z3.Z3_dec_ref(self._context.ctx, raw_ast)
-
-    #
-    # Core creation methods
-    #
+    @staticmethod
+    @condom
+    def _op_raw_StrSubstr(start_idx, count, initial_string):
+        return z3.SubString(initial_string, z3.BV2Int(start_idx), z3.BV2Int(count))
 
     @condom
-    def BVS(self, ast):
-        name = ast._encoded_name
-        self.bvs_annotations[name] = ast.annotations
-        size = ast.size()
-        # TODO: Here we can use low level APIs because the check performed by the high level API always results in
-        #       the else branch of the check. This evidence although comes from the execution of the angr and claripy
-        #       test suite so I'm not sure if this assumption would hold on 100% of the cases
-        bv = z3.BitVecSortRef(z3.Z3_mk_bv_sort(self._context.ref(), size), self._context)
-        return z3.BitVecRef(
-            z3.Z3_mk_const(self._context.ref(), z3.to_symbol(name, self._context), bv.ast), self._context
-        )
-
-    @condom
-    def BVV(self, ast):
-        if ast.args[0] is None:
-            raise BackendError("Z3 can't handle empty BVVs")
-
-        size = ast.size()
-        # TODO: Here there is no need to use low level API since teh high level API just perform some conversions which
-        #       are mandatory to fix the types of the arguments requested by the low level API
-        return z3.BitVecVal(ast.args[0], size, ctx=self._context)
-
-    @condom
-    def FPS(self, ast):
-        sort_z3 = self._convert(ast.args[1])
-        # TODO: Here is safe to use low level API since the only condition the hig level API check is if the context is
-        #       None and this never happens here
-        return z3.FPRef(
-            z3.Z3_mk_const(self._context.ref(), z3.to_symbol(ast._encoded_name, self._context), sort_z3.ast),
-            self._context,
-        )
-
-    @condom
-    def FPV(self, ast):
-        val = str(ast.args[0])
-        sort = self._convert(ast.args[1])
-        if val in ("+oo", "+inf", "+Inf", "inf"):
-            return z3.FPNumRef(z3.Z3_mk_fpa_inf(sort.ctx_ref(), sort.ast, False), sort.ctx)
-        if val in ("-oo", "-inf", "-Inf"):
-            return z3.FPNumRef(z3.Z3_mk_fpa_inf(sort.ctx_ref(), sort.ast, True), sort.ctx)
-        if val in ("0.0", "+0.0"):
-            return z3.FPNumRef(z3.Z3_mk_fpa_zero(sort.ctx_ref(), sort.ast, False), sort.ctx)
-        if val == "-0.0":
-            return z3.FPNumRef(z3.Z3_mk_fpa_zero(sort.ctx_ref(), sort.ast, True), sort.ctx)
-        if val in ("NaN", "nan"):
-            return z3.FPNumRef(z3.Z3_mk_fpa_nan(sort.ctx_ref(), sort.ast), sort.ctx)
-        better_val = str(Decimal(ast.args[0]))
-        return z3.FPNumRef(z3.Z3_mk_numeral(self._context.ref(), better_val, sort.ast), self._context)
-
-    @condom
-    def BoolS(self, ast):
-        return z3.BoolRef(
-            z3.Z3_mk_const(
-                self._context.ref(), z3.to_symbol(ast._encoded_name, self._context), z3.BoolSort(self._context).ast
-            ),
-            self._context,
-        )
-
-    @condom
-    def BoolV(self, ast):  # pylint:disable=unused-argument
-        # TODO: Here the checks performed by the high level API are mandatory before calling the low level API
-        #       So we can keep the high level API call here
-        return z3.BoolVal(ast.args[0], ctx=self._context)
-
-    @condom
-    def StringV(self, ast):
-        return z3.StringVal(ast.args[0], ctx=self._context)
-
-    @condom
-    def StringS(self, ast):
-        return z3.String(ast.args[0], ctx=self._context)
-
-    #
-    # Conversions
-    #
-
-    @condom
-    def _convert(self, obj):  # pylint:disable=arguments-renamed
-        if isinstance(obj, FSort):
-            return z3.FPSortRef(z3.Z3_mk_fpa_sort(self._context.ref(), obj.exp, obj.mantissa), self._context)
-        if isinstance(obj, RM):
-            if obj == RM.RM_NearestTiesEven:
-                return z3.FPRMRef(z3.Z3_mk_fpa_round_nearest_ties_to_even(self._context.ref()), self._context)
-            if obj == RM.RM_NearestTiesAwayFromZero:
-                return z3.FPRMRef(z3.Z3_mk_fpa_round_nearest_ties_to_away(self._context.ref()), self._context)
-            if obj == RM.RM_TowardsPositiveInf:
-                return z3.FPRMRef(z3.Z3_mk_fpa_round_toward_positive(self._context.ref()), self._context)
-            if obj == RM.RM_TowardsNegativeInf:
-                return z3.FPRMRef(z3.Z3_mk_fpa_round_toward_negative(self._context.ref()), self._context)
-            if obj == RM.RM_TowardsZero:
-                return z3.FPRMRef(z3.Z3_mk_fpa_round_toward_zero(self._context.ref()), self._context)
-            raise BackendError("unrecognized rounding mode")
-        if obj is True:
-            return z3.BoolRef(z3.Z3_mk_true(self._context.ref()), self._context)
-        if obj is False:
-            return z3.BoolRef(z3.Z3_mk_false(self._context.ref()), self._context)
-        if isinstance(obj, numbers.Number | str) or (hasattr(obj, "__module__") and obj.__module__ in ("z3", "z3.z3")):
-            return obj
-        log.debug("BackendZ3 encountered unexpected type %s", type(obj))
-        raise BackendError(f"unexpected type {type(obj)} encountered in BackendZ3")
-
-    def call(self, *args, **kwargs):  # pylint;disable=arguments-renamed
-        return Backend.call(self, *args, **kwargs)
-
-    @condom
-    def _abstract(self, e):
-        return self._abstract_internal(e.ctx.ctx, e.ast)
+    def _op_raw_fpAbs(self, a):
+        return z3.FPRef(z3.Z3_mk_fpa_abs(self._context.ref(), a.as_ast()), self._context)
 
     @staticmethod
-    def _z3_ast_hash(ast):
-        """
-        This is a better hashing function for z3 Ast objects. Z3_get_ast_hash() creates too many hash collisions.
-
-        :param ast: A z3 Ast object.
-        :return:    An integer - the hash.
-        """
-
-        return ast.value
+    @condom
+    def _op_raw_ULT(a, b):
+        return z3.BoolRef(z3.Z3_mk_bvult(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
 
     def _abstract_internal(self, ctx, ast, split_on=None):
         h = self._z3_ast_hash(ast)
@@ -623,6 +381,640 @@ class BackendZ3(Backend):
         z3.Z3_inc_ref(ctx, ast)
         return a
 
+    def _op_raw_Not(self, a):
+        return z3.BoolRef(z3.Z3_mk_not(self._context.ref(), a.as_ast()), self._context)
+
+    @staticmethod
+    @condom
+    def _op_raw_SignExt(n, a):
+        return z3.BitVecRef(z3.Z3_mk_sign_ext(a.ctx_ref(), n, a.as_ast()), a.ctx)
+
+    #
+    # Conversions
+    #
+
+    @condom
+    def _convert(self, obj):  # pylint:disable=arguments-renamed
+        if isinstance(obj, FSort):
+            return z3.FPSortRef(z3.Z3_mk_fpa_sort(self._context.ref(), obj.exp, obj.mantissa), self._context)
+        if isinstance(obj, RM):
+            if obj == RM.RM_NearestTiesEven:
+                return z3.FPRMRef(z3.Z3_mk_fpa_round_nearest_ties_to_even(self._context.ref()), self._context)
+            if obj == RM.RM_NearestTiesAwayFromZero:
+                return z3.FPRMRef(z3.Z3_mk_fpa_round_nearest_ties_to_away(self._context.ref()), self._context)
+            if obj == RM.RM_TowardsPositiveInf:
+                return z3.FPRMRef(z3.Z3_mk_fpa_round_toward_positive(self._context.ref()), self._context)
+            if obj == RM.RM_TowardsNegativeInf:
+                return z3.FPRMRef(z3.Z3_mk_fpa_round_toward_negative(self._context.ref()), self._context)
+            if obj == RM.RM_TowardsZero:
+                return z3.FPRMRef(z3.Z3_mk_fpa_round_toward_zero(self._context.ref()), self._context)
+            raise BackendError("unrecognized rounding mode")
+        if obj is True:
+            return z3.BoolRef(z3.Z3_mk_true(self._context.ref()), self._context)
+        if obj is False:
+            return z3.BoolRef(z3.Z3_mk_false(self._context.ref()), self._context)
+        if isinstance(obj, numbers.Number | str) or (hasattr(obj, "__module__") and obj.__module__ in ("z3", "z3.z3")):
+            return obj
+        log.debug("BackendZ3 encountered unexpected type %s", type(obj))
+        raise BackendError(f"unexpected type {type(obj)} encountered in BackendZ3")
+
+    @staticmethod
+    @condom
+    def _op_raw_Extract(high, low, a):
+        # TODO: I don't think this is needed for us, we don't deal with Seq or Regex
+        # if isinstance(high, str):
+        #     high = z3.StringVal(high)
+        # if z3.is_seq(high):
+        #     s = high
+        #     offset, length = _coerce_exprs(low, a, s.ctx)
+        #     return z3.SeqRef(z3.Z3_mk_seq_extract(s.ctx_ref(), s.as_ast(), offset.as_ast(), length.as_ast()), s.ctx)
+        return z3.BitVecRef(z3.Z3_mk_extract(a.ctx_ref(), high, low, a.as_ast()), a.ctx)
+
+    #
+    # New, model-driven solves
+    #
+
+    def _generic_model(self, z3_model):
+        """
+        Converts a Z3 model to a name->primitive dict.
+        """
+        model = {}
+        for m_f in z3_model:
+            n = _z3_decl_name_str(m_f.ctx.ctx, m_f.ast).decode()
+            m = m_f()
+            me = z3_model.eval(m, model_completion=True)
+            model[n] = self._abstract_to_primitive(me.ctx.ctx, me.ast)
+
+        return model
+
+    # This is necessary to be able to carry over annotations when round-tripping through Z3
+    @property
+    def bvs_annotations(self) -> dict[bytes, tuple[Annotation, ...]]:
+        if not hasattr(self._tls, "bvs_annotations"):
+            self._tls.bvs_annotations = {}
+        return self._tls.bvs_annotations
+
+    @condom
+    def _op_raw_fpNEQ(self, a, b):
+        return z3.Not(z3.BoolRef(z3.Z3_mk_fpa_eq(self._context.ref(), a.as_ast(), b.as_ast()), self._context))
+
+    @staticmethod
+    @condom
+    def _op_raw_StrContains(input_string, substring):
+        return z3.Contains(input_string, substring)
+
+    @condom
+    def _op_raw_fpLT(self, a, b):
+        return z3.BoolRef(z3.Z3_mk_fpa_lt(self._context.ref(), a.as_ast(), b.as_ast()), self._context)
+
+    @staticmethod
+    def _op_or(*args):
+        return reduce(operator.__or__, args)
+
+    @condom
+    def _op_raw_fpDiv(self, rm, a, b):
+        return z3.FPRef(z3.Z3_mk_fpa_div(self._context.ref(), rm.as_ast(), a.as_ast(), b.as_ast()), self._context)
+
+    def _op_raw_Or(self, *args):
+        # copied from z3._to_ast_array
+        sz = len(args)
+        _args = (z3.Ast * sz)()
+        for i in range(sz):
+            _args[i] = args[i].as_ast()
+        return z3.BoolRef(z3.Z3_mk_or(self._context.ref(), sz, _args), self._context)
+
+    @condom
+    def simplify(self, expr):
+        expr_raw = self.convert(expr)
+
+        if isinstance(expr_raw, z3.BoolRef):
+            boolref_tactics = self._boolref_tactics
+            simplified = boolref_tactics(expr_raw).as_expr()
+        else:
+            simplified = z3.simplify(expr_raw)
+
+        return self._abstract(simplified)
+
+    @staticmethod
+    @condom
+    def _op_raw_StrToInt(input_string):
+        return z3.Int2BV(z3.StrToInt(input_string), 64)
+
+    def _pop_from_ast_cache(self, _, tpl):
+        _, raw_ast = tpl
+        z3.Z3_dec_ref(self._context.ctx, raw_ast)
+
+    @condom
+    def _batch_eval(self, exprs, n, extra_constraints=(), solver=None, model_callback=None):
+        result_values = []
+
+        if n > 1:
+            solver.push()
+
+        for i in range(n):
+            self.solve_count += 1
+            if not z3_solver_sat(solver, extra_constraints, "batch_eval"):
+                break
+            model = solver.model()
+
+            # construct results
+            r = []
+            for expr in exprs:
+                if not isinstance(expr, numbers.Number | str | bool):
+                    v = self._primitive_from_model(model, expr)
+                    r.append(v)
+                else:
+                    r.append(expr)
+
+            # Append the solution to the result list
+            if model_callback is not None:
+                model_callback(self._generic_model(solver.model()))
+            result_values.append(tuple(r))
+
+            # Construct the extra constraint so we don't get the same result anymore
+            if i + 1 != n:
+                if len(exprs) == 1:
+                    solver.add(exprs[0] != r[0])
+                else:
+                    solver.add(
+                        self._op_raw_Not(self._op_raw_And(*[(ex == ex_v) for ex, ex_v in zip(exprs, r, strict=False)]))
+                    )
+                model = None
+
+        if n > 1:
+            solver.pop()
+
+        return result_values
+
+    def solver(self, timeout=None, max_memory=None):
+        if not self.reuse_z3_solver or getattr(self._tls, "solver", None) is None:
+            s = z3.Solver(ctx=self._context)  # , logFile="claripy.smt2")
+            if threading.current_thread() != threading.main_thread():
+                s.set(ctrl_c=False)
+            _add_memory_pressure(1024 * 1024 * 10)
+            if self.reuse_z3_solver:
+                # Store the Z3 solver to a thread-local storage if the reuse-solver option is enabled
+                self._tls.solver = s
+        else:
+            # Load the existing Z3 solver for this thread
+            s = self._tls.solver
+            s.reset()
+
+        # Configure timeouts
+        if timeout is not None:
+            if "soft_timeout" in str(s.param_descrs()):
+                s.set("soft_timeout", timeout)
+                s.set("solver2_timeout", timeout)
+            else:
+                s.set("timeout", timeout)
+        if max_memory is not None:
+            s.set("max_memory", max_memory)
+        return s
+
+    @condom
+    def _op_raw_fpIsInf(self, a):
+        return z3.BoolRef(z3.Z3_mk_fpa_is_infinite(self._context.ref(), a.as_ast()), self._context)
+
+    @property
+    def _context(self):
+        try:
+            return self._tls.context
+        except AttributeError:
+            main_thread = threading.current_thread() == threading.main_thread()
+            self._tls.context = z3.Context() if not main_thread else z3.main_ctx()
+            ALL_Z3_CONTEXTS.add(self._tls.context)
+            return self._tls.context
+
+    @property
+    def _var_cache(self):
+        try:
+            return self._tls.var_cache
+        except AttributeError:
+            self._tls.var_cache = weakref.WeakValueDictionary()
+            return self._tls.var_cache
+
+    @property
+    def _c_uint64_p(self):
+        try:
+            return self._tls.c_uint64_p
+        except AttributeError:
+            # a pointer to get values out of Z3
+            self._tls.c_uint64_p = ctypes.pointer(ctypes.c_uint64())
+
+            return self._tls.c_uint64_p
+
+    @condom
+    def _op_raw_fpSub(self, rm, a, b):
+        return z3.FPRef(z3.Z3_mk_fpa_sub(self._context.ref(), rm.as_ast(), a.as_ast(), b.as_ast()), self._context)
+
+    @property
+    def _boolref_tactics(self):
+        try:
+            return self._tls.boolref_tactics
+        except AttributeError:
+            tactics = z3.Then(
+                z3.Tactic("simplify", ctx=self._context),
+                z3.Tactic("propagate-ineqs", ctx=self._context),
+                z3.Tactic("propagate-values", ctx=self._context),
+                z3.Tactic("unit-subsume-simplify", ctx=self._context),
+                z3.Tactic("aig", ctx=self._context),
+                ctx=self._context,
+            )
+            self._tls.boolref_tactics = tactics
+            return self._tls.boolref_tactics
+
+    @condom
+    def _op_raw_fpToUBV(self, rm, fp, bv_len):
+        return z3.BitVecRef(z3.Z3_mk_fpa_to_ubv(self._context.ref(), rm.ast, fp.ast, bv_len), self._context)
+
+    @staticmethod
+    @condom
+    def _op_raw_SLE(a, b):
+        return a <= b
+
+    def _is_false(self, e, extra_constraints=(), solver=None, model_callback=None):
+        return z3.simplify(e).eq(z3.BoolVal(False, ctx=self._context))
+
+    @staticmethod
+    def _op_and(*args):
+        return reduce(operator.__and__, args)
+
+    #
+    # Core creation methods
+    #
+
+    @condom
+    def BVS(self, ast):
+        name = ast._encoded_name
+        self.bvs_annotations[name] = ast.annotations
+        size = ast.size()
+        # TODO: Here we can use low level APIs because the check performed by the high level API always results in
+        #       the else branch of the check. This evidence although comes from the execution of the angr and claripy
+        #       test suite so I'm not sure if this assumption would hold on 100% of the cases
+        bv = z3.BitVecSortRef(z3.Z3_mk_bv_sort(self._context.ref(), size), self._context)
+        return z3.BitVecRef(
+            z3.Z3_mk_const(self._context.ref(), z3.to_symbol(name, self._context), bv.ast), self._context
+        )
+
+    @staticmethod
+    @condom
+    def _op_raw_StrReplace(input_string, target, replacement):
+        return z3.Replace(input_string, target, replacement)
+
+    @condom
+    def _op_raw_fpToIEEEBV(self, x):
+        return z3.BitVecRef(z3.Z3_mk_fpa_to_ieee_bv(self._context.ref(), x.ast), self._context)
+
+    def _solution(self, expr, v, extra_constraints=(), solver=None, model_callback=None):
+        return self._satisfiable(
+            extra_constraints=(expr == v, *tuple(extra_constraints)), solver=solver, model_callback=model_callback
+        )
+
+    @staticmethod
+    @condom
+    def _op_raw_LShR(a, b):
+        return z3.BitVecRef(z3.Z3_mk_bvlshr(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
+
+    @staticmethod
+    def _abstract_fp_val(ctx, ast, op_name):
+        if op_name == "FPVal":
+            # TODO: do better than this
+            fp_mantissa = float(z3.Z3_fpa_get_numeral_significand_string(ctx, ast))
+            fp_exp = int(z3.Z3_fpa_get_numeral_exponent_string(ctx, ast, False))
+            fp_sign_c = ctypes.c_int()  # pylint: disable=no-value-for-parameter
+            z3.Z3_fpa_get_numeral_sign(ctx, ast, ctypes.byref(fp_sign_c))
+            fp_sign = -1 if fp_sign_c.value != 0 else 1
+            return fp_sign * fp_mantissa * (2**fp_exp)
+        if op_name == "MinusZero":
+            return -0.0
+        if op_name == "MinusInf":
+            return float("-inf")
+        if op_name == "PlusZero":
+            return 0.0
+        if op_name == "PlusInf":
+            return float("inf")
+        if op_name == "NaN":
+            return float("nan")
+        raise BackendError("Called _abstract_fp_val with unknown type")
+
+    @condom
+    def _op_raw_fpToFPUnsigned(self, a1, a2, a3):
+        # as above
+        return z3.fpToFPUnsigned(a1, a2, a3, ctx=self._context)
+
+    @staticmethod
+    def _z3_ast_hash(ast):
+        """
+        This is a better hashing function for z3 Ast objects. Z3_get_ast_hash() creates too many hash collisions.
+
+        :param ast: A z3 Ast object.
+        :return:    An integer - the hash.
+        """
+
+        return ast.value
+
+    def downsize(self):
+        Backend.downsize(self)
+
+        self._ast_cache.clear()
+        self._var_cache.clear()
+        self._sym_cache.clear()
+
+    @condom
+    def _op_raw_fpToSBV(self, rm, fp, bv_len):
+        return z3.BitVecRef(z3.Z3_mk_fpa_to_sbv(self._context.ref(), rm.ast, fp.ast, bv_len), self._context)
+
+    @staticmethod
+    @condom
+    def _op_raw_Reverse(a):
+        if a.size() == 8:
+            return a
+        if a.size() % 8 != 0:
+            raise ClaripyOperationError("can't reverse non-byte sized bitvectors")
+        return BackendZ3._op_raw_Concat(*[BackendZ3._op_raw_Extract(i + 7, i, a) for i in range(0, a.size(), 8)])
+
+    @staticmethod
+    def _op_xor(*args):
+        return reduce(operator.__xor__, args)
+
+    @staticmethod
+    @condom
+    def _op_raw_StrSuffixOf(suffix, input_string):
+        return z3.SuffixOf(suffix, input_string)
+
+    @condom
+    def _primitive_from_model(self, model, expr):
+        v = model.eval(expr, model_completion=True)
+        return self._abstract_to_primitive(v.ctx.ctx, v.ast)
+
+    def _op_raw_And(self, *args):
+        # copied from z3._to_ast_array
+        sz = len(args)
+        _args = (z3.Ast * sz)()
+        for i in range(sz):
+            _args[i] = args[i].as_ast()
+        return z3.BoolRef(z3.Z3_mk_and(self._context.ref(), sz, _args), self._context)
+
+    def _extrema(self, is_max: bool, expr, extra_constraints, signed, solver, model_callback):
+        """
+        _max if is_max else _min
+        """
+        lo = -(2 ** (expr.size() - 1)) if signed else 0
+        hi = 2 ** (expr.size() - 1) - 1 if signed else 2 ** expr.size() - 1
+
+        constraints = [self.convert(e) for e in extra_constraints]
+        comment = "max" if is_max else "min"
+
+        GE = operator.ge if signed else z3.UGE
+        LE = operator.le if signed else z3.ULE
+
+        # TODO: Can only deal with bitvectors, not floats
+        while hi - lo > 1:
+            middle = (lo + hi) // 2
+            # l.debug("h/m/l/d: %d %d %d %d", hi, middle, lo, hi-lo)
+
+            # TODO: is this assumption correct?
+            # here it's not safe to call directly the z3 low level API since it might happen that the argument is an
+            # integer and not a BV
+            constraints.append(
+                z3.And(GE(expr, middle), LE(expr, hi)) if is_max else z3.And(GE(expr, lo), LE(expr, middle))
+            )
+
+            self.solve_count += 1
+            sat = z3_solver_sat(solver, constraints, comment)
+            constraints.pop()
+            if sat:
+                log.debug("... still sat")
+                if model_callback is not None:
+                    model_callback(self._generic_model(solver.model()))
+            else:
+                log.debug("... now unsat")
+            if sat == is_max:
+                lo = middle
+            else:
+                hi = middle
+
+        constraints.append(expr == (hi if is_max else lo))
+        sat = z3_solver_sat(solver, constraints, comment)
+        if sat and model_callback is not None:
+            model_callback(self._generic_model(solver.model()))
+        return hi if sat == is_max else lo
+
+    def _eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None):
+        results = self._batch_eval(
+            [expr], n, extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
+        )
+
+        # Unpack it
+        return [v[0] for v in results]
+
+    def _unsat_core(self, s):
+        cores = s.unsat_core()
+        return [impl.children()[1] for impl in s.assertions() if impl.children()[0] in cores]
+
+    @staticmethod
+    @condom
+    def _op_raw_SDiv(a, b):
+        return a / b
+
+    @condom
+    def _op_raw_fpMul(self, rm, a, b):
+        return z3.FPRef(z3.Z3_mk_fpa_mul(self._context.ref(), rm.as_ast(), a.as_ast(), b.as_ast()), self._context)
+
+    @staticmethod
+    @condom
+    def _op_raw_ULE(a, b):
+        return z3.BoolRef(z3.Z3_mk_bvule(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
+
+    @condom
+    def FPS(self, ast):
+        sort_z3 = self._convert(ast.args[1])
+        # TODO: Here is safe to use low level API since the only condition the hig level API check is if the context is
+        #       None and this never happens here
+        return z3.FPRef(
+            z3.Z3_mk_const(self._context.ref(), z3.to_symbol(ast._encoded_name, self._context), sort_z3.ast),
+            self._context,
+        )
+
+    @condom
+    def FPV(self, ast):
+        val = str(ast.args[0])
+        sort = self._convert(ast.args[1])
+        if val in ("+oo", "+inf", "+Inf", "inf"):
+            return z3.FPNumRef(z3.Z3_mk_fpa_inf(sort.ctx_ref(), sort.ast, False), sort.ctx)
+        if val in ("-oo", "-inf", "-Inf"):
+            return z3.FPNumRef(z3.Z3_mk_fpa_inf(sort.ctx_ref(), sort.ast, True), sort.ctx)
+        if val in ("0.0", "+0.0"):
+            return z3.FPNumRef(z3.Z3_mk_fpa_zero(sort.ctx_ref(), sort.ast, False), sort.ctx)
+        if val == "-0.0":
+            return z3.FPNumRef(z3.Z3_mk_fpa_zero(sort.ctx_ref(), sort.ast, True), sort.ctx)
+        if val in ("NaN", "nan"):
+            return z3.FPNumRef(z3.Z3_mk_fpa_nan(sort.ctx_ref(), sort.ast), sort.ctx)
+        better_val = str(Decimal(ast.args[0]))
+        return z3.FPNumRef(z3.Z3_mk_numeral(self._context.ref(), better_val, sort.ast), self._context)
+
+    def _add(self, s, c, track=False):
+        if track:
+            already_tracked = {str(impl.children()[0]) for impl in s.assertions()}
+            for constraint in c:
+                name = str(hash(constraint))
+                if name not in already_tracked:
+                    s.assert_and_track(constraint, name)
+                    already_tracked.add(name)
+        else:
+            s.add(*c)
+
+    @condom
+    def BVV(self, ast):
+        if ast.args[0] is None:
+            raise BackendError("Z3 can't handle empty BVVs")
+
+        size = ast.size()
+        # TODO: Here there is no need to use low level API since teh high level API just perform some conversions which
+        #       are mandatory to fix the types of the arguments requested by the low level API
+        return z3.BitVecVal(ast.args[0], size, ctx=self._context)
+
+    #
+    # Some Z3 passthroughs
+    #
+
+    # these require the context or special treatment
+
+    @staticmethod
+    def _op_div(a, b):
+        return z3.BitVecRef(z3.Z3_mk_bvudiv(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
+
+    @staticmethod
+    def _op_mul(*args):
+        return reduce(operator.__mul__, args)
+
+    @condom
+    def StringS(self, ast):
+        return z3.String(ast.args[0], ctx=self._context)
+
+    @staticmethod
+    @condom
+    def _op_raw_StrLen(input_string):
+        return z3.Int2BV(z3.Length(input_string), 64)
+
+    @condom
+    def _op_raw_fpLEQ(self, a, b):
+        return z3.BoolRef(z3.Z3_mk_fpa_leq(self._context.ref(), a.as_ast(), b.as_ast()), self._context)
+
+    @staticmethod
+    @condom
+    def _op_raw_StrPrefixOf(prefix, input_string):
+        return z3.PrefixOf(prefix, input_string)
+
+    @staticmethod
+    def _abstract_fp_encoded_val(ctx, ast):
+        decl = z3.Z3_get_app_decl(ctx, ast)
+        decl_num = z3.Z3_get_decl_kind(ctx, decl)
+        op_name = op_map[z3_op_nums[decl_num]]
+        sort = z3.Z3_get_sort(ctx, ast)
+        ebits = z3.Z3_fpa_get_ebits(ctx, sort)
+        sbits = z3.Z3_fpa_get_sbits(ctx, sort) - 1  # includes sign bit
+
+        if op_name == "FPVal":
+            # TODO: do better than this
+            fp_mantissa = int(z3.Z3_fpa_get_numeral_significand_string(ctx, ast))
+            fp_exp = int(z3.Z3_fpa_get_numeral_exponent_string(ctx, ast, True))
+            fp_sign_c = ctypes.c_int()  # pylint: disable=no-value-for-parameter
+            z3.Z3_fpa_get_numeral_sign(ctx, ast, ctypes.byref(fp_sign_c))
+            fp_sign = 1 if fp_sign_c.value != 0 else 0
+        elif op_name == "MinusZero":
+            fp_sign = 1
+            fp_exp = 0
+            fp_mantissa = 0
+        elif op_name == "MinusInf":
+            fp_sign = 1
+            fp_exp = (1 << ebits) - 1
+            fp_mantissa = 0
+        elif op_name == "PlusZero":
+            fp_sign = 0
+            fp_exp = 0
+            fp_mantissa = 0
+        elif op_name == "PlusInf":
+            fp_sign = 0
+            fp_exp = (1 << ebits) - 1
+            fp_mantissa = 0
+        elif op_name == "NaN":
+            fp_sign = 0
+            fp_exp = (1 << ebits) - 1
+            fp_mantissa = 1
+        else:
+            raise BackendError("Called _abstract_fp_val with unknown type")
+
+        return (fp_sign << (ebits + sbits)) | (fp_exp << sbits) | fp_mantissa
+
+    def clone_solver(self, s):
+        # This clones the solver.
+        # See https://github.com/Z3Prover/z3/issues/556
+        return s.translate(self._context)
+
+    @condom
+    def BoolS(self, ast):
+        return z3.BoolRef(
+            z3.Z3_mk_const(
+                self._context.ref(), z3.to_symbol(ast._encoded_name, self._context), z3.BoolSort(self._context).ast
+            ),
+            self._context,
+        )
+
+    @condom
+    def _op_raw_fpToFP(self, a1, a2=None, a3=None):
+        # TODO: lots of mandatory checks are performed by the high level API here. we shouldn't use low level APIs here
+        return z3.fpToFP(a1, a2=a2, a3=a3, ctx=self._context)
+
+    def _op_raw_Xor(self, *args):
+        return z3.BoolRef(z3.Z3_mk_xor(self._context.ref(), *(arg.as_ast() for arg in args)), self._context)
+
+    @staticmethod
+    @condom
+    def _op_raw_ZeroExt(n, a):
+        return z3.BitVecRef(z3.Z3_mk_zero_ext(a.ctx_ref(), n, a.as_ast()), a.ctx)
+
+    def _is_true(self, e, extra_constraints=(), solver=None, model_callback=None):
+        return z3.simplify(e).eq(z3.BoolVal(True, ctx=self._context))
+
+    def call(self, *args, **kwargs):  # pylint;disable=arguments-renamed
+        return Backend.call(self, *args, **kwargs)
+
+    @condom
+    def BoolV(self, ast):  # pylint:disable=unused-argument
+        # TODO: Here the checks performed by the high level API are mandatory before calling the low level API
+        #       So we can keep the high level API call here
+        return z3.BoolVal(ast.args[0], ctx=self._context)
+
+    @property
+    def _ast_cache(self):
+        try:
+            return self._tls.ast_cache
+        except AttributeError:
+            self._tls.ast_cache = SmartLRUCache(self._ast_cache_size, evict=self._pop_from_ast_cache)
+            return self._tls.ast_cache
+
+    # String operations:
+
+    @staticmethod
+    @condom
+    def _op_raw_StrConcat(*args):
+        return z3.Concat(*args)
+
+    @staticmethod
+    def _op_add(*args):
+        return reduce(operator.__add__, args)
+
+    @staticmethod
+    @condom
+    def _op_raw_SMod(a, b):
+        return z3.BitVecRef(z3.Z3_mk_bvsrem(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
+
+    @staticmethod
+    @condom
+    def _op_raw_SLT(a, b):
+        return a < b
+
     def _abstract_to_primitive(self, ctx, ast):
         decl = z3.Z3_get_app_decl(ctx, ast)
         decl_num = z3.Z3_get_decl_kind(ctx, decl)
@@ -681,346 +1073,13 @@ class BackendZ3(Backend):
                 return seq.as_string()
         raise BackendError("Unable to abstract Z3 object to primitive")
 
-    def _abstract_bv_val(self, ctx, ast):
-        if z3.Z3_get_numeral_uint64(ctx, ast, self._c_uint64_p):
-            return self._c_uint64_p.contents.value
-        return str_to_int_unlimited(z3.Z3_get_numeral_string(ctx, ast))
-
-    @staticmethod
-    def _abstract_fp_val(ctx, ast, op_name):
-        if op_name == "FPVal":
-            # TODO: do better than this
-            fp_mantissa = float(z3.Z3_fpa_get_numeral_significand_string(ctx, ast))
-            fp_exp = int(z3.Z3_fpa_get_numeral_exponent_string(ctx, ast, False))
-            fp_sign_c = ctypes.c_int()  # pylint: disable=no-value-for-parameter
-            z3.Z3_fpa_get_numeral_sign(ctx, ast, ctypes.byref(fp_sign_c))
-            fp_sign = -1 if fp_sign_c.value != 0 else 1
-            return fp_sign * fp_mantissa * (2**fp_exp)
-        if op_name == "MinusZero":
-            return -0.0
-        if op_name == "MinusInf":
-            return float("-inf")
-        if op_name == "PlusZero":
-            return 0.0
-        if op_name == "PlusInf":
-            return float("inf")
-        if op_name == "NaN":
-            return float("nan")
-        raise BackendError("Called _abstract_fp_val with unknown type")
-
-    @staticmethod
-    def _abstract_fp_encoded_val(ctx, ast):
-        decl = z3.Z3_get_app_decl(ctx, ast)
-        decl_num = z3.Z3_get_decl_kind(ctx, decl)
-        op_name = op_map[z3_op_nums[decl_num]]
-        sort = z3.Z3_get_sort(ctx, ast)
-        ebits = z3.Z3_fpa_get_ebits(ctx, sort)
-        sbits = z3.Z3_fpa_get_sbits(ctx, sort) - 1  # includes sign bit
-
-        if op_name == "FPVal":
-            # TODO: do better than this
-            fp_mantissa = int(z3.Z3_fpa_get_numeral_significand_string(ctx, ast))
-            fp_exp = int(z3.Z3_fpa_get_numeral_exponent_string(ctx, ast, True))
-            fp_sign_c = ctypes.c_int()  # pylint: disable=no-value-for-parameter
-            z3.Z3_fpa_get_numeral_sign(ctx, ast, ctypes.byref(fp_sign_c))
-            fp_sign = 1 if fp_sign_c.value != 0 else 0
-        elif op_name == "MinusZero":
-            fp_sign = 1
-            fp_exp = 0
-            fp_mantissa = 0
-        elif op_name == "MinusInf":
-            fp_sign = 1
-            fp_exp = (1 << ebits) - 1
-            fp_mantissa = 0
-        elif op_name == "PlusZero":
-            fp_sign = 0
-            fp_exp = 0
-            fp_mantissa = 0
-        elif op_name == "PlusInf":
-            fp_sign = 0
-            fp_exp = (1 << ebits) - 1
-            fp_mantissa = 0
-        elif op_name == "NaN":
-            fp_sign = 0
-            fp_exp = (1 << ebits) - 1
-            fp_mantissa = 1
-        else:
-            raise BackendError("Called _abstract_fp_val with unknown type")
-
-        return (fp_sign << (ebits + sbits)) | (fp_exp << sbits) | fp_mantissa
-
-    def solver(self, timeout=None, max_memory=None):
-        if not self.reuse_z3_solver or getattr(self._tls, "solver", None) is None:
-            s = z3.Solver(ctx=self._context)  # , logFile="claripy.smt2")
-            if threading.current_thread() != threading.main_thread():
-                s.set(ctrl_c=False)
-            _add_memory_pressure(1024 * 1024 * 10)
-            if self.reuse_z3_solver:
-                # Store the Z3 solver to a thread-local storage if the reuse-solver option is enabled
-                self._tls.solver = s
-        else:
-            # Load the existing Z3 solver for this thread
-            s = self._tls.solver
-            s.reset()
-
-        # Configure timeouts
-        if timeout is not None:
-            if "soft_timeout" in str(s.param_descrs()):
-                s.set("soft_timeout", timeout)
-                s.set("solver2_timeout", timeout)
-            else:
-                s.set("timeout", timeout)
-        if max_memory is not None:
-            s.set("max_memory", max_memory)
-        return s
-
-    def clone_solver(self, s):
-        # This clones the solver.
-        # See https://github.com/Z3Prover/z3/issues/556
-        return s.translate(self._context)
-
-    def _add(self, s, c, track=False):
-        if track:
-            already_tracked = {str(impl.children()[0]) for impl in s.assertions()}
-            for constraint in c:
-                name = str(hash(constraint))
-                if name not in already_tracked:
-                    s.assert_and_track(constraint, name)
-                    already_tracked.add(name)
-        else:
-            s.add(*c)
-
-    def add(self, s, c, track=False):
-        converted = self.convert_list(c)
-        if track:
-            for a, nice_ast in zip(c, converted, strict=False):
-                ast = nice_ast.ast
-                h = self._z3_ast_hash(ast)
-                self._ast_cache[h] = (a, ast)
-        return self._add(s, converted, track=track)
-
-    def _unsat_core(self, s):
-        cores = s.unsat_core()
-        return [impl.children()[1] for impl in s.assertions() if impl.children()[0] in cores]
-
     @condom
-    def _primitive_from_model(self, model, expr):
-        v = model.eval(expr, model_completion=True)
-        return self._abstract_to_primitive(v.ctx.ctx, v.ast)
-
-    #
-    # New, model-driven solves
-    #
-
-    def _generic_model(self, z3_model):
-        """
-        Converts a Z3 model to a name->primitive dict.
-        """
-        model = {}
-        for m_f in z3_model:
-            n = _z3_decl_name_str(m_f.ctx.ctx, m_f.ast).decode()
-            m = m_f()
-            me = z3_model.eval(m, model_completion=True)
-            model[n] = self._abstract_to_primitive(me.ctx.ctx, me.ast)
-
-        return model
-
-    def _satisfiable(self, extra_constraints=(), solver=None, model_callback=None):
-        self.solve_count += 1
-
-        log.debug("Doing a check! (satisfiable)")
-        if not z3_solver_sat(solver, extra_constraints, "satisfiable"):
-            return False
-
-        if model_callback is not None:
-            model_callback(self._generic_model(solver.model()))
-        return True
-
-    def _eval(self, expr, n, extra_constraints=(), solver=None, model_callback=None):
-        results = self._batch_eval(
-            [expr], n, extra_constraints=extra_constraints, solver=solver, model_callback=model_callback
-        )
-
-        # Unpack it
-        return [v[0] for v in results]
-
-    @condom
-    def _batch_eval(self, exprs, n, extra_constraints=(), solver=None, model_callback=None):
-        result_values = []
-
-        if n > 1:
-            solver.push()
-
-        for i in range(n):
-            self.solve_count += 1
-            if not z3_solver_sat(solver, extra_constraints, "batch_eval"):
-                break
-            model = solver.model()
-
-            # construct results
-            r = []
-            for expr in exprs:
-                if not isinstance(expr, numbers.Number | str | bool):
-                    v = self._primitive_from_model(model, expr)
-                    r.append(v)
-                else:
-                    r.append(expr)
-
-            # Append the solution to the result list
-            if model_callback is not None:
-                model_callback(self._generic_model(solver.model()))
-            result_values.append(tuple(r))
-
-            # Construct the extra constraint so we don't get the same result anymore
-            if i + 1 != n:
-                if len(exprs) == 1:
-                    solver.add(exprs[0] != r[0])
-                else:
-                    solver.add(
-                        self._op_raw_Not(self._op_raw_And(*[(ex == ex_v) for ex, ex_v in zip(exprs, r, strict=False)]))
-                    )
-                model = None
-
-        if n > 1:
-            solver.pop()
-
-        return result_values
-
-    def _extrema(self, is_max: bool, expr, extra_constraints, signed, solver, model_callback):
-        """
-        _max if is_max else _min
-        """
-        lo = -(2 ** (expr.size() - 1)) if signed else 0
-        hi = 2 ** (expr.size() - 1) - 1 if signed else 2 ** expr.size() - 1
-
-        constraints = [self.convert(e) for e in extra_constraints]
-        comment = "max" if is_max else "min"
-
-        GE = operator.ge if signed else z3.UGE
-        LE = operator.le if signed else z3.ULE
-
-        # TODO: Can only deal with bitvectors, not floats
-        while hi - lo > 1:
-            middle = (lo + hi) // 2
-            # l.debug("h/m/l/d: %d %d %d %d", hi, middle, lo, hi-lo)
-
-            # TODO: is this assumption correct?
-            # here it's not safe to call directly the z3 low level API since it might happen that the argument is an
-            # integer and not a BV
-            constraints.append(
-                z3.And(GE(expr, middle), LE(expr, hi)) if is_max else z3.And(GE(expr, lo), LE(expr, middle))
-            )
-
-            self.solve_count += 1
-            sat = z3_solver_sat(solver, constraints, comment)
-            constraints.pop()
-            if sat:
-                log.debug("... still sat")
-                if model_callback is not None:
-                    model_callback(self._generic_model(solver.model()))
-            else:
-                log.debug("... now unsat")
-            if sat == is_max:
-                lo = middle
-            else:
-                hi = middle
-
-        constraints.append(expr == (hi if is_max else lo))
-        sat = z3_solver_sat(solver, constraints, comment)
-        if sat and model_callback is not None:
-            model_callback(self._generic_model(solver.model()))
-        return hi if sat == is_max else lo
-
-    @condom
-    def _min(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
-        return self._extrema(False, expr, extra_constraints, signed, solver, model_callback)
+    def _op_raw_fpFP(self, sgn, exp, sig):
+        return z3.FPRef(z3.Z3_mk_fpa_fp(self._context.ref(), sgn.ast, exp.ast, sig.ast), self._context)
 
     @condom
     def _max(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
         return self._extrema(True, expr, extra_constraints, signed, solver, model_callback)
-
-    @condom
-    def simplify(self, expr):
-        expr_raw = self.convert(expr)
-
-        if isinstance(expr_raw, z3.BoolRef):
-            boolref_tactics = self._boolref_tactics
-            simplified = boolref_tactics(expr_raw).as_expr()
-        else:
-            simplified = z3.simplify(expr_raw)
-
-        return self._abstract(simplified)
-
-    def _is_false(self, e, extra_constraints=(), solver=None, model_callback=None):
-        return z3.simplify(e).eq(z3.BoolVal(False, ctx=self._context))
-
-    def _is_true(self, e, extra_constraints=(), solver=None, model_callback=None):
-        return z3.simplify(e).eq(z3.BoolVal(True, ctx=self._context))
-
-    def _solution(self, expr, v, extra_constraints=(), solver=None, model_callback=None):
-        return self._satisfiable(
-            extra_constraints=(expr == v, *tuple(extra_constraints)), solver=solver, model_callback=model_callback
-        )
-
-    #
-    # Some Z3 passthroughs
-    #
-
-    # these require the context or special treatment
-
-    @staticmethod
-    def _op_div(a, b):
-        return z3.BitVecRef(z3.Z3_mk_bvudiv(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
-
-    @staticmethod
-    def _op_mod(a, b):
-        return z3.BitVecRef(z3.Z3_mk_bvurem(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
-
-    @staticmethod
-    def _op_add(*args):
-        return reduce(operator.__add__, args)
-
-    @staticmethod
-    def _op_sub(*args):
-        return reduce(operator.__sub__, args)
-
-    @staticmethod
-    def _op_mul(*args):
-        return reduce(operator.__mul__, args)
-
-    @staticmethod
-    def _op_or(*args):
-        return reduce(operator.__or__, args)
-
-    @staticmethod
-    def _op_xor(*args):
-        return reduce(operator.__xor__, args)
-
-    @staticmethod
-    def _op_and(*args):
-        return reduce(operator.__and__, args)
-
-    def _op_raw_And(self, *args):
-        # copied from z3._to_ast_array
-        sz = len(args)
-        _args = (z3.Ast * sz)()
-        for i in range(sz):
-            _args[i] = args[i].as_ast()
-        return z3.BoolRef(z3.Z3_mk_and(self._context.ref(), sz, _args), self._context)
-
-    def _op_raw_Xor(self, *args):
-        return z3.BoolRef(z3.Z3_mk_xor(self._context.ref(), *(arg.as_ast() for arg in args)), self._context)
-
-    def _op_raw_Or(self, *args):
-        # copied from z3._to_ast_array
-        sz = len(args)
-        _args = (z3.Ast * sz)()
-        for i in range(sz):
-            _args[i] = args[i].as_ast()
-        return z3.BoolRef(z3.Z3_mk_or(self._context.ref(), sz, _args), self._context)
-
-    def _op_raw_Not(self, a):
-        return z3.BoolRef(z3.Z3_mk_not(self._context.ref(), a.as_ast()), self._context)
 
     def _op_raw_If(self, i, t, e):
         # partially copied from z3._to_expr_ref
@@ -1040,91 +1099,10 @@ class BackendZ3(Backend):
             return z3.FPRef(ast, self._context)
         return z3.ExprRef(ast, self._context)
 
+    @staticmethod
     @condom
-    def _op_raw_fpAbs(self, a):
-        return z3.FPRef(z3.Z3_mk_fpa_abs(self._context.ref(), a.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpNeg(self, a):
-        return z3.FPRef(z3.Z3_mk_fpa_neg(self._context.ref(), a.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpAdd(self, rm, a, b):
-        return z3.FPRef(z3.Z3_mk_fpa_add(self._context.ref(), rm.as_ast(), a.as_ast(), b.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpSub(self, rm, a, b):
-        return z3.FPRef(z3.Z3_mk_fpa_sub(self._context.ref(), rm.as_ast(), a.as_ast(), b.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpMul(self, rm, a, b):
-        return z3.FPRef(z3.Z3_mk_fpa_mul(self._context.ref(), rm.as_ast(), a.as_ast(), b.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpDiv(self, rm, a, b):
-        return z3.FPRef(z3.Z3_mk_fpa_div(self._context.ref(), rm.as_ast(), a.as_ast(), b.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpSqrt(self, rm, a):
-        return z3.FPRef(z3.Z3_mk_fpa_sqrt(self._context.ref(), rm.as_ast(), a.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpLT(self, a, b):
-        return z3.BoolRef(z3.Z3_mk_fpa_lt(self._context.ref(), a.as_ast(), b.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpLEQ(self, a, b):
-        return z3.BoolRef(z3.Z3_mk_fpa_leq(self._context.ref(), a.as_ast(), b.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpGT(self, a, b):
-        return z3.BoolRef(z3.Z3_mk_fpa_gt(self._context.ref(), a.as_ast(), b.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpGEQ(self, a, b):
-        return z3.BoolRef(z3.Z3_mk_fpa_geq(self._context.ref(), a.as_ast(), b.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpEQ(self, a, b):
-        return z3.BoolRef(z3.Z3_mk_fpa_eq(self._context.ref(), a.as_ast(), b.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpNEQ(self, a, b):
-        return z3.Not(z3.BoolRef(z3.Z3_mk_fpa_eq(self._context.ref(), a.as_ast(), b.as_ast()), self._context))
-
-    @condom
-    def _op_raw_fpIsNaN(self, a):
-        return z3.BoolRef(z3.Z3_mk_fpa_is_nan(self._context.ref(), a.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpIsInf(self, a):
-        return z3.BoolRef(z3.Z3_mk_fpa_is_infinite(self._context.ref(), a.as_ast()), self._context)
-
-    @condom
-    def _op_raw_fpFP(self, sgn, exp, sig):
-        return z3.FPRef(z3.Z3_mk_fpa_fp(self._context.ref(), sgn.ast, exp.ast, sig.ast), self._context)
-
-    @condom
-    def _op_raw_fpToSBV(self, rm, fp, bv_len):
-        return z3.BitVecRef(z3.Z3_mk_fpa_to_sbv(self._context.ref(), rm.ast, fp.ast, bv_len), self._context)
-
-    @condom
-    def _op_raw_fpToUBV(self, rm, fp, bv_len):
-        return z3.BitVecRef(z3.Z3_mk_fpa_to_ubv(self._context.ref(), rm.ast, fp.ast, bv_len), self._context)
-
-    @condom
-    def _op_raw_fpToFP(self, a1, a2=None, a3=None):
-        # TODO: lots of mandatory checks are performed by the high level API here. we shouldn't use low level APIs here
-        return z3.fpToFP(a1, a2=a2, a3=a3, ctx=self._context)
-
-    @condom
-    def _op_raw_fpToFPUnsigned(self, a1, a2, a3):
-        # as above
-        return z3.fpToFPUnsigned(a1, a2, a3, ctx=self._context)
-
-    @condom
-    def _op_raw_fpToIEEEBV(self, x):
-        return z3.BitVecRef(z3.Z3_mk_fpa_to_ieee_bv(self._context.ref(), x.ast), self._context)
+    def _op_raw_SGE(a, b):
+        return a >= b
 
     # and these do not
     @staticmethod
@@ -1152,35 +1130,120 @@ class BackendZ3(Backend):
 
     @staticmethod
     @condom
-    def _op_raw_Extract(high, low, a):
-        # TODO: I don't think this is needed for us, we don't deal with Seq or Regex
-        # if isinstance(high, str):
-        #     high = z3.StringVal(high)
-        # if z3.is_seq(high):
-        #     s = high
-        #     offset, length = _coerce_exprs(low, a, s.ctx)
-        #     return z3.SeqRef(z3.Z3_mk_seq_extract(s.ctx_ref(), s.as_ast(), offset.as_ast(), length.as_ast()), s.ctx)
-        return z3.BitVecRef(z3.Z3_mk_extract(a.ctx_ref(), high, low, a.as_ast()), a.ctx)
+    def _op_raw_RotateRight(a, b):
+        return z3.BitVecRef(z3.Z3_mk_ext_rotate_right(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
+
+    @condom
+    def _op_raw_fpGT(self, a, b):
+        return z3.BoolRef(z3.Z3_mk_fpa_gt(self._context.ref(), a.as_ast(), b.as_ast()), self._context)
+
+    @condom
+    def _op_raw_fpSqrt(self, rm, a):
+        return z3.FPRef(z3.Z3_mk_fpa_sqrt(self._context.ref(), rm.as_ast(), a.as_ast()), self._context)
+
+    def _name(self, o):  # pylint:disable=unused-argument
+        log.warning("BackendZ3.name() called. This is weird.")
+        raise BackendError("name is not implemented yet")
 
     @staticmethod
     @condom
-    def _op_raw_LShR(a, b):
-        return z3.BitVecRef(z3.Z3_mk_bvlshr(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
+    def _op_raw_StrIndexOf(string, pattern, start_idx):
+        return z3.Int2BV(z3.IndexOf(string, pattern, z3.BV2Int(start_idx)), 64)
+
+    @condom
+    def StringV(self, ast):
+        return z3.StringVal(ast.args[0], ctx=self._context)
+
+    @staticmethod
+    @condom
+    def _op_raw_UGT(a, b):
+        return z3.BoolRef(z3.Z3_mk_bvugt(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
+
+    def _satisfiable(self, extra_constraints=(), solver=None, model_callback=None):
+        self.solve_count += 1
+
+        log.debug("Doing a check! (satisfiable)")
+        if not z3_solver_sat(solver, extra_constraints, "satisfiable"):
+            return False
+
+        if model_callback is not None:
+            model_callback(self._generic_model(solver.model()))
+        return True
+
+    def __init__(self, reuse_z3_solver=None, ast_cache_size=10000):
+        Backend.__init__(self, solver_required=True)
+
+        # Per-thread Z3 solver
+        # This setting is treated as a global setting and is not supposed to be changed during runtime, unless you know
+        # what you are doing.
+        if reuse_z3_solver is None:
+            reuse_z3_solver = os.environ.get("REUSE_Z3_SOLVER", "False").lower() in {"1", "true", "yes", "y"}
+        self.reuse_z3_solver = reuse_z3_solver
+
+        self._ast_cache_size = ast_cache_size
+
+        # and the operations
+        all_ops = backend_fp_operations | backend_operations
+        all_ops |= backend_strings_operations - {"StrIsDigit"}
+        for o in all_ops - {"BVV", "BoolV", "FPV", "FPS", "BitVec", "StringV"}:
+            self._op_raw[o] = getattr(self, "_op_raw_" + o)
+        self._op_raw["Xor"] = self._op_raw_Xor
+
+        self._op_raw["__ge__"] = self._op_raw_UGE
+        self._op_raw["__gt__"] = self._op_raw_UGT
+        self._op_raw["__le__"] = self._op_raw_ULE
+        self._op_raw["__lt__"] = self._op_raw_ULT
+
+        self._op_raw["Reverse"] = self._op_raw_Reverse
+        self._op_raw["fpToSBV"] = self._op_raw_fpToSBV
+        self._op_raw["fpToUBV"] = self._op_raw_fpToUBV
+
+        self._op_expr["BVS"] = self.BVS
+        self._op_expr["BVV"] = self.BVV
+        self._op_expr["FPV"] = self.FPV
+        self._op_expr["FPS"] = self.FPS
+        self._op_expr["BoolV"] = self.BoolV
+        self._op_expr["BoolS"] = self.BoolS
+        self._op_expr["StringV"] = self.StringV
+        self._op_expr["StringS"] = self.StringS
+
+        self._op_raw["__floordiv__"] = self._op_div
+        self._op_raw["__mod__"] = self._op_mod
+
+        # reduceable
+        self._op_raw["__add__"] = self._op_add
+        self._op_raw["__sub__"] = self._op_sub
+        self._op_raw["__mul__"] = self._op_mul
+        self._op_raw["__or__"] = self._op_or
+        self._op_raw["__xor__"] = self._op_xor
+        self._op_raw["__and__"] = self._op_and
+
+        self.solve_count = 0
+
+    @condom
+    def _op_raw_fpGEQ(self, a, b):
+        return z3.BoolRef(z3.Z3_mk_fpa_geq(self._context.ref(), a.as_ast(), b.as_ast()), self._context)
+
+    @condom
+    def _abstract(self, e):
+        return self._abstract_internal(e.ctx.ctx, e.ast)
 
     @staticmethod
     @condom
     def _op_raw_RotateLeft(a, b):
         return z3.BitVecRef(z3.Z3_mk_ext_rotate_left(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
 
-    @staticmethod
-    @condom
-    def _op_raw_RotateRight(a, b):
-        return z3.BitVecRef(z3.Z3_mk_ext_rotate_right(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
+    def add(self, s, c, track=False):
+        converted = self.convert_list(c)
+        if track:
+            for a, nice_ast in zip(c, converted, strict=False):
+                ast = nice_ast.ast
+                h = self._z3_ast_hash(ast)
+                self._ast_cache[h] = (a, ast)
+        return self._add(s, converted, track=track)
 
-    @staticmethod
-    @condom
-    def _op_raw_SignExt(n, a):
-        return z3.BitVecRef(z3.Z3_mk_sign_ext(a.ctx_ref(), n, a.as_ast()), a.ctx)
+    def _identical(self, a, b):
+        return a.eq(b)
 
     @staticmethod
     @condom
@@ -1189,117 +1252,54 @@ class BackendZ3(Backend):
 
     @staticmethod
     @condom
-    def _op_raw_UGT(a, b):
-        return z3.BoolRef(z3.Z3_mk_bvugt(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
-
-    @staticmethod
-    @condom
-    def _op_raw_ULE(a, b):
-        return z3.BoolRef(z3.Z3_mk_bvule(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
-
-    @staticmethod
-    @condom
-    def _op_raw_ULT(a, b):
-        return z3.BoolRef(z3.Z3_mk_bvult(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
-
-    @staticmethod
-    @condom
-    def _op_raw_ZeroExt(n, a):
-        return z3.BitVecRef(z3.Z3_mk_zero_ext(a.ctx_ref(), n, a.as_ast()), a.ctx)
-
-    @staticmethod
-    @condom
-    def _op_raw_SMod(a, b):
-        return z3.BitVecRef(z3.Z3_mk_bvsrem(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
-
-    @staticmethod
-    @condom
-    def _op_raw_Reverse(a):
-        if a.size() == 8:
-            return a
-        if a.size() % 8 != 0:
-            raise ClaripyOperationError("can't reverse non-byte sized bitvectors")
-        return BackendZ3._op_raw_Concat(*[BackendZ3._op_raw_Extract(i + 7, i, a) for i in range(0, a.size(), 8)])
-
-    @staticmethod
-    @condom
-    def _op_raw_SLT(a, b):
-        return a < b
-
-    @staticmethod
-    @condom
-    def _op_raw_SLE(a, b):
-        return a <= b
-
-    @staticmethod
-    @condom
     def _op_raw_SGT(a, b):
         return a > b
 
     @staticmethod
     @condom
-    def _op_raw_SGE(a, b):
-        return a >= b
-
-    @staticmethod
-    @condom
-    def _op_raw_SDiv(a, b):
-        return a / b
-
-    def _identical(self, a, b):
-        return a.eq(b)
-
-    # String operations:
-
-    @staticmethod
-    @condom
-    def _op_raw_StrConcat(*args):
-        return z3.Concat(*args)
-
-    @staticmethod
-    @condom
-    def _op_raw_StrSubstr(start_idx, count, initial_string):
-        return z3.SubString(initial_string, z3.BV2Int(start_idx), z3.BV2Int(count))
-
-    @staticmethod
-    @condom
-    def _op_raw_StrLen(input_string):
-        return z3.Int2BV(z3.Length(input_string), 64)
-
-    @staticmethod
-    @condom
-    def _op_raw_StrReplace(input_string, target, replacement):
-        return z3.Replace(input_string, target, replacement)
-
-    @staticmethod
-    @condom
-    def _op_raw_StrContains(input_string, substring):
-        return z3.Contains(input_string, substring)
-
-    @staticmethod
-    @condom
-    def _op_raw_StrPrefixOf(prefix, input_string):
-        return z3.PrefixOf(prefix, input_string)
-
-    @staticmethod
-    @condom
-    def _op_raw_StrSuffixOf(suffix, input_string):
-        return z3.SuffixOf(suffix, input_string)
-
-    @staticmethod
-    @condom
-    def _op_raw_StrIndexOf(string, pattern, start_idx):
-        return z3.Int2BV(z3.IndexOf(string, pattern, z3.BV2Int(start_idx)), 64)
-
-    @staticmethod
-    @condom
-    def _op_raw_StrToInt(input_string):
-        return z3.Int2BV(z3.StrToInt(input_string), 64)
-
-    @staticmethod
-    @condom
     def _op_raw_IntToStr(input_bv):
         return z3.IntToStr(z3.BV2Int(input_bv))
+
+    def _abstract_bv_val(self, ctx, ast):
+        if z3.Z3_get_numeral_uint64(ctx, ast, self._c_uint64_p):
+            return self._c_uint64_p.contents.value
+        return str_to_int_unlimited(z3.Z3_get_numeral_string(ctx, ast))
+
+    @condom
+    def _min(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
+        return self._extrema(False, expr, extra_constraints, signed, solver, model_callback)
+
+    @staticmethod
+    def _op_mod(a, b):
+        return z3.BitVecRef(z3.Z3_mk_bvurem(a.ctx_ref(), a.as_ast(), b.as_ast()), a.ctx)
+
+    @condom
+    def _op_raw_fpEQ(self, a, b):
+        return z3.BoolRef(z3.Z3_mk_fpa_eq(self._context.ref(), a.as_ast(), b.as_ast()), self._context)
+
+    @condom
+    def _op_raw_fpNeg(self, a):
+        return z3.FPRef(z3.Z3_mk_fpa_neg(self._context.ref(), a.as_ast()), self._context)
+
+    @property
+    def _sym_cache(self):
+        try:
+            return self._tls.sym_cache
+        except AttributeError:
+            self._tls.sym_cache = weakref.WeakValueDictionary()
+            return self._tls.sym_cache
+
+    @condom
+    def _op_raw_fpIsNaN(self, a):
+        return z3.BoolRef(z3.Z3_mk_fpa_is_nan(self._context.ref(), a.as_ast()), self._context)
+
+    @staticmethod
+    def _op_sub(*args):
+        return reduce(operator.__sub__, args)
+
+    @condom
+    def _op_raw_fpAdd(self, rm, a, b):
+        return z3.FPRef(z3.Z3_mk_fpa_add(self._context.ref(), rm.as_ast(), a.as_ast(), b.as_ast()), self._context)
 
 
 #
