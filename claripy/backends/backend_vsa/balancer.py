@@ -163,7 +163,6 @@ class Balancer:
 
     @staticmethod
     def _reverse_comparison(a):
-        new_op = opposites.get(a.op, None)
         if new_op is None:
             raise ClaripyBalancerError(f"unable to reverse comparison {a.op} (missing from 'opposites')")
 
