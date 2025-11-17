@@ -587,7 +587,8 @@ class Backend:
 
         raise BackendError("backend doesn't support batch_eval()")
 
-    def min(self, expr, extra_constraints=(), signed=False, solver=None, model_callback=None):
+    def min(self, expr, extra_constraints=(), signed=False, solver=None,
+        model_callback=None):
         """
         Return the minimum value of `expr`.
 
