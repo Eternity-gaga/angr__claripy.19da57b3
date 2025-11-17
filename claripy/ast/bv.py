@@ -177,7 +177,7 @@ class BV(Bits):
         :return:        An FP AST whose bit-pattern is the same as this BV
         """
         sort = claripy.fp.FSort.from_size(self.length)
-        return claripy.ast.fp.fpToFP(self, sort)
+        return claripy.fp.fpToFP(claripy.fp.RM.default(), self, sort)
 
     def raw_to_bv(self):
         """
